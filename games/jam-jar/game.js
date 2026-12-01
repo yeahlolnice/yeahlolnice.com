@@ -12,15 +12,15 @@
   const PAD = 10;          // drawn margin around the jar
   const VW = W + PAD * 2;
   const VH = H + PAD;
-  const RIM_Y = 128;       // jar rim: fruit sitting above it too long = overflow
+  const RIM_Y = 146;       // jar rim: fruit sitting above it too long = overflow
   const HOLD_Y = 58;       // where the held fruit hangs
   const STEP = 1000 / 120; // fixed physics step (ms)
   const DROP_COOLDOWN = 480;
-  const OVER_AFTER = 2200; // ms of overflow before the game ends
-  const SETTLE_GRACE = 1300; // fresh fruit can poke above the rim this long
+  const OVER_AFTER = 1700; // ms of overflow before the game ends
+  const SETTLE_GRACE = 1100; // fresh fruit can poke above the rim this long
   const CHAIN_WINDOW = 650;  // merges this close together build a chain
-  const MAX_SHAKES = 3;
-  const SHAKE_EVERY = 1000;
+  const MAX_SHAKES = 2;
+  const SHAKE_EVERY = 1500;
 
   const FRUIT = [
     { name: 'blueberry',  r: 14,  c: '#5a6cf0', d: '#2a3290', h: '#b4bcff', f: 'crown' },
@@ -36,7 +36,7 @@
     { name: 'melon',      r: 100, c: '#bfe486', d: '#669a3a', h: '#f2ffdc', f: 'melon' },
   ];
   const LAST = FRUIT.length - 1;
-  const SPAWN_WEIGHTS = [32, 26, 20, 14, 8]; // only the five smallest drop in
+  const SPAWN_WEIGHTS = [24, 24, 22, 18, 12]; // only the five smallest drop in
   const points = tier => tier * (tier + 1) / 2;  // made a lime = 1 … made a melon = 55
   const JAM_POINTS = 100;
 
@@ -749,7 +749,7 @@
     mergeQ = [];
     simTime = 0;
     buildWorld();
-    score = 0; shakes = 2; nextShakeAt = SHAKE_EVERY; maxTier = 0;
+    score = 0; shakes = 1; nextShakeAt = SHAKE_EVERY; maxTier = 0;
     chain = 0; lastMergeT = -1e9; dangerT = 0; culprit = null; over = false;
     particles = []; texts = [];
     held = randTier() % 3; // start small
