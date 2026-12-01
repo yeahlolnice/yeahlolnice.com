@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jam Jar | yeahlolnice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/games/shared/games.css" />
+  <style>
+    .game-head { padding-bottom: 18px; }
+
+    .jj {
+      display: grid;
+      grid-template-columns: auto 260px;
+      grid-template-areas: "jar hud" "jar extra";
+      grid-template-rows: auto 1fr;
+      gap: 16px 24px;
+      justify-content: center;
+      align-items: start;
+    }
+    .jar-wrap { grid-area: jar; position: relative; }
+    .hud { grid-area: hud; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+    .extra { grid-area: extra; display: flex; flex-direction: column; gap: 2px; }
+
+    #jar {
+      display: block;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: none;
+      border-radius: var(--radius);
+    }
+    #jar.shake { animation: jarShake .5s ease; }
+    @keyframes jarShake {
+      10% { transform: translate(-7px, 2px) rotate(-1deg); }
+      25% { transform: translate(7px, -2px) rotate(1deg); }
+      40% { transform: translate(-6px, 1px) rotate(-.6deg); }
+      55% { transform: translate(5px, -1px) rotate(.5deg); }
+      70% { transform: translate(-3px, 0); }
+      85% { transform: translate(2px, 0); }
+    }
+
+    .stat { background: var(--surface); border: 1px solid var(--border); padding: 12px 14px; }
+    .stat .v { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.1; margin-top: 4px; }
+    .stat .v.score { color: var(--accent); }
+    .stat.wide { grid-column: 1 / -1; }
+    .stat.nextbox { display: flex; align-items: center; gap: 12px; }
+    .stat.nextbox canvas { width: 56px; height: 56px; flex: none; }
+    .stat.nextbox .nm { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; margin-top: 4px; }
+
+    .shake-btn { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px; }
+    .shake-btn .pips { letter-spacing: .1em; color: var(--accent2); }
+
+    .ring { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 12px; }
+    .ring canvas { width: 100%; aspect-ratio: 1; }
+    .ring .arrowcell { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; }
+    .help { font-size: 11px; line-height: 1.9; color: var(--muted); }
+    .help .kbd { margin: 0 2px 0 0; }
+    .help .how { margin-bottom: 12px; line-height: 1.8; }
+    .help .how strong { color: var(--text); font-style: italic; }
+    .toggles { display: flex; gap: 6px; }
+
+    .combo-flash {
+      position: absolute; left: 50%; top: 22%;
+      transform: translate(-50%, -50%);
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: clamp(22px, 5vw, 38px);
+      color: var(--accent2);
+      pointer-events: none;
+      text-shadow: 0 0 24px rgba(240,75,138,.5);
+      animation: comboPop .9s ease forwards;
+      white-space: nowrap;
+    }
+    @keyframes comboPop {
+      0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+      70% { opacity: 1; transform: translate(-50%, -60%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -80%) scale(.95); }
+    }
+
+    .over-score { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 64px; line-height: 1; color: var(--accent); text-align: center; margin: 8px 0 4px; }
+    .over-sub { text-align: center; color: var(--muted); font-size: 12px; margin-bottom: 18px; }
+    .tops { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 20px; }
+    .tops td { padding: 7px 4px; border-bottom: 1px solid var(--border); }
+    .tops td:first-child { color: var(--muted); width: 32px; }
+    .tops td:last-child { text-align: right; color: var(--muted); font-size: 10px; }
+    .tops tr.me td { color: var(--accent); }
+
+    @media (max-width: 760px) {
+      .game-head .desc { display: none; }
+      .jj {
+        grid-template-columns: 1fr;
+        grid-template-areas: "hud" "jar" "extra";
+        justify-items: center;
+      }
+      .hud { width: 100%; grid-template-columns: 1fr 1fr 1.4fr auto; }
+      .hud .stat { padding: 8px 10px; }
+      .hud .stat .v { font-size: 20px; }
+      .stat.wide { grid-column: auto; }
+      .stat.nextbox canvas { width: 36px; height: 36px; }
+      .stat.nextbox .nm { font-size: 12px; }
+      .stat.nextbox { gap: 8px; }
+      .shake-btn { grid-column: auto; flex-direction: column; gap: 2px; padding: 8px 10px; }
+      .extra { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <nav class="topbar">
+    <a class="back" href="/games/">← games night</a>
+    <div class="actions toggles">
+      <button class="btn small" id="muteBtn">sound on</button>
+      <button class="btn small" id="newGame">new game</button>
+    </div>
+  </nav>
+
+  <section class="game-head">
+    <h1>jam <span>jar</span></h1>
+  </section>
+
+  <main class="stage">
+    <div class="jj">
+      <div class="jar-wrap" id="jarWrap">
+        <canvas id="jar" aria-label="jam jar game board"></canvas>
+      </div>
+
+      <div class="hud">
+        <div class="stat"><div class="label">score</div><div class="v score" id="score">0</div></div>
+        <div class="stat"><div class="label">best</div><div class="v" id="best">0</div></div>
+        <div class="stat wide nextbox">
+          <canvas id="nextCv" width="112" height="112"></canvas>
+          <div><div class="label">next</div><div class="nm" id="nextName"></div></div>
+        </div>
+        <button class="btn shake-btn" id="shakeBtn" title="shake the jar (S)">shake <span class="pips" id="pips"></span></button>
+      </div>
+
+      <div class="extra">
+        <div class="panel">
+          <div class="label">ripening order</div>
+          <div class="ring" id="ring"></div>
+        </div>
+        <div class="panel help">
+          <p class="how">Drop fruit into the jar. Two of the <strong>same fruit</strong> squash into the next one up,
+            and two melons make jam. Chain merges for combo points. Don't let fruit sit above the pink rim.</p>
+          <span class="kbd">mouse</span> aim · <span class="kbd">click</span> drop<br>
+          <span class="kbd">← →</span> aim · <span class="kbd">space</span> drop<br>
+          <span class="kbd">S</span> shake · <span class="kbd">M</span> mute<br>
+          on a phone: drag to aim, let go to drop.<br>
+          you start with 1 shake and earn another every 1,500 points (max 2).
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="matter.min.js"></script>
+  <script src="/games/shared/games.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

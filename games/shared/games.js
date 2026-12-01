@@ -14,6 +14,9 @@ const YLN = (() => {
     'pin-drop': 'Pin Drop',
     life: 'Colony Clash',
     'lucky-lap': 'Lucky Lap',
+    'pair-up': 'Pair Up',
+    'quick-draw': 'Quick Draw',
+    'number-flash': 'Number Flash',
   };
 
   // ── storage (never trust it to exist) ──
