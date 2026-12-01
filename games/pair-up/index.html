@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pair Up | yeahlolnice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/games/shared/games.css" />
+  <style>
+    [hidden] { display: none !important; }
+    .setup { max-width: 620px; }
+    .setup .label { margin-top: 18px; }
+    .setup .label:first-child { margin-top: 0; }
+    .setup .go { margin-top: 26px; }
+    .bestline { margin-top: 18px; font-size: 11px; color: var(--muted); line-height: 1.8; }
+    .bestline b { color: var(--text); }
+
+    .hud { display: flex; gap: 2px; flex-wrap: wrap; margin-bottom: 14px; }
+    .hud .stat { flex: 1 1 110px; background: var(--surface); border: 1px solid var(--border); padding: 10px 14px; }
+    .hud .v { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .hud .v.acc { color: var(--accent); }
+
+    .pu-grid { display: grid; gap: 8px; margin: 0 auto; }
+    .tile {
+      aspect-ratio: 1;
+      perspective: 800px;
+      background: none; border: 0; padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      font: inherit;
+      color: inherit;
+    }
+    .tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .tile .inner { position: relative; display: block; width: 100%; height: 100%; transition: transform .32s ease; transform-style: preserve-3d; }
+    .tile.up .inner, .tile.matched .inner { transform: rotateY(180deg); }
+    .face {
+      position: absolute; inset: 0;
+      border-radius: 6px;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .back {
+      background: repeating-linear-gradient(45deg, #1d1d1d 0 6px, #181818 6px 12px);
+      border: 1px solid var(--border);
+      transition: border-color .2s;
+    }
+    .back::after { content: '?'; font-family: 'Syne', sans-serif; font-weight: 800; color: rgba(200,240,75,.22); font-size: .8em; }
+    .tile:hover .back { border-color: var(--accent); }
+    .front {
+      transform: rotateY(180deg);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      line-height: 1;
+    }
+    .k-num { color: var(--accent); }
+    .k-let { color: var(--cyan); }
+    .k-emo { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-weight: 400; }
+    .tile.matched { cursor: default; }
+    .tile.matched .front { border-color: var(--pc, var(--accent)); box-shadow: inset 0 0 0 2px var(--pc, var(--accent)); }
+    .tile.matched .face.front > span { opacity: .55; }
+    .tile.miss .front { border-color: var(--accent2); }
+    .tile.hit .inner { animation: hit .35s ease; }
+    @keyframes hit { 50% { transform: rotateY(180deg) scale(1.08); } }
+
+    .turn { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: -4px 0 14px; }
+    .turn b { font-family: 'Syne', sans-serif; font-size: 16px; letter-spacing: 0; text-transform: none; }
+
+    .result-big { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 54px; line-height: 1; color: var(--accent); text-align: center; margin: 8px 0 6px; }
+    .result-sub { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.8; margin-bottom: 20px; }
+    .result-sub b { color: var(--text); }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <nav class="topbar">
+    <a class="back" href="/games/">← games night</a>
+    <div class="actions"><button class="btn small" id="newGame">new game</button></div>
+  </nav>
+
+  <section class="game-head">
+    <h1>pair <span>up</span></h1>
+    <p class="desc">Flip two cards. Same picture, they stay. Different, they flip back. <strong>Solo</strong>: clear the board in the fewest moves and quickest time.
+      <strong>Party</strong>: take turns on one board, find a pair and go again, most pairs wins.</p>
+  </section>
+
+  <main class="stage">
+    <div class="panel setup" id="setup">
+      <div class="label">deck</div>
+      <div class="opt-row" id="deckOpts"></div>
+      <div class="label">board</div>
+      <div class="opt-row" id="sizeOpts"></div>
+      <div class="row go">
+        <button class="btn accent big" id="soloGo">play solo →</button>
+        <button class="btn big" id="partyGo">party mode</button>
+      </div>
+      <p class="bestline" id="bestline"></p>
+    </div>
+
+    <div id="play" hidden>
+      <div id="scorebar"></div>
+      <p class="turn" id="turn" hidden></p>
+      <div class="hud" id="hud">
+        <div class="stat"><div class="label">time</div><div class="v acc" id="time">0.0s</div></div>
+        <div class="stat"><div class="label">moves</div><div class="v" id="moves">0</div></div>
+        <div class="stat"><div class="label">pairs left</div><div class="v" id="left">0</div></div>
+      </div>
+      <div class="pu-grid" id="grid"></div>
+    </div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/games/shared/games.js"></script>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const KEY_OPTS = 'yln.pairup.opts';
+    const KEY_BEST = 'yln.pairup.best';
+
+    const DECKS = [
+      { value: 'mixed', label: 'mixed (all three)' },
+      { value: 'numbers', label: 'numbers' },
+      { value: 'letters', label: 'letters' },
+      { value: 'emoji', label: 'emoji' },
+    ];
+    const SIZES = [
+      { value: 'small', label: '4×4 · 8 pairs', cols: 4, rows: 4 },
+      { value: 'medium', label: '6×4 · 12 pairs', cols: 6, rows: 4 },
+      { value: 'large', label: '6×6 · 18 pairs', cols: 6, rows: 6 },
+    ];
+    const EMOJI = ['🍕', '🚀', '🎸', '🐙', '🌵', '🎲', '🦊', '🍩', '⚡', '🌈', '🎯', '🐢', '🍄', '🎈', '🔑', '🦄', '🐝', '🍋', '🌙', '⚽', '🎁', '🐸', '🧀', '🎺', '🦋', '🍒', '🔥', '👻'];
+    const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'.split(''); // no I or O, too close to 1 and 0
+    const NUMBERS = Array.from({ length: 99 }, (_, i) => String(i + 1));
+    const POOLS = { num: NUMBERS, let: LETTERS, emo: EMOJI };
+    const KIND_OF = { numbers: 'num', letters: 'let', emoji: 'emo' };
+
+    const saved = YLN.load(KEY_OPTS, {});
+    const opts = {
+      deck: DECKS.some(d => d.value === saved.deck) ? saved.deck : 'mixed',
+      size: SIZES.some(s => s.value === saved.size) ? saved.size : 'medium',
+    };
+
+    // ── setup screen ──
+    function drawOpts() {
+      for (const [boxId, list, key] of [['deckOpts', DECKS, 'deck'], ['sizeOpts', SIZES, 'size']]) {
+        const box = $(boxId);
+        box.innerHTML = '';
+        list.forEach(o => {
+          const b = YLN.el(`<button class="btn small ${opts[key] === o.value ? 'on' : ''}">${YLN.esc(o.label)}</button>`);
+          b.onclick = () => { opts[key] = o.value; YLN.save(KEY_OPTS, opts); drawOpts(); };
+          box.appendChild(b);
+        });
+      }
+      const b = bests()[bestKey()];
+      $('bestline').innerHTML = b
+        ? `your best on this deck and board: <b>${b.time.toFixed(1)}s</b> · fewest moves <b>${b.moves}</b> (this browser)`
+        : 'no solo record on this deck and board yet.';
+    }
+    const bests = () => { const b = YLN.load(KEY_BEST, {}); return b && typeof b === 'object' ? b : {}; };
+    const bestKey = () => `${opts.size}.${opts.deck}`;
+
+    // ── game state ──
+    let cards = [], els = [], first = null, second = null, flipTimer = null;
+    let moves = 0, found = 0, started = 0, tick = null, finished = false;
+    let players = null, turn = 0, scores = [];
+    let cols = 4, rows = 4;
+
+    function makeDeck(pairs) {
+      const pools = { num: YLN.shuffle([...POOLS.num]), let: YLN.shuffle([...POOLS.let]), emo: YLN.shuffle([...POOLS.emo]) };
+      const kinds = opts.deck === 'mixed' ? YLN.shuffle(['num', 'let', 'emo']) : [KIND_OF[opts.deck]];
+      const faces = [];
+      for (let i = 0; i < pairs; i++) {
+        const k = kinds[i % kinds.length];
+        faces.push({ k, f: pools[k].pop() });
+      }
+      return YLN.shuffle(faces.flatMap(f => [{ ...f }, { ...f }]));
+    }
+
+    function start(partyPlayers) {
+      const size = SIZES.find(s => s.value === opts.size);
+      const narrow = matchMedia('(max-width: 600px)').matches;
+      cols = size.cols; rows = size.rows;
+      if (narrow && cols > rows) [cols, rows] = [rows, cols]; // stand the board up on phones
+      players = partyPlayers || null;
+      scores = players ? players.map(() => 0) : [];
+      turn = 0;
+      cards = makeDeck(cols * rows / 2);
+      first = second = null; moves = 0; found = 0; started = 0; finished = false;
+      clearTimeout(flipTimer); clearInterval(tick);
+
+      $('setup').hidden = true;
+      $('play').hidden = false;
+      $('hud').hidden = !!players;
+      $('turn').hidden = !players;
+      const grid = $('grid');
+      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      grid.innerHTML = '';
+      els = cards.map((c, i) => {
+        const b = YLN.el(`<button class="tile" type="button" aria-label="face-down card">
+          <span class="inner"><span class="face back"></span><span class="face front k-${c.k}"><span>${YLN.esc(c.f)}</span></span></span>
+        </button>`);
+        b.onclick = () => flip(i);
+        grid.appendChild(b);
+        return b;
+      });
+      drawHud(); // draw the scorebar first so the board is sized to the space under it
+      fit();
+      if (matchMedia('(max-width: 600px)').matches) {
+        window.scrollTo({ top: $('play').getBoundingClientRect().top + window.scrollY - 8, behavior: 'smooth' });
+      }
+    }
+
+    function fit() {
+      const grid = $('grid');
+      if ($('play').hidden) return;
+      const stage = grid.closest('.stage');
+      const st = getComputedStyle(stage);
+      const stageW = stage.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+      // phone: size to the screen under the scores (the page scrolls there when a game starts)
+      const narrow = matchMedia('(max-width: 600px)').matches;
+      const top = grid.getBoundingClientRect().top + window.scrollY;
+      const above = top - ($('play').getBoundingClientRect().top + window.scrollY);
+      const availH = Math.max(280, narrow ? window.innerHeight - above - 32 : window.innerHeight - top - 24);
+      const w = Math.min(stageW, cols * 130, (availH + 8) * cols / rows);
+      grid.style.width = w + 'px';
+      grid.style.fontSize = Math.max(14, (w / cols) * 0.42) + 'px';
+    }
+    window.addEventListener('resize', fit);
+
+    function drawHud() {
+      if (players) {
+        YLN.scorebar($('scorebar'), players, { active: finished ? -1 : turn, score: (p, j) => `${scores[j]} pair${scores[j] === 1 ? '' : 's'}` });
+        const p = players[turn];
+        $('turn').innerHTML = finished ? '' : `turn: <b style="color:${p.color}">${YLN.esc(p.name)}</b>`;
+      } else {
+        $('scorebar').innerHTML = ''; $('scorebar').className = '';
+        $('time').textContent = (started ? (performance.now() - started) / 1000 : 0).toFixed(1) + 's';
+        $('moves').textContent = moves;
+        $('left').textContent = cards.length / 2 - found;
+      }
+    }
+
+    function setUp(i, up) {
+      const el = els[i];
+      el.classList.toggle('up', up);
+      el.classList.remove('miss');
+      el.setAttribute('aria-label', up ? `card ${cards[i].f}` : 'face-down card');
+    }
+
+    function flipBack() {
+      clearTimeout(flipTimer);
+      if (first === null || second === null) return;
+      setUp(first, false); setUp(second, false);
+      first = second = null;
+      if (players) {
+        turn = (turn + 1) % players.length;
+        drawHud();
+      }
+    }
+
+    function flip(i) {
+      if (finished) return;
+      const c = cards[i];
+      if (c.matched || i === first || i === second) return;
+      // two non-matching cards still showing: flip them back now, then carry on with this card
+      if (second !== null) flipBack();
+      if (!started && !players) {
+        started = performance.now();
+        tick = setInterval(drawHud, 100);
+      }
+      setUp(i, true);
+      if (first === null) { first = i; return; }
+      second = i;
+      moves++;
+      const a = cards[first];
+      if (a.k === c.k && a.f === c.f) {
+        a.matched = c.matched = true;
+        for (const j of [first, second]) {
+          els[j].classList.add('matched', 'hit');
+          if (players) els[j].style.setProperty('--pc', players[turn].color);
+          els[j].setAttribute('aria-label', `matched ${cards[j].f}`);
+        }
+        found++;
+        if (players) scores[turn]++;
+        first = second = null;
+        if (found === cards.length / 2) { finish(); return; }
+        if (players) YLN.toast(`pair! <b>${YLN.esc(players[turn].name)}</b> goes again`, 1400);
+      } else {
+        els[first].classList.add('miss'); els[second].classList.add('miss');
+        flipTimer = setTimeout(flipBack, 1000);
+      }
+      drawHud();
+    }
+
+    function finish() {
+      finished = true;
+      clearInterval(tick);
+      drawHud();
+      if (players) {
+        setTimeout(() => YLN.podium('pair-up', players.map((p, i) => ({ player: p, score: scores[i], display: `${scores[i]} pairs` })), {
+          onAgain: () => start(players),
+        }), 700);
+        return;
+      }
+      const time = (performance.now() - started) / 1000;
+      const all = bests();
+      const prev = all[bestKey()];
+      const newTime = !prev || time < prev.time;
+      const newMoves = !prev || moves < prev.moves;
+      all[bestKey()] = { time: newTime ? time : prev.time, moves: newMoves ? moves : prev.moves };
+      YLN.save(KEY_BEST, all);
+      if (newTime || newMoves) YLN.confetti('#c8f04b');
+      const perfect = moves === cards.length / 2;
+      setTimeout(() => {
+        const o = YLN.el(`<div class="overlay"><div class="box">
+          <p class="eyebrow" style="opacity:1;animation:none;text-align:center">// pair up · cleared</p>
+          <h2 style="text-align:center">${perfect ? 'perfect <span>memory</span>' : newTime || newMoves ? 'new <span>best!</span>' : 'board <span>cleared</span>'}</h2>
+          <div class="result-big">${time.toFixed(1)}s</div>
+          <p class="result-sub"><b>${moves}</b> moves (perfect is ${cards.length / 2})<br>
+            best: <b>${all[bestKey()].time.toFixed(1)}s</b> · <b>${all[bestKey()].moves}</b> moves</p>
+          <div class="row" style="justify-content:center">
+            <button class="btn" data-setup>change deck</button>
+            <button class="btn accent big" data-again>play again →</button>
+          </div>
+        </div></div>`);
+        document.body.appendChild(o);
+        o.querySelector('[data-again]').onclick = () => { o.remove(); start(); };
+        o.querySelector('[data-setup]').onclick = () => { o.remove(); toSetup(); };
+      }, 600);
+    }
+
+    function toSetup() {
+      clearTimeout(flipTimer); clearInterval(tick);
+      finished = true;
+      document.querySelectorAll('.overlay').forEach(o => o.remove());
+      $('play').hidden = true;
+      $('setup').hidden = false;
+      drawOpts();
+    }
+
+    $('soloGo').onclick = () => start();
+    $('partyGo').onclick = async () => {
+      const res = await YLN.setupPlayers({
+        game: 'pair-up', min: 2, max: 6, cancel: true,
+        intro: 'Take turns flipping two cards on the same board. Find a pair and you go again. Most pairs wins.',
+      });
+      if (res) start(res.players);
+    };
+    $('newGame').onclick = toSetup;
+
+    drawOpts();
+  })();
+  </script>
+</body>
+</html>

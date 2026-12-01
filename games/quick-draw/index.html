@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quick Draw | yeahlolnice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/games/shared/games.css" />
+  <style>
+    .pad {
+      height: clamp(300px, 56vh, 520px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      user-select: none; -webkit-user-select: none;
+      touch-action: manipulation;
+      outline: none;
+    }
+    .pad:focus-visible { border-color: var(--accent); }
+    .pad .big {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: clamp(2.6rem, 9vw, 6rem);
+      line-height: .95; letter-spacing: -0.03em;
+    }
+    .pad .small { margin-top: 18px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); line-height: 1.8; max-width: 520px; }
+    .pad.wait { background: #2a0b18; border-color: #5a1832; }
+    .pad.wait .big { color: var(--accent2); }
+    .pad.go { background: var(--accent); border-color: var(--accent); }
+    .pad.go .big, .pad.go .small { color: #0e0e0e; }
+    .pad.early .big { color: var(--accent2); }
+    .pad.result .big { color: var(--accent); }
+
+    .tries { display: flex; gap: 2px; flex-wrap: wrap; margin-top: 2px; }
+    .try { flex: 1 1 100px; background: var(--surface); border: 1px solid var(--border); padding: 10px 12px; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+    .try b { display: block; font-family: 'Syne', sans-serif; font-size: 20px; letter-spacing: 0; text-transform: none; color: var(--text); margin-top: 4px; }
+    .try.cur { border-color: var(--accent); }
+    .try.cur b { color: var(--accent); }
+    .bestline { margin-top: 18px; font-size: 11px; color: var(--muted); letter-spacing: .1em; }
+    .bestline b { color: var(--text); }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <nav class="topbar">
+    <a class="back" href="/games/">← games night</a>
+    <div class="actions">
+      <button class="btn small" id="soloBtn">solo</button>
+      <button class="btn small" id="partyBtn">party mode</button>
+    </div>
+  </nav>
+
+  <section class="game-head">
+    <h1>quick <span>draw</span></h1>
+    <p class="desc">Wait for the box to turn <strong>green</strong>, then click (or tap, or hit space) as fast as you can.
+      Five rounds, your score is the average. Click early and you redo the round.</p>
+  </section>
+
+  <main class="stage">
+    <div id="scorebar"></div>
+    <div class="pad" id="pad" tabindex="0" role="button" aria-live="polite">
+      <div class="big" id="big"></div>
+      <div class="small" id="small"></div>
+    </div>
+    <div class="tries" id="tries"></div>
+    <p class="bestline" id="bestline"></p>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/games/shared/games.js"></script>
+  <script>
+  (() => {
+    const ROUNDS = 5;
+    const KEY_BEST = 'yln.quickdraw.best';
+    const $ = id => document.getElementById(id);
+    const pad = $('pad'), big = $('big'), small = $('small'), triesEl = $('tries'), sb = $('scorebar');
+    let best = YLN.load(KEY_BEST, null);
+    let onPress = null;
+    let busy = false;
+    let runId = 0; // bumps to cancel a run in progress
+
+    function show(cls, b, s = '') { pad.className = 'pad ' + cls; big.textContent = b; small.innerHTML = s; }
+    function showBest() { $('bestline').innerHTML = best ? `your best average: <b>${best} ms</b> (this browser)` : ''; }
+
+    // event timestamps share performance.now()'s clock in modern browsers; fall back if not
+    function press(ts) {
+      const now = performance.now();
+      const t = ts > 0 && Math.abs(now - ts) < 1000 ? ts : now;
+      if (onPress) { const f = onPress; onPress = null; f(t); }
+    }
+    pad.addEventListener('pointerdown', e => { if (e.button > 0) return; e.preventDefault(); press(e.timeStamp); });
+    document.addEventListener('keydown', e => {
+      if (document.querySelector('.overlay')) return;
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press(e.timeStamp); }
+    });
+    // wait for the next press, ignoring anything in the first `delay` ms (stops double-taps skipping screens)
+    // (only for the run that asked: a cancelled run never grabs the next press)
+    const nextPress = (delay = 0) => { const id = runId; return new Promise(r => setTimeout(() => { if (id === runId) onPress = r; }, delay)); };
+    let goTimer = null;
+    function cancel() { runId++; onPress = null; clearTimeout(goTimer); }
+
+    function verdict(ms) {
+      if (ms < 160) return 'suspiciously fast';
+      if (ms < 220) return 'lightning';
+      if (ms < 270) return 'sharp';
+      if (ms < 330) return 'solid';
+      if (ms < 450) return 'bit sleepy';
+      return 'were you looking?';
+    }
+
+    function drawTries(times, cur) {
+      triesEl.innerHTML = Array.from({ length: ROUNDS }, (_, i) =>
+        `<div class="try ${i === cur ? 'cur' : ''}">round ${i + 1}<b>${times[i] != null ? times[i] + ' ms' : '–'}</b></div>`).join('');
+    }
+
+    async function runPlayer() {
+      const id = ++runId;
+      const times = [];
+      for (let i = 0; i < ROUNDS; i++) {
+        drawTries(times, i);
+        show('ready', `round ${i + 1}`, `click when you're ready, then wait for green`);
+        await nextPress(250);
+        if (id !== runId) return null;
+        for (;;) {
+          show('wait', 'wait for green…');
+          const ms = await new Promise(resolve => {
+            let goAt = null;
+            goTimer = setTimeout(() => {
+              show('go', 'CLICK!');
+              goAt = performance.now();
+              requestAnimationFrame(() => { goAt = performance.now(); }); // closer to when it's actually painted
+            }, 1400 + Math.random() * 3200);
+            onPress = ts => {
+              if (goAt === null) { clearTimeout(goTimer); resolve(null); }
+              else resolve(Math.max(1, Math.round(ts - goAt)));
+            };
+          });
+          if (id !== runId) return null;
+          if (ms === null) {
+            show('early', 'too soon!', 'you clicked before it went green · click to try that round again');
+            await nextPress(400);
+            if (id !== runId) return null;
+            continue;
+          }
+          times.push(ms);
+          drawTries(times, i + 1);
+          show('result', `${ms} ms`, `${verdict(ms)} · ${i < ROUNDS - 1 ? 'click for the next round' : 'click to see your average'}`);
+          await nextPress(350);
+          if (id !== runId) return null;
+          break;
+        }
+      }
+      return { times, avg: Math.round(times.reduce((a, b) => a + b, 0) / times.length) };
+    }
+
+    function idle() {
+      busy = false;
+      sb.innerHTML = ''; sb.className = '';
+      drawTries([], -1);
+      show('ready', 'click to start', `solo run · ${ROUNDS} rounds · or hit party mode to take turns with friends`);
+      nextPress(200).then(solo);
+    }
+
+    async function solo() {
+      busy = true;
+      const r = await runPlayer();
+      if (!r) return;
+      const isBest = best == null || r.avg < best;
+      if (isBest) { best = r.avg; YLN.save(KEY_BEST, best); YLN.confetti('#c8f04b'); }
+      showBest();
+      show('result', `${r.avg} ms`, `${isBest ? 'new best! · ' : ''}average of ${ROUNDS} · ${verdict(r.avg)} · click to go again`);
+      busy = false;
+      await nextPress(700);
+      solo();
+    }
+
+    async function party() {
+      cancel(); busy = true;
+      show('ready', 'party mode', 'setting up players…');
+      const res = await YLN.setupPlayers({
+        game: 'quick-draw', min: 2, max: 8, cancel: true,
+        intro: `Everyone gets ${ROUNDS} rounds. Lowest average reaction time wins.`,
+      });
+      if (!res) { idle(); return; }
+      const players = res.players;
+      const scores = players.map(() => null);
+      const bar = active => YLN.scorebar(sb, players, { active, score: (p, j) => scores[j] == null ? 'waiting' : scores[j] + ' ms avg' });
+      for (let i = 0; i < players.length; i++) {
+        bar(i);
+        drawTries([], -1);
+        show('ready', players[i].name, 'get ready');
+        await YLN.handoff(players[i], { sub: `${ROUNDS} rounds. Wait for green, then click as fast as you can.` });
+        const r = await runPlayer();
+        if (!r) return;
+        scores[i] = r.avg;
+        bar(-1);
+        show('result', `${r.avg} ms`, `${YLN.esc(players[i].name)}'s average · ${verdict(r.avg)}`);
+        await YLN.sleep(1500);
+      }
+      busy = false;
+      YLN.podium('quick-draw', players.map((p, i) => ({ player: p, score: scores[i], display: scores[i] + ' ms' })), {
+        lowerWins: true, onAgain: party,
+      });
+    }
+
+    $('partyBtn').onclick = () => party();
+    $('soloBtn').onclick = () => { cancel(); idle(); };
+
+    showBest();
+    idle();
+  })();
+  </script>
+</body>
+</html>

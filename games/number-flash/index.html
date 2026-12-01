@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Number Flash | yeahlolnice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/games/shared/games.css" />
+  <style>
+    .hud { display: flex; gap: 2px; flex-wrap: wrap; margin-bottom: 2px; }
+    .hud .stat { flex: 1 1 110px; background: var(--surface); border: 1px solid var(--border); padding: 10px 14px; }
+    .hud .v { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; margin-top: 2px; }
+    .hud .v.acc { color: var(--accent); }
+    .hud .v.lives { color: var(--accent2); letter-spacing: .1em; }
+
+    .timebar { height: 4px; background: var(--surface2); margin-bottom: 14px; overflow: hidden; border-radius: 2px; }
+    .timebar i { display: block; height: 100%; width: 0; background: var(--accent); }
+
+    .board { position: relative; margin: 0 auto; }
+    .nf-grid { display: grid; gap: 6px; }
+    .cell {
+      aspect-ratio: 1;
+      border: 1px dashed rgba(255,255,255,.05);
+      background: transparent;
+      border-radius: 4px;
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      padding: 0;
+      user-select: none; -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .cell.has { background: var(--surface2); border: 1px solid var(--border); cursor: pointer; }
+    .cell.has:hover { border-color: var(--accent); }
+    .cell.covered { background: var(--text); border-color: var(--text); color: transparent; }
+    .cell.covered:hover { background: #fff; }
+    .cell.done { background: rgba(200,240,75,.14); border-color: var(--accent); color: var(--accent); cursor: default; }
+    .cell.wrong { background: var(--accent2); border-color: var(--accent2); color: #0e0e0e; }
+    .cell.reveal { color: var(--muted); background: var(--surface); }
+    .cell.pop { animation: pop .25s ease; }
+    @keyframes pop { 50% { transform: scale(1.12); } }
+
+    .msg {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .msg .box {
+      pointer-events: auto;
+      background: rgba(14,14,14,.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px 30px;
+      text-align: center;
+      max-width: 420px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+    }
+    .msg h3 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(24px, 5vw, 36px); letter-spacing: -0.02em; line-height: 1.05; }
+    .msg h3.good { color: var(--accent); }
+    .msg h3.bad { color: var(--accent2); }
+    .msg p { margin-top: 10px; font-size: 12px; line-height: 1.8; color: var(--muted); }
+    .msg .go { margin-top: 16px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--text); }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <nav class="topbar">
+    <a class="back" href="/games/">← games night</a>
+    <div class="actions">
+      <button class="btn small" id="soloBtn">solo</button>
+      <button class="btn small" id="partyBtn">party mode</button>
+    </div>
+  </nav>
+
+  <section class="game-head">
+    <h1>number <span>flash</span></h1>
+    <p class="desc">Numbers flash up on the grid, then get covered. Click the tiles <strong>in order, 1 upwards</strong>.
+      Can't wait? Click 1 early to hide the rest straight away. Every level adds a number and gives you less time per number.
+      Three wrong clicks and you're out.</p>
+  </section>
+
+  <main class="stage">
+    <div id="scorebar"></div>
+    <div class="hud">
+      <div class="stat"><div class="label">numbers</div><div class="v acc" id="level">4</div></div>
+      <div class="stat"><div class="label">lives</div><div class="v lives" id="lives">♥♥♥</div></div>
+      <div class="stat"><div class="label">best</div><div class="v" id="best">–</div></div>
+    </div>
+    <div class="timebar"><i id="bar"></i></div>
+    <div class="board" id="board">
+      <div class="nf-grid" id="grid"></div>
+      <div class="msg" id="msg"></div>
+    </div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/games/shared/games.js"></script>
+  <script>
+  (() => {
+    const START = 4;
+    const LIVES = 3;
+    const KEY_BEST = 'yln.numberflash.best';
+    const $ = id => document.getElementById(id);
+    const grid = $('grid'), board = $('board'), msg = $('msg'), bar = $('bar'), sb = $('scorebar');
+    let best = YLN.load(KEY_BEST, 0) || 0;
+    let cols = 8, rows = 5;
+    let runId = 0;
+    let level = null; // current level's state
+
+    // memorise time: generous at first, then less time per number as you climb
+    const showMs = n => 1000 + n * Math.max(240, 460 - (n - START) * 22);
+
+    function dims() {
+      const narrow = matchMedia('(max-width: 600px)').matches;
+      cols = narrow ? 5 : 8;
+      rows = narrow ? 6 : 5;
+    }
+    function fit() {
+      const st = getComputedStyle(board.parentElement);
+      const stageW = board.parentElement.clientWidth - parseFloat(st.paddingLeft) - parseFloat(st.paddingRight);
+      // phone: size to the screen under the hud (the page scrolls there when a game starts)
+      const narrow = matchMedia('(max-width: 600px)').matches;
+      const hudH = document.querySelector('.hud').offsetHeight + 18;
+      const top = board.getBoundingClientRect().top + window.scrollY;
+      const availH = Math.max(260, narrow ? window.innerHeight - hudH - 32 : window.innerHeight - top - 24);
+      const w = Math.min(stageW, 860, availH * cols / rows);
+      board.style.width = w + 'px';
+      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      grid.style.fontSize = Math.max(16, w / cols * 0.42) + 'px';
+    }
+    window.addEventListener('resize', () => { fit(); });
+
+    function hud(n, lives) {
+      $('level').textContent = n;
+      $('lives').textContent = '♥'.repeat(lives) + '♡'.repeat(LIVES - lives);
+      $('best').textContent = best || '–';
+    }
+
+    function message(title, cls, body, go) {
+      msg.innerHTML = `<div class="box"><h3 class="${cls}">${title}</h3>${body ? `<p>${body}</p>` : ''}${go ? `<div class="go">${go}</div>` : ''}</div>`;
+    }
+    // wait for a click on the message box (or space/enter); ignores the first moments so stray clicks don't skip it
+    function waitMsg(delay = 300) {
+      const id = runId;
+      return new Promise(resolve => {
+        const box = msg.querySelector('.box');
+        let armed = false;
+        setTimeout(() => { armed = true; }, delay);
+        const done = () => {
+          if (!armed || id !== runId) return;
+          document.removeEventListener('keydown', onKey);
+          msg.innerHTML = '';
+          resolve();
+        };
+        const onKey = e => {
+          if (document.querySelector('.overlay')) return;
+          if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); done(); }
+        };
+        box.addEventListener('pointerdown', done);
+        document.addEventListener('keydown', onKey);
+      });
+    }
+
+    function playLevel(n) {
+      dims(); fit();
+      const total = cols * rows;
+      const spots = YLN.shuffle([...Array(total).keys()]).slice(0, n);
+      const numAt = new Map(spots.map((cell, i) => [cell, i + 1]));
+      grid.innerHTML = '';
+      const els = [];
+      for (let i = 0; i < total; i++) {
+        const b = document.createElement('button');
+        b.className = 'cell';
+        b.type = 'button';
+        const num = numAt.get(i);
+        if (num) { b.classList.add('has'); b.textContent = num; b.setAttribute('aria-label', 'tile'); }
+        else { b.tabIndex = -1; b.setAttribute('aria-hidden', 'true'); }
+        grid.appendChild(b);
+        els.push(b);
+      }
+
+      return new Promise(resolve => {
+        let phase = 'show';
+        let expected = 1;
+        const ms = showMs(n);
+        bar.style.transition = 'none';
+        bar.style.width = '100%';
+        void bar.offsetWidth;
+        bar.style.transition = `width ${ms}ms linear`;
+        bar.style.width = '0%';
+        const timer = setTimeout(cover, ms);
+        level = { cancel: () => { clearTimeout(timer); phase = 'over'; } };
+
+        function cover() {
+          if (phase !== 'show') return;
+          clearTimeout(timer);
+          phase = 'recall';
+          bar.style.transition = 'none';
+          bar.style.width = '0%';
+          for (const [cell] of numAt) els[cell].classList.add('covered');
+        }
+        function finish(ok, wrongCell) {
+          phase = 'over';
+          if (!ok) {
+            for (const [cell, num] of numAt) {
+              const e = els[cell];
+              if (cell === wrongCell) { e.classList.remove('covered'); e.classList.add('wrong'); }
+              else if (num >= expected) { e.classList.remove('covered'); e.classList.add('reveal'); }
+            }
+          }
+          resolve(ok);
+        }
+        // pointer for mouse/touch (fast), click with no pointer for keyboard users
+        grid.onclick = e => { if (e.detail === 0) pick(e); };
+        grid.onpointerdown = e => { e.preventDefault(); pick(e); };
+        function pick(e) {
+          const b = e.target.closest('.cell');
+          if (!b) return;
+          const cell = els.indexOf(b);
+          const num = numAt.get(cell);
+          if (!num || phase === 'over') return;
+          if (phase === 'show') {
+            if (num !== 1) return; // only 1 can start early
+            cover();
+          }
+          if (num < expected) return; // already found
+          if (num === expected) {
+            b.classList.remove('covered');
+            b.classList.add('done', 'pop');
+            expected++;
+            if (expected > n) finish(true);
+          } else {
+            finish(false, cell);
+          }
+        }
+      });
+    }
+
+    // one player's full game: returns the most numbers they got right in one go
+    async function runPlayer(name) {
+      const id = ++runId;
+      let n = START, lives = LIVES, got = 0;
+      hud(n, lives);
+      message(name ? `${YLN.esc(name)}, ready?` : 'ready?', 'good', `starts with ${START} numbers. watch the bar: when it runs out, the tiles cover up.`, 'click to start');
+      dims(); fit(); grid.innerHTML = '';
+      for (let i = 0; i < cols * rows; i++) grid.appendChild(YLN.el('<div class="cell"></div>'));
+      await waitMsg(200);
+      if (id !== runId) return null;
+      if (matchMedia('(max-width: 600px)').matches) {
+        // phone: bring the hud + grid into view now that they've tapped start
+        const y = document.querySelector('.hud').getBoundingClientRect().top + window.scrollY - 8;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+        await YLN.sleep(350);
+      }
+      while (lives > 0) {
+        hud(n, lives);
+        const ok = await playLevel(n);
+        if (id !== runId) return null;
+        if (ok) {
+          got = n;
+          n = Math.min(n + 1, cols * rows);
+          hud(n, lives);
+          await YLN.sleep(350);
+          message(`${got} ✓`, 'good', `next up: ${n} numbers, a little less time each`, 'click or press space');
+        } else {
+          lives--;
+          hud(n, lives);
+          if (!lives) break;
+          await YLN.sleep(500);
+          message('wrong tile', 'bad', `${lives} ${lives === 1 ? 'life' : 'lives'} left · same size again with a new layout`, 'click or press space');
+        }
+        await waitMsg();
+        if (id !== runId) return null;
+      }
+      await YLN.sleep(900);
+      return got;
+    }
+
+    async function solo() {
+      cancel();
+      sb.innerHTML = ''; sb.className = '';
+      const got = await runPlayer();
+      if (got == null) return;
+      const isBest = got > best;
+      if (isBest) { best = got; YLN.save(KEY_BEST, best); YLN.confetti('#c8f04b'); }
+      $('best').textContent = best || '–';
+      message(isBest ? 'new best!' : 'out of lives', isBest ? 'good' : 'bad',
+        `you remembered <b style="color:var(--text)">${got}</b> numbers in a row · best ${best}`, 'click to play again');
+      await waitMsg(600);
+      if (msg.innerHTML === '' ) solo();
+    }
+
+    async function party() {
+      cancel();
+      const res = await YLN.setupPlayers({
+        game: 'number-flash', min: 2, max: 8, cancel: true,
+        intro: 'Everyone plays a full game, three lives each. Most numbers remembered wins.',
+      });
+      if (!res) { solo(); return; }
+      const id = runId;
+      const players = res.players;
+      const scores = players.map(() => null);
+      const showBar = active => YLN.scorebar(sb, players, { active, score: (p, j) => scores[j] == null ? 'waiting' : scores[j] + ' numbers' });
+      for (let i = 0; i < players.length; i++) {
+        showBar(i);
+        await YLN.handoff(players[i], { sub: 'Watch the numbers, then click them in order. Three lives.' });
+        if (id !== runId) return;
+        const got = await runPlayer(players[i].name);
+        if (got == null) return;
+        scores[i] = got;
+        runId = id; // runPlayer bumped it; keep this party's id current
+        showBar(-1);
+      }
+      YLN.podium('number-flash', players.map((p, i) => ({ player: p, score: scores[i], display: scores[i] + ' numbers' })), { onAgain: party });
+    }
+
+    function cancel() {
+      runId++;
+      if (level) level.cancel();
+      grid.onpointerdown = null;
+      grid.onclick = null;
+      msg.innerHTML = '';
+      bar.style.transition = 'none';
+      bar.style.width = '0%';
+    }
+
+    $('soloBtn').onclick = () => solo();
+    $('partyBtn').onclick = () => party();
+
+    hud(START, LIVES);
+    solo();
+  })();
+  </script>
+</body>
+</html>

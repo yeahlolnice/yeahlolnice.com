@@ -54,6 +54,20 @@
     .hof .row { margin-top: 16px; }
     .tablewrap { overflow-x: auto; }
     @media (max-width: 600px) { .hof { padding: 0 24px; } .hub .card.wide .thumb { aspect-ratio: 16/9; } }
+
+    /* benchmarks row: three across */
+    .hub.bench { grid-template-columns: repeat(3, 1fr); }
+    .hub.bench .card:nth-child(1) { border-radius: var(--radius) 0 0 var(--radius) !important; }
+    .hub.bench .card:nth-child(2) { border-radius: 0 !important; }
+    .hub.bench .card:nth-child(3) { border-radius: 0 var(--radius) var(--radius) 0 !important; }
+    .hub.bench .card:nth-child(1) .thumb-inner { background: linear-gradient(135deg, #160a1a 0%, #2c0f33 50%, #140a1a 100%); }
+    .hub.bench .card:nth-child(2) .thumb-inner { background: linear-gradient(135deg, #1a1a0a 0%, #2f330f 50%, #1a180a 100%); }
+    .hub.bench .card:nth-child(3) .thumb-inner { background: linear-gradient(135deg, #0a141a 0%, #0f2a33 50%, #0a121a 100%); }
+    @media (max-width: 600px) {
+      .hub.bench { grid-template-columns: 1fr; }
+      .hub.bench .card:nth-child(1) { border-radius: var(--radius) var(--radius) 0 0 !important; }
+      .hub.bench .card:nth-child(3) { border-radius: 0 0 var(--radius) var(--radius) !important; }
+    }
   </style>
 </head>
 <body>
@@ -164,6 +178,51 @@
 
   </div>
 
+
+  <div class="divider" style="animation-delay:.9s">
+    <span>benchmarks</span>
+  </div>
+
+  <div class="grid hub bench">
+
+    <a class="card" href="/games/pair-up/">
+      <div class="thumb">
+        <div class="thumb-inner"><div class="thumb-grid"></div><span class="thumb-icon">🎴</span></div>
+        <span class="tag">memory</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span class="num">08 — solo / 2–6 players</span><span class="arrow">↗</span></div>
+        <h2 class="card-title">Pair Up</h2>
+        <p class="card-text">Flip two cards, find the pairs. Numbers, letters, emoji or all three mixed. Race the clock solo, or take turns and steal the most pairs.</p>
+      </div>
+    </a>
+
+    <a class="card" href="/games/quick-draw/">
+      <div class="thumb">
+        <div class="thumb-inner"><div class="thumb-grid"></div><span class="thumb-icon">⚡</span></div>
+        <span class="tag">reaction</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span class="num">09 — solo / 2–8 players</span><span class="arrow">↗</span></div>
+        <h2 class="card-title">Quick Draw</h2>
+        <p class="card-text">Wait for green, then click. Five rounds, average in milliseconds. Jump the gun and you redo it.</p>
+      </div>
+    </a>
+
+    <a class="card" href="/games/number-flash/">
+      <div class="thumb">
+        <div class="thumb-inner"><div class="thumb-grid"></div><span class="thumb-icon">🔢</span></div>
+        <span class="tag">memory</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span class="num">10 — solo / 2–8 players</span><span class="arrow">↗</span></div>
+        <h2 class="card-title">Number Flash</h2>
+        <p class="card-text">Numbers flash up, then hide. Click them 1, 2, 3… in order. One more number each level, less time to look. Three strikes.</p>
+      </div>
+    </a>
+
+  </div>
+
   <div class="divider" style="animation-delay:1s">
     <span>hall of fame</span>
   </div>
@@ -176,7 +235,7 @@
 
   <script src="/games/shared/games.js"></script>
   <script>
-    const GAMES = ['blackjack', 'roulette', 'trivia', 'pin-drop', 'life', 'lucky-lap'];
+    const GAMES = ['blackjack', 'roulette', 'trivia', 'pin-drop', 'life', 'lucky-lap', 'pair-up', 'quick-draw', 'number-flash'];
     function drawHof() {
       const box = document.getElementById('hof');
       const h = YLN.hof();
