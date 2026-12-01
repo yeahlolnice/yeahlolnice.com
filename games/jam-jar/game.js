@@ -23,17 +23,17 @@
   const SHAKE_EVERY = 1500;
 
   const FRUIT = [
-    { name: 'blueberry',  r: 14,  c: '#5a6cf0', d: '#2a3290', h: '#b4bcff', f: 'crown' },
-    { name: 'lime',       r: 19,  c: '#8fd14f', d: '#4a8420', h: '#dcf7a8', f: 'speck' },
-    { name: 'plum',       r: 26,  c: '#a44fc4', d: '#561f6e', h: '#e6b0f8', f: 'plum' },
-    { name: 'lemon',      r: 32,  c: '#f7d84a', d: '#c3920e', h: '#fff5b8', f: 'lemon' },
-    { name: 'orange',     r: 39,  c: '#f7902f', d: '#b4500a', h: '#ffd6a8', f: 'orange' },
-    { name: 'apple',      r: 47,  c: '#e8413e', d: '#8a171c', h: '#ffaaa6', f: 'apple' },
-    { name: 'peach',      r: 56,  c: '#ffa985', d: '#dc5a4a', h: '#ffe6d8', f: 'peach' },
-    { name: 'grapefruit', r: 65,  c: '#f86b6f', d: '#b8303a', h: '#ffc6be', f: 'grapefruit' },
-    { name: 'coconut',    r: 75,  c: '#8a5a34', d: '#43280f', h: '#d0a271', f: 'coconut' },
-    { name: 'mango',      r: 87,  c: '#ffbe2e', d: '#e0542a', h: '#fff2a8', f: 'mango' },
-    { name: 'melon',      r: 100, c: '#bfe486', d: '#669a3a', h: '#f2ffdc', f: 'melon' },
+    { name: 'blueberry',  r: 15,  c: '#5a6cf0', d: '#2a3290', h: '#b4bcff', f: 'crown' },
+    { name: 'lime',       r: 21,  c: '#8fd14f', d: '#4a8420', h: '#dcf7a8', f: 'speck' },
+    { name: 'plum',       r: 29,  c: '#a44fc4', d: '#561f6e', h: '#e6b0f8', f: 'plum' },
+    { name: 'lemon',      r: 35,  c: '#f7d84a', d: '#c3920e', h: '#fff5b8', f: 'lemon' },
+    { name: 'orange',     r: 43,  c: '#f7902f', d: '#b4500a', h: '#ffd6a8', f: 'orange' },
+    { name: 'apple',      r: 52,  c: '#e8413e', d: '#8a171c', h: '#ffaaa6', f: 'apple' },
+    { name: 'peach',      r: 62,  c: '#ffa985', d: '#dc5a4a', h: '#ffe6d8', f: 'peach' },
+    { name: 'grapefruit', r: 72,  c: '#f86b6f', d: '#b8303a', h: '#ffc6be', f: 'grapefruit' },
+    { name: 'coconut',    r: 82,  c: '#8a5a34', d: '#43280f', h: '#d0a271', f: 'coconut' },
+    { name: 'mango',      r: 96,  c: '#ffbe2e', d: '#e0542a', h: '#fff2a8', f: 'mango' },
+    { name: 'melon',      r: 110, c: '#bfe486', d: '#669a3a', h: '#f2ffdc', f: 'melon' },
   ];
   const LAST = FRUIT.length - 1;
   const SPAWN_WEIGHTS = [24, 24, 22, 18, 12]; // only the five smallest drop in
