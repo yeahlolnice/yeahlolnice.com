@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Four in a Row | yeahlolnice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/games/shared/games.css" />
+  <style>
+    .status { min-height: 28px; margin: 2px 0 6px; font-size: 13px; color: var(--muted); }
+    .status b { font-family: 'Syne', sans-serif; font-size: 18px; }
+
+    .board-wrap {
+      --cell: 64px; --gap: 10px; --pad: 12px;
+      position: relative;
+      margin: 0 auto;
+      width: max-content;
+      padding-top: calc(var(--cell) + 12px);
+    }
+    .ghost {
+      position: absolute; top: 0; left: calc(var(--pad) + 1px);
+      width: var(--cell); height: var(--cell);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.5), transparent 45%), var(--pc);
+      box-shadow: 0 0 24px -4px var(--pc);
+      transform: translateX(calc(var(--c) * (var(--cell) + var(--gap))));
+      transition: transform .12s ease, opacity .15s;
+      pointer-events: none;
+      opacity: .9;
+    }
+    .ghost.off { opacity: 0; }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(7, var(--cell));
+      gap: var(--gap);
+      padding: var(--pad);
+      background: linear-gradient(180deg, #1c1c1c, #141414);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 24px 60px -30px rgba(0,0,0,.9);
+    }
+    .col {
+      position: relative;
+      display: grid;
+      grid-template-rows: repeat(6, var(--cell));
+      gap: var(--gap);
+      background: none; border: 0; padding: 0;
+      cursor: pointer;
+      border-radius: calc(var(--cell) / 2);
+      touch-action: manipulation;
+    }
+    .col::before {
+      content: ''; position: absolute;
+      inset: calc(var(--gap) * -0.45);
+      border-radius: calc(var(--cell) / 2 + 4px);
+      background: rgba(200,240,75,.045);
+      opacity: 0; transition: opacity .15s;
+      pointer-events: none;
+    }
+    .col.hover::before { opacity: 1; }
+    .col:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .col.full, .board.locked .col { cursor: default; }
+    .col.nope { animation: nope .3s; }
+    @keyframes nope { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+    .slot {
+      position: relative;
+      border-radius: 50%;
+      background: #090909;
+      box-shadow: inset 0 3px 7px rgba(0,0,0,.85), inset 0 -1px 0 rgba(255,255,255,.05);
+    }
+    .disc {
+      position: absolute; inset: 6%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.5), transparent 45%), var(--pc);
+      box-shadow: inset 0 -4px 9px rgba(0,0,0,.35), 0 0 18px -6px var(--pc);
+      z-index: 2;
+    }
+    .disc::after {
+      content: ''; position: absolute; inset: 22%;
+      border-radius: 50%;
+      border: 2px solid rgba(0,0,0,.14);
+    }
+    .disc.drop { animation: drop var(--dur) cubic-bezier(.55,0,1,.45) both, bounce .2s ease-out var(--dur); }
+    @keyframes drop { from { transform: translateY(calc(var(--fall) * (var(--cell) + var(--gap)) * -1)); } to { transform: translateY(0); } }
+    @keyframes bounce { 45% { transform: translateY(-8%); } }
+    .disc.win { animation: win .9s ease-in-out infinite; box-shadow: 0 0 0 3px #111, 0 0 0 5px var(--pc), 0 0 30px var(--pc); }
+    @keyframes win { 50% { transform: scale(.86); } }
+    .board.done .disc:not(.win) { opacity: .3; transition: opacity .4s; }
+
+    .after { justify-content: center; margin-top: 18px; min-height: 46px; }
+    .hint { text-align: center; font-size: 11px; color: var(--muted); margin-top: 14px; line-height: 1.8; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .disc.drop, .disc.win, .col.nope { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <nav class="topbar">
+    <a class="back" href="/games/">← games night</a>
+    <div class="actions"><button class="btn small" id="newMatch">new match</button></div>
+  </nav>
+
+  <section class="game-head">
+    <h1>four in a <span>row</span></h1>
+    <p class="desc">Take turns dropping discs into the frame. First to line up <strong>four</strong> across, down or diagonally wins the game.
+      Play a friend on the same screen, or take on the bot.</p>
+  </section>
+
+  <main class="stage">
+    <div id="scorebar"></div>
+    <p class="status" id="status"></p>
+    <div class="board-wrap" id="wrap">
+      <div class="ghost off" id="ghost"></div>
+      <div class="board" id="board" role="grid" aria-label="game board"></div>
+    </div>
+    <div class="row after" id="after"></div>
+    <p class="hint">click a column to drop · or <span class="kbd">← →</span> to aim and <span class="kbd">space</span> to drop · <span class="kbd">1–7</span> drops straight in</p>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/games/shared/games.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -17,6 +17,7 @@ const YLN = (() => {
     'pair-up': 'Pair Up',
     'quick-draw': 'Quick Draw',
     'number-flash': 'Number Flash',
+    'four-row': 'Four in a Row',
   };
 
   // ── storage (never trust it to exist) ──
