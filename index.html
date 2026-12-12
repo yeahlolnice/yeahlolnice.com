@@ -15,21 +15,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/content/style.css" />
   <style>
-    /* Cards 5 and 6 make a third row; they fade in last and round the bottom corners */
+    /* Cards 5 and 6 make a third row; card 7 spans the last row as a wide card. They fade in last and the last one rounds the bottom corners */
     .card:nth-child(5) { animation: fadeUp 0.5s 0.8s ease forwards; }
     .card:nth-child(6) { animation: fadeUp 0.5s 0.9s ease forwards; }
+    .card:nth-child(7) { animation: fadeUp 0.5s 1.0s ease forwards; }
     .card:nth-child(5) .thumb-inner { background: linear-gradient(135deg, #12091a 0%, #24103a 50%, #120a1f 100%); }
     .card:nth-child(6) .thumb-inner { background: linear-gradient(135deg, #1a0e0a 0%, #33190f 50%, #1a0f0a 100%); }
+    .card:nth-child(7) .thumb-inner { background: linear-gradient(135deg, #031a20 0%, #073d47 50%, #031a20 100%); }
     @media (min-width: 601px) {
       .card:nth-child(3),
-      .card:nth-child(4) { border-radius: 0; }
-      .card:nth-child(5) { border-radius: 0 0 0 var(--radius); }
-      .card:nth-child(6) { border-radius: 0 0 var(--radius) 0; }
+      .card:nth-child(4),
+      .card:nth-child(5),
+      .card:nth-child(6) { border-radius: 0; }
+      .card:nth-child(7) { grid-column: 1 / -1; flex-direction: row; border-radius: 0 0 var(--radius) var(--radius); }
+      .card:nth-child(7) .thumb { flex: 0 0 calc(50% - 1px); }
     }
     @media (max-width: 600px) {
       .card:nth-child(4),
-      .card:nth-child(5) { border-radius: 0; }
-      .card:nth-child(6) { border-radius: 0 0 var(--radius) var(--radius); }
+      .card:nth-child(5),
+      .card:nth-child(6) { border-radius: 0; }
+      .card:nth-child(7) { border-radius: 0 0 var(--radius) var(--radius); }
     }
   </style>
 </head>
@@ -160,6 +165,24 @@
         </div>
         <h2 class="card-title">Lingo Loco</h2>
         <p class="card-text">Learn Spanish with your mates. Bite-sized lessons, streaks, a leaderboard and a bonus unit of Aussie slang in Spanish. Ask me for the invite code.</p>
+      </div>
+    </a>
+
+    <a class="card" href="https://stim-max.yeahlolnice.com/">
+      <div class="thumb">
+        <div class="thumb-inner">
+          <div class="thumb-grid"></div>
+          <span class="thumb-icon">💥</span>
+        </div>
+        <span class="tag">games</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="num">07 — 2026</span>
+          <span class="arrow">↗</span>
+        </div>
+        <h2 class="card-title">Overload</h2>
+        <p class="card-text">A chain-reaction arcade game. Fire orbs into the board, watch them split and explode, pick an upgrade and go again until the numbers stop making sense. Works on phones.</p>
       </div>
     </a>
 
