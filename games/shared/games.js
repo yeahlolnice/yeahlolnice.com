@@ -10,6 +10,7 @@ const YLN = (() => {
   const GAME_NAMES = {
     blackjack: 'Blackjack',
     roulette: 'Roulette',
+    'horse-racing': 'Horse Racing',
     trivia: 'Trivia Night',
     'pin-drop': 'Pin Drop',
     life: 'Colony Clash',

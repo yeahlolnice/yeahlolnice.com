@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Horse Racing | yeahlolnice</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/games/shared/games.css" />
+  <style>
+    /* ── track panel ── */
+    .trackpanel { padding: 0; overflow: hidden; }
+    .racebar { display: flex; gap: 6px 16px; align-items: center; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .racebar .rn { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 17px; }
+    .racebar .ri { font-size: 11px; color: var(--muted); letter-spacing: .08em; }
+    .trackwrap { position: relative; background: #07090d; }
+    #track { display: block; width: 100%; height: 420px; }
+    .photo {
+      position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) rotate(-3deg);
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(20px, 4vw, 40px); letter-spacing: .04em;
+      color: #0e0e0e; background: var(--accent); padding: 6px 20px; pointer-events: none; white-space: nowrap;
+      display: none; animation: stamp .35s cubic-bezier(.2, 1.6, .4, 1);
+      box-shadow: 0 10px 40px rgba(0,0,0,.6);
+    }
+    @keyframes stamp { from { transform: translate(-50%, -50%) rotate(-3deg) scale(2.2); opacity: 0; } }
+
+    .call { padding: 12px 16px 14px; min-height: 70px; border-top: 1px solid var(--border); }
+    .call .prev { color: var(--muted); font-size: 11px; margin-bottom: 5px; min-height: 14px; }
+    .call .prev .cn { transform: scale(.8); }
+    .call .now { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 19px; line-height: 1.3; animation: callIn .3s ease; }
+    .call .now b, .call .prev b { font-weight: 800; }
+    @keyframes callIn { from { opacity: 0; transform: translateY(6px); } }
+
+    .cn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 19px; height: 19px; padding: 0 3px; margin-right: 5px;
+      font: 700 11px 'DM Mono', monospace; border-radius: 2px;
+      background: var(--cc); color: var(--ct); vertical-align: 2px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.22);
+    }
+
+    /* results */
+    .results { border-top: 1px solid var(--border); padding: 16px; display: none; }
+    .results.show { display: block; animation: callIn .3s ease; }
+    .results table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .results td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    .results td.pos { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 15px; width: 44px; color: var(--muted); }
+    .results tr.r1 td.pos { color: var(--accent); }
+    .results td.nm { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; }
+    .results td.mg { color: var(--muted); text-align: right; white-space: nowrap; }
+    .results td.who { text-align: right; white-space: nowrap; }
+    .results .spoon { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-left: 6px; }
+    .netlist { font-size: 13px; line-height: 1.9; margin-top: 14px; }
+    .netlist .win { color: var(--accent); } .netlist .lose { color: var(--accent2); }
+    .resgrid { display: grid; grid-template-columns: 1fr 260px; gap: 22px; align-items: start; }
+    @media (max-width: 760px) { .resgrid { grid-template-columns: 1fr; } }
+
+    /* ── betting controls ── */
+    .scorebar .p { cursor: pointer; }
+    .scorebar .p:hover { border-color: var(--pc); }
+    .controls { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; margin: 18px 0 14px; }
+    .chipsel { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .chip {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 3px dashed rgba(255,255,255,.55);
+      font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 700;
+      color: #0e0e0e; cursor: pointer; transition: transform .1s, box-shadow .1s;
+    }
+    .chip.sel { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
+    .chip.c10 { background: #e8e8e0; } .chip.c50 { background: var(--accent2); } .chip.c100 { background: var(--accent); } .chip.c500 { background: var(--gold); }
+
+    /* ── the field ── */
+    .field { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+    @media (max-width: 1040px) { .field { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .field { grid-template-columns: 1fr; } }
+    .horse { background: var(--surface); border: 1px solid var(--border); padding: 14px; position: relative; transition: border-color .25s, opacity .25s; }
+    .horse .hh { display: flex; gap: 10px; align-items: flex-start; }
+    .horse .cloth {
+      flex: none; width: 30px; height: 34px; border-radius: 2px;
+      background: var(--cc); color: var(--ct);
+      font: 800 17px 'Syne', sans-serif; display: flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.22);
+    }
+    .horse .hn { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; line-height: 1.1; padding-right: 34px; }
+    .horse .hj { font-size: 10px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+    .silk {
+      position: absolute; top: 14px; right: 14px; width: 30px; height: 28px;
+      clip-path: polygon(28% 0, 72% 0, 100% 22%, 88% 44%, 78% 34%, 78% 100%, 22% 100%, 22% 34%, 12% 44%, 0 22%);
+    }
+    .stats { margin: 13px 0 9px; display: grid; grid-template-columns: 58px 1fr; gap: 5px 8px; align-items: center; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+    .stats i { display: block; height: 5px; border-radius: 1px; background: linear-gradient(90deg, var(--text) calc(var(--v) * 10%), var(--border) 0); opacity: .8; }
+    .form { font-size: 10px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+    .form b { color: var(--text); font-weight: 400; letter-spacing: .12em; }
+    .note { font-size: 11px; font-style: italic; color: var(--muted); margin-top: 6px; line-height: 1.5; min-height: 33px; }
+    .betbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; }
+    .bb {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      font-family: 'DM Mono', monospace; padding: 7px 3px 6px; cursor: pointer; border-radius: 2px;
+      text-align: center; min-height: 62px; display: flex; flex-direction: column; align-items: center;
+      transition: border-color .15s, background .15s;
+    }
+    .bb:hover:not(:disabled) { border-color: var(--accent); }
+    .bb:disabled { cursor: default; }
+    .bb .t { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
+    .bb .o { font-size: 12px; color: var(--accent); margin-top: 2px; }
+    .bb .stack { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; margin-top: 5px; }
+    .bb.paid { border-color: var(--accent); background: rgba(200,240,75,.1); }
+    .dot { min-width: 22px; height: 15px; border-radius: 8px; font: 700 8px 'DM Mono', monospace; color: #0e0e0e; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
+    .horse .pos {
+      position: absolute; top: 14px; right: 52px; padding: 3px 8px;
+      font: 800 12px 'Syne', sans-serif; background: var(--surface2); color: var(--muted);
+      border-radius: 2px; display: none;
+    }
+    .field.done .horse .pos { display: block; }
+    .field.done .horse.p1 { border-color: var(--accent); }
+    .field.done .horse.p1 .pos { background: var(--accent); color: #0e0e0e; }
+    .field.done .horse.p2 .pos, .field.done .horse.p3 .pos { color: var(--text); }
+    .field.done .horse.plast .pos { color: var(--accent2); }
+    .field.racing .horse { opacity: .55; }
+
+    .tips { font-size: 11px; color: var(--muted); line-height: 1.8; margin-top: 16px; }
+    @media (max-width: 600px) { .call .now { font-size: 16px; } }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+  <nav class="topbar">
+    <a class="back" href="/games/">← games night</a>
+    <div class="actions"><button class="btn small" id="newGame">new game</button><button class="btn small pink" id="endNow">cash out now</button></div>
+  </nav>
+
+  <section class="game-head">
+    <h1>horse <span>racing</span></h1>
+    <p class="desc">Eight runners, one race, no idea who's winning till the line. <strong>Every horse has exactly the same chance</strong>: the stats, form and gossip are made up, so back whoever you like the sound of.</p>
+  </section>
+
+  <main class="stage">
+    <div id="scorebar"></div>
+
+    <div class="panel trackpanel">
+      <div class="racebar">
+        <span class="rn" id="raceName"></span>
+        <span class="ri" id="raceInfo"></span>
+        <span class="spacer"></span>
+        <button class="btn small" id="ff" title="fast forward" disabled>2× speed</button>
+      </div>
+      <div class="trackwrap">
+        <canvas id="track"></canvas>
+        <div class="photo" id="photo">photo finish 📸</div>
+      </div>
+      <div class="call" id="call"><div class="prev"></div><div class="now muted" style="font-size:13px;font-family:'DM Mono',monospace;font-weight:400">The horses are in the gates. Get your bets on.</div></div>
+      <div class="results" id="results"></div>
+    </div>
+
+    <div class="controls">
+      <div class="chipsel" id="chipsel"><span class="label" style="margin-right:6px">betting as <b id="who" style="font-weight:400"></b> · chip</span></div>
+      <span class="spacer"></span>
+      <span class="label" id="totalOnTable"></span>
+      <button class="btn" id="rebet" title="same stakes on the same saddle numbers">rebet last</button>
+      <button class="btn" id="clearMine">clear my bets</button>
+      <button class="btn accent big" id="go">they're off →</button>
+    </div>
+
+    <div class="field" id="field"></div>
+
+    <p class="tips">Click a player's name (or press <span class="kbd">1</span>–<span class="kbd">8</span>), pick a chip, then click <b>win</b>, <b>top 3</b> or <b>last</b> on any horse. Right click takes your chips back off that spot. <span class="kbd">space</span> starts the race.<br>
+    Pays: win 6:1 · top 3 3:2 · last place 6:1. Every runner is identical under the hood, so it really is anyone's race.</p>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/games/shared/games.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
