@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Loan Repayment Calculator | yeahlolnice</title>
+  <meta name="description" content="Repayments for a home loan, car loan or personal loan. Weekly, fortnightly or monthly, total interest, and how much extra repayments save." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">work & money</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>loan <span>repayments</span></h1>
+    <p class="desc">What a <strong>home, car or personal loan</strong> costs each week, fortnight or month, how much interest you pay over the life of it, and how much time and money extra repayments save.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const FREQ = { month: [12, 'month'], fortnight: [26, 'fortnight'], week: [52, 'week'] };
+    function payment(P, r, n) { return r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n)); }
+    // run the loan out, return periods taken, interest paid and the balance at each year end
+    function run(P, r, pay, perYear) {
+      let bal = P, interest = 0, k = 0;
+      const years = [];
+      let yi = 0, yp = 0;
+      while (bal > 0.005 && k < 100 * perYear) {
+        const i = bal * r;
+        const p = Math.min(pay, bal + i);
+        bal = bal + i - p; interest += i; yi += i; yp += p; k++;
+        if (k % perYear === 0 || bal <= 0.005) { years.push([years.length + 1, yp, yi, Math.max(0, bal)]); yi = 0; yp = 0; }
+      }
+      return { periods: k, interest, years, stuck: bal > 0.005 };
+    }
+    const yrs = (periods, perYear) => { const y = Math.floor(periods / perYear), m = Math.round((periods / perYear - y) * 12); return `${y} yr${y === 1 ? '' : 's'}${m ? ` ${m} mth${m === 1 ? '' : 's'}` : ''}`; };
+
+    TK.calc({
+      id: 'loan', el: '#app',
+      fields: [
+        { k: 'P', label: 'Loan amount', value: '500000' },
+        { k: 'rate', label: 'Interest rate', suffix: '% p.a.', value: '6.2', half: true },
+        { k: 'years', label: 'Loan term', suffix: 'years', value: '30', half: true, hint: 'Car loans 5–7, home loans 25–30' },
+        { k: 'freq', type: 'seg', label: 'Repayments', value: 'month', choices: [['month', 'monthly'], ['fortnight', 'fortnightly'], ['week', 'weekly']] },
+        { k: 'extra', label: 'Extra on top of each repayment', value: '0', hint: 'Optional. See how much paying a bit more saves.' },
+      ],
+      compute(v) {
+        if (!(v.P > 0 && v.rate >= 0 && v.years > 0)) return null;
+        const [per, name] = FREQ[v.freq];
+        const n = Math.round(v.years * per);
+        const r = v.rate / 100 / per;
+        const pmt = payment(v.P, r, n);
+        const base = run(v.P, r, pmt, per);
+        const extra = v.extra > 0 ? v.extra : 0;
+        const tiles = [
+          { label: `per ${name}`, value: TK.money(pmt + extra), sub: extra ? `${TK.money(pmt)} + ${TK.money(extra)} extra` : `${n} repayments` },
+          { label: 'total interest', value: TK.money(base.interest), sub: `total paid ${TK.money(v.P + base.interest)}` },
+        ];
+        const rows = [['Interest rate', `${TK.fmt(v.rate, 2)}% a year`], ['Term', `${TK.fmt(v.years, 1)} years`]];
+        let shown = base;
+        if (extra) {
+          const ex = run(v.P, r, pmt + extra, per);
+          shown = ex;
+          tiles.push({ label: 'with extra repayments', value: yrs(ex.periods, per), alt: true, sub: `saves ${TK.money(base.interest - ex.interest)} interest and ${yrs(n - ex.periods, per)}` });
+        }
+        if (v.freq === 'month' && r > 0) {
+          const half = run(v.P, v.rate / 100 / 26, pmt / 2, 26);
+          rows.push(['Tip: half of this every fortnight', `paid off in ${yrs(half.periods, 26)}, saves ${TK.money(base.interest - half.interest)}`]);
+        }
+        const table = `<table class="out" style="margin-top:18px"><tr><th>year</th><th class="r">paid</th><th class="r">interest</th><th class="r">left owing</th></tr>${
+          shown.years.map(y => `<tr><td>${y[0]}</td><td class="r">${TK.money(y[1])}</td><td class="r">${TK.money(y[2])}</td><td class="r"><b>${TK.money(y[3])}</b></td></tr>`).join('')}</table>`;
+        return {
+          tiles, rows,
+          html: `<details style="margin-top:14px"><summary class="label" style="cursor:pointer">year by year${extra ? ' (with extra)' : ''}</summary>${table}</details>`,
+          notes: ['Assumes a fixed rate for the whole term and no fees. Real loans change rate and add fees, so treat this as a guide.'],
+        };
+      },
+    });
+  </script>
+</body>
+</html>

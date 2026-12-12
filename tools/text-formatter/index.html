@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Text & List Formatter | yeahlolnice</title>
+  <meta name="description" content="Clean up and reformat lists and text. Remove duplicates and blank lines, sort, change case, add quotes and commas, make SQL IN lists and JSON arrays, find and replace, count words." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <style>
+    .tool > .panel:last-child { position: static; }
+    .tool > .panel:first-child, .tool > .panel:last-child { border-radius: 0; }
+    .stats { margin-top: 2px; border-radius: 0; display: flex; gap: 22px; flex-wrap: wrap; font-size: 11px; color: var(--muted); padding: 12px 22px; }
+    .stats b { color: var(--accent); font-weight: 400; }
+    #out { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">office & code</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>text <span>&amp; list formatter</span></h1>
+    <p class="desc">Paste a list or some text and <strong>clean it up</strong>: dedupe, sort, trim, change case, find and replace, wrap in quotes, join with commas. Turns a column from a spreadsheet into an SQL IN list in one click. Nothing leaves your browser.</p>
+  </section>
+
+  <main class="stage">
+    <div class="panel" style="margin-bottom:2px"><div class="row"><span class="label">quick presets</span><span id="presets" class="row"></span></div></div>
+    <div class="tool">
+      <div class="panel"><h3>input<span class="spacer"></span><button class="btn small" id="clr">clear</button></h3><textarea id="in" rows="14" spellcheck="false" placeholder="Paste a list, a column from a spreadsheet, or any text"></textarea></div>
+      <div class="panel"><h3>output<span class="spacer"></span><button class="btn small" id="swap" title="use the output as the new input">↺ use as input</button><button class="btn small accent" id="copy">copy</button></h3><textarea id="out" rows="14" readonly spellcheck="false"></textarea></div>
+    </div>
+    <div class="panel stats" id="stats"></div>
+    <div class="panel" id="opts" style="margin-top:2px"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const KEY = 'tk.text';
+    const DEF = { split: 'auto', splitc: '', trim: true, blanks: true, dedupe: false, nocase: false, sort: 'none', kase: 'none', find: '', repl: '', regex: false,
+      pre: '', suf: '', wrap: 'none', num: 'none', join: 'nl', joinc: '', outer: 'none' };
+    let o = { ...DEF, ...TK.load(KEY, {}) };
+    const inp = document.getElementById('in'), out = document.getElementById('out');
+    inp.value = TK.load(KEY + '.in', 'banana\nApple\n  cherry \n\napple\nDate\nbanana');
+
+    const SEL = {
+      split: [['auto', 'auto'], ['nl', 'new lines'], [',', 'commas'], ['\t', 'tabs'], [';', 'semicolons'], [' ', 'spaces'], ['custom', 'custom…']],
+      sort: [['none', 'keep order'], ['az', 'A → Z'], ['za', 'Z → A'], ['n', 'numbers 1 → 9'], ['nd', 'numbers 9 → 1'], ['len', 'shortest first'], ['rev', 'reverse'], ['shuf', 'shuffle']],
+      kase: [['none', 'unchanged'], ['lower', 'lower case'], ['upper', 'UPPER CASE'], ['title', 'Title Case'], ['sentence', 'Sentence case'], ['camel', 'camelCase'], ['pascal', 'PascalCase'], ['snake', 'snake_case'], ['kebab', 'kebab-case'], ['const', 'CONSTANT_CASE']],
+      wrap: [['none', 'nothing'], ["'", "'single'"], ['"', '"double"'], ['`', '`backtick`'], ['()', '(brackets)'], ['[]', '[square]']],
+      num: [['none', 'none'], ['1. ', '1. 2. 3.'], ['1) ', '1) 2) 3)'], ['- ', '- dash'], ['• ', '• bullet']],
+      join: [['nl', 'new lines'], [', ', 'comma + space'], [',', 'comma'], ['\t', 'tabs (spreadsheet row)'], [' | ', 'pipes'], [' ', 'spaces'], [';', 'semicolons'], ['', 'nothing'], ['custom', 'custom…']],
+      outer: [['none', 'nothing'], ['()', '( … )'], ['[]', '[ … ]'], ['{}', '{ … }']],
+    };
+    const opt = (k, l) => `<div class="field half"><label>${l}</label><select data-o="${k}">${SEL[k].map(([v, t]) => `<option value="${TK.esc(v)}">${TK.esc(t)}</option>`).join('')}</select></div>`;
+    const chk = (k, l) => `<label class="check"><input type="checkbox" data-o="${k}"> ${l}</label>`;
+    const txt = (k, l, ph = '', cls = 'half') => `<div class="field ${cls}"><label>${l}</label><input type="text" data-o="${k}" placeholder="${ph}" spellcheck="false"></div>`;
+    document.getElementById('opts').innerHTML = `
+      <div class="fields">
+        ${opt('split', 'Split input on')} ${txt('splitc', 'Custom split', 'e.g. |')}
+        <div class="field checks">${chk('trim', 'Trim spaces')} ${chk('blanks', 'Remove blank items')} ${chk('dedupe', 'Remove duplicates')} ${chk('nocase', 'Ignore case when de-duping')}</div>
+        ${txt('find', 'Find', 'text or /regex/')} ${txt('repl', 'Replace with', 'use $1 with regex')}
+        <div class="field checks">${chk('regex', 'Find is a regular expression')}</div>
+        ${opt('kase', 'Change case')} ${opt('sort', 'Sort')}
+        ${txt('pre', 'Add before each')} ${txt('suf', 'Add after each')}
+        ${opt('wrap', 'Wrap each in')} ${opt('num', 'Number / bullet')}
+        ${opt('join', 'Join output with')} ${txt('joinc', 'Custom join')}
+        ${opt('outer', 'Wrap everything in')}
+      </div>`;
+    const opts = document.getElementById('opts');
+
+    const words = s => s.replace(/([a-z0-9])([A-Z])/g, '$1 $2').split(/[^A-Za-z0-9À-ɏ]+/).filter(Boolean);
+    const cap = w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    const CASE = {
+      none: s => s, lower: s => s.toLowerCase(), upper: s => s.toUpperCase(),
+      title: s => s.toLowerCase().replace(/(^|[\s\-(/"'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()),
+      sentence: s => s.toLowerCase().replace(/(^\s*|[.!?]\s+)(\p{L})/gu, (m, a, b) => a + b.toUpperCase()),
+      camel: s => words(s).map((w, i) => i ? cap(w) : w.toLowerCase()).join(''),
+      pascal: s => words(s).map(cap).join(''),
+      snake: s => words(s).map(w => w.toLowerCase()).join('_'),
+      kebab: s => words(s).map(w => w.toLowerCase()).join('-'),
+      const: s => words(s).map(w => w.toUpperCase()).join('_'),
+    };
+    const unesc = s => s.replace(/\\n/g, '\n').replace(/\\t/g, '\t');
+
+    function run() {
+      const src = inp.value;
+      let sp = o.split;
+      if (sp === 'auto') sp = src.includes('\n') ? 'nl' : src.includes('\t') ? '\t' : src.includes(',') ? ',' : 'nl';
+      if (sp === 'custom') sp = unesc(o.splitc) || 'nl';
+      let items = sp === 'nl' ? src.split(/\r?\n/) : src.split(sp);
+      const n0 = items.length;
+      if (o.trim) items = items.map(s => s.trim());
+      if (o.blanks) items = items.filter(s => s.trim() !== '');
+      let err = '';
+      if (o.find) {
+        try {
+          const m = o.regex ? o.find.match(/^\/(.*)\/([a-z]*)$/s) : null;
+          const re = o.regex ? (m ? new RegExp(m[1], m[2].includes('g') ? m[2] : m[2] + 'g') : new RegExp(o.find, 'g')) : null;
+          items = items.map(s => re ? s.replace(re, unesc(o.repl)) : s.split(o.find).join(unesc(o.repl)));
+        } catch (e) { err = 'Regex error: ' + e.message; }
+      }
+      items = items.map(CASE[o.kase]);
+      let dupes = 0;
+      if (o.dedupe) {
+        const seen = new Set();
+        items = items.filter(s => { const k = o.nocase ? s.toLowerCase() : s; if (seen.has(k)) { dupes++; return false; } seen.add(k); return true; });
+      }
+      const coll = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+      const nv = s => { const n = parseFloat(String(s).replace(/[^\d.\-]/g, '')); return isNaN(n) ? Infinity : n; };
+      if (o.sort === 'az') items.sort(coll.compare);
+      else if (o.sort === 'za') items.sort((a, b) => coll.compare(b, a));
+      else if (o.sort === 'n') items.sort((a, b) => nv(a) - nv(b));
+      else if (o.sort === 'nd') items.sort((a, b) => nv(b) - nv(a));
+      else if (o.sort === 'len') items.sort((a, b) => a.length - b.length || coll.compare(a, b));
+      else if (o.sort === 'rev') items.reverse();
+      else if (o.sort === 'shuf') for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
+      items = items.map(s => o.pre + s + o.suf);
+      if (o.wrap !== 'none') {
+        const [a, b] = o.wrap.length === 2 ? [o.wrap[0], o.wrap[1]] : [o.wrap, o.wrap];
+        items = items.map(s => a + (a === "'" ? s.replace(/'/g, "''") : a === '"' ? s.replace(/"/g, '\\"') : s) + b);
+      }
+      if (o.num !== 'none') items = items.map((s, i) => (o.num.startsWith('1') ? (i + 1) + o.num.slice(1) : o.num) + s);
+      const j = o.join === 'nl' ? '\n' : o.join === 'custom' ? unesc(o.joinc) : o.join;
+      let res = items.join(j);
+      if (o.outer !== 'none') res = o.outer[0] + res + o.outer[1];
+      out.value = res;
+      const wc = s => (s.match(/\S+/g) || []).length;
+      document.getElementById('stats').innerHTML = err ? `<span class="err">${TK.esc(err)}</span>` :
+        `<span><b>${n0}</b> in</span><span><b>${items.length}</b> out</span>${o.dedupe ? `<span><b>${dupes}</b> duplicates removed</span>` : ''}<span><b>${wc(src)}</b> words</span><span><b>${src.length}</b> chars in</span><span><b>${res.length}</b> chars out</span>`;
+      TK.save(KEY, o); TK.save(KEY + '.in', src.length < 200000 ? src : '');
+    }
+    function fill() {
+      opts.querySelectorAll('[data-o]').forEach(el => { if (el.type === 'checkbox') el.checked = !!o[el.dataset.o]; else el.value = o[el.dataset.o]; });
+      opts.querySelector('[data-o=splitc]').closest('.field').style.display = o.split === 'custom' ? '' : 'none';
+      opts.querySelector('[data-o=joinc]').closest('.field').style.display = o.join === 'custom' ? '' : 'none';
+      opts.querySelector('[data-o=nocase]').closest('label').style.display = o.dedupe ? '' : 'none';
+    }
+    opts.addEventListener('input', e => { const k = e.target.dataset.o; if (!k) return; o[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; fill(); run(); });
+    inp.addEventListener('input', run);
+
+    const PRESETS = {
+      sql: ['SQL IN list', { trim: true, blanks: true, dedupe: true, wrap: "'", num: 'none', join: ', ', outer: '()' }],
+      json: ['JSON array', { trim: true, blanks: true, wrap: '"', num: 'none', join: ', ', outer: '[]' }],
+      comma: ['comma list', { trim: true, blanks: true, wrap: 'none', num: 'none', join: ', ', outer: 'none' }],
+      lines: ['one per line', { split: 'auto', trim: true, blanks: true, wrap: 'none', num: 'none', join: 'nl', outer: 'none' }],
+      clean: ['dedupe + sort', { trim: true, blanks: true, dedupe: true, nocase: true, sort: 'az' }],
+      bullets: ['bullet list', { trim: true, blanks: true, num: '• ', join: 'nl', wrap: 'none', outer: 'none' }],
+      reset: ['reset all', DEF],
+    };
+    const pre = document.getElementById('presets');
+    pre.innerHTML = Object.entries(PRESETS).map(([k, [l]]) => `<button class="btn small" data-p="${k}">${l}</button>`).join('');
+    pre.onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; o = { ...(b.dataset.p === 'reset' ? DEF : o), ...PRESETS[b.dataset.p][1] }; fill(); run(); };
+    document.getElementById('copy').onclick = () => TK.copy(out.value, 'Output copied');
+    document.getElementById('swap').onclick = () => { inp.value = out.value; run(); };
+    document.getElementById('clr').onclick = () => { inp.value = ''; run(); inp.focus(); };
+    fill(); run();
+  </script>
+</body>
+</html>

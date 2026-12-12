@@ -15,26 +15,29 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/content/style.css" />
   <style>
-    /* Cards 5 and 6 make a third row; card 7 spans the last row as a wide card. They fade in last and the last one rounds the bottom corners */
+    /* Cards 5 to 8 make the third and fourth rows. They fade in last and the bottom pair rounds the bottom corners */
     .card:nth-child(5) { animation: fadeUp 0.5s 0.8s ease forwards; }
     .card:nth-child(6) { animation: fadeUp 0.5s 0.9s ease forwards; }
     .card:nth-child(7) { animation: fadeUp 0.5s 1.0s ease forwards; }
+    .card:nth-child(8) { animation: fadeUp 0.5s 1.1s ease forwards; }
     .card:nth-child(5) .thumb-inner { background: linear-gradient(135deg, #12091a 0%, #24103a 50%, #120a1f 100%); }
     .card:nth-child(6) .thumb-inner { background: linear-gradient(135deg, #1a0e0a 0%, #33190f 50%, #1a0f0a 100%); }
     .card:nth-child(7) .thumb-inner { background: linear-gradient(135deg, #031a20 0%, #073d47 50%, #031a20 100%); }
+    .card:nth-child(8) .thumb-inner { background: linear-gradient(135deg, #1a170a 0%, #3a2e0c 50%, #1a140a 100%); }
     @media (min-width: 601px) {
       .card:nth-child(3),
       .card:nth-child(4),
       .card:nth-child(5),
       .card:nth-child(6) { border-radius: 0; }
-      .card:nth-child(7) { grid-column: 1 / -1; flex-direction: row; border-radius: 0 0 var(--radius) var(--radius); }
-      .card:nth-child(7) .thumb { flex: 0 0 calc(50% - 1px); }
+      .card:nth-child(7) { border-radius: 0 0 0 var(--radius); }
+      .card:nth-child(8) { border-radius: 0 0 var(--radius) 0; }
     }
     @media (max-width: 600px) {
       .card:nth-child(4),
       .card:nth-child(5),
-      .card:nth-child(6) { border-radius: 0; }
-      .card:nth-child(7) { border-radius: 0 0 var(--radius) var(--radius); }
+      .card:nth-child(6),
+      .card:nth-child(7) { border-radius: 0; }
+      .card:nth-child(8) { border-radius: 0 0 var(--radius) var(--radius); }
     }
   </style>
 </head>
@@ -183,6 +186,24 @@
         </div>
         <h2 class="card-title">Overload</h2>
         <p class="card-text">A chain-reaction arcade game. Fire orbs into the board, watch them split and explode, pick an upgrade and go again until the numbers stop making sense. Works on phones.</p>
+      </div>
+    </a>
+
+    <a class="card" href="/tools/">
+      <div class="thumb">
+        <div class="thumb-inner">
+          <div class="thumb-grid"></div>
+          <span class="thumb-icon">🧰</span>
+        </div>
+        <span class="tag">tools</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="num">08 — 2026</span>
+          <span class="arrow">↗</span>
+        </div>
+        <h2 class="card-title">Toolbox</h2>
+        <p class="card-text">Calculators for everyday jobs. Concrete, fencing, paint, recipes, fuel, pay, timesheets and GST, plus an Excel formula builder, list cleaner, time zones and dev tools.</p>
       </div>
     </a>
 

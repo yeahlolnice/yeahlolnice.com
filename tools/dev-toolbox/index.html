@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dev Toolbox | yeahlolnice</title>
+  <meta name="description" content="Format and validate JSON, Base64 and URL encode and decode, Unix timestamp converter, UUID generator, SHA hashes, JWT decoder and password generator. Runs in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <style>
+    #pane .tool > .panel:first-child { border-radius: 0 0 0 var(--radius); }
+    #pane .tool > .panel:last-child { border-radius: 0 0 var(--radius) 0; position: static; }
+    #pane textarea[readonly] { color: var(--accent); }
+    @media (max-width: 800px) { #pane .tool > .panel:first-child { border-radius: 0; } #pane .tool > .panel:last-child { border-radius: 0 0 var(--radius) var(--radius); } }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">office & code</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>dev <span>toolbox</span></h1>
+    <p class="desc">The little things you google ten times a day: <strong>JSON formatter, Base64, URL encoding, Unix timestamps, UUIDs, SHA hashes, JWT decoding and passwords</strong>. Everything runs in your browser and nothing is sent anywhere.</p>
+  </section>
+
+  <main class="stage">
+    <div id="tabs"></div>
+    <div id="pane"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+    const enc = new TextEncoder(), dec = new TextDecoder();
+    const b64e = (s, url) => { let b = ''; enc.encode(s).forEach(c => b += String.fromCharCode(c)); const r = btoa(b); return url ? r.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : r; };
+    const b64d = s => { s = s.trim().replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return dec.decode(Uint8Array.from(atob(s), c => c.charCodeAt(0))); };
+    const area = (id, ph, rows = 10, ro = false) => `<textarea id="${id}" rows="${rows}" spellcheck="false" placeholder="${ph}" ${ro ? 'readonly' : ''}></textarea>`;
+    const two = (left, right, btns = '') => `<div class="tool"><div class="panel"><h3>input<span class="spacer"></span>${btns}</h3>${left}</div><div class="panel"><h3>output<span class="spacer"></span><button class="btn small" data-copy>copy</button></h3>${right}</div></div>`;
+    const persist = (id, k) => { const el = $(id); el.value = TK.load('tk.dev.' + k, el.value); el.addEventListener('input', () => TK.save('tk.dev.' + k, el.value.length < 100000 ? el.value : '')); };
+
+    const TABS = {
+      json: {
+        html: two(area('ji', 'Paste JSON', 16), `<div id="jerr"></div>${area('jo', '', 16, true)}`,
+          `<button class="btn small on" data-ind="2">2 spaces</button><button class="btn small" data-ind="4">4</button><button class="btn small" data-ind="t">tab</button><button class="btn small" data-ind="0">minify</button><button class="btn small" id="jsort">sort keys</button>`),
+        init() {
+          let ind = '2', sortK = false;
+          $('#ji').value = '{"name":"yeahlolnice","tools":["json","base64"],"nested":{"ok":true,"n":42}}';
+          persist('#ji', 'json');
+          const sortDeep = x => Array.isArray(x) ? x.map(sortDeep) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sortDeep(x[k])])) : x;
+          const run = () => {
+            const s = $('#ji').value;
+            if (!s.trim()) { $('#jo').value = ''; $('#jerr').innerHTML = ''; return; }
+            try {
+              let v = JSON.parse(s);
+              if (sortK) v = sortDeep(v);
+              $('#jo').value = JSON.stringify(v, null, ind === '0' ? 0 : ind === 't' ? '\t' : +ind);
+              $('#jerr').innerHTML = `<p class="notes" style="margin:0 0 10px;color:var(--accent)">✓ valid JSON</p>`;
+            } catch (e) {
+              const m = /position (\d+)/.exec(e.message);
+              let where = '';
+              if (m) { const pre = s.slice(0, +m[1]); where = ` (line ${pre.split('\n').length}, column ${pre.length - pre.lastIndexOf('\n')})`; }
+              $('#jerr').innerHTML = `<p class="err" style="margin-bottom:10px">✕ ${TK.esc(e.message)}${where}</p>`;
+              $('#jo').value = '';
+            }
+          };
+          document.querySelectorAll('[data-ind]').forEach(b => b.onclick = () => { ind = b.dataset.ind; document.querySelectorAll('[data-ind]').forEach(x => x.classList.toggle('on', x === b)); run(); });
+          $('#jsort').onclick = e => { sortK = !sortK; e.target.classList.toggle('on', sortK); run(); };
+          $('#ji').addEventListener('input', run); run();
+          return () => $('#jo').value;
+        },
+      },
+      base64: {
+        html: two(area('bi', 'Text or Base64'), `<div id="berr"></div>${area('bo', '', 10, true)}`,
+          `<button class="btn small on" data-bm="e">encode</button><button class="btn small" data-bm="d">decode</button><label class="check" style="font-size:10px"><input type="checkbox" id="burl"> url-safe</label>`),
+        init() {
+          let mode = 'e';
+          $('#bi').value = 'Hello, world! 👋'; persist('#bi', 'b64');
+          const run = () => { try { $('#bo').value = mode === 'e' ? b64e($('#bi').value, $('#burl').checked) : b64d($('#bi').value); $('#berr').innerHTML = ''; } catch { $('#bo').value = ''; $('#berr').innerHTML = '<p class="err" style="margin-bottom:10px">That is not valid Base64.</p>'; } };
+          document.querySelectorAll('[data-bm]').forEach(b => b.onclick = () => { mode = b.dataset.bm; document.querySelectorAll('[data-bm]').forEach(x => x.classList.toggle('on', x === b)); run(); });
+          $('#bi').addEventListener('input', run); $('#burl').onchange = run; run();
+          return () => $('#bo').value;
+        },
+      },
+      url: {
+        html: two(area('ui', 'Text or a URL'), `<div id="uerr"></div>${area('uo', '', 6, true)}<div id="uq"></div>`,
+          `<button class="btn small on" data-um="e">encode</button><button class="btn small" data-um="d">decode</button>`),
+        init() {
+          let mode = 'e';
+          $('#ui').value = 'https://example.com/search?q=fish & chips&page=2'; persist('#ui', 'url');
+          const run = () => {
+            const s = $('#ui').value;
+            try { $('#uo').value = mode === 'e' ? encodeURIComponent(s) : decodeURIComponent(s.replace(/\+/g, ' ')); $('#uerr').innerHTML = ''; }
+            catch { $('#uo').value = ''; $('#uerr').innerHTML = '<p class="err" style="margin-bottom:10px">Could not decode: a % is not followed by two hex digits.</p>'; }
+            let html = '';
+            try {
+              const u = new URL(s.trim());
+              const ps = [...u.searchParams];
+              html = `<table class="out" style="margin-top:16px"><tr><th>part</th><th>value</th></tr>
+                ${[['origin', u.origin], ['path', u.pathname], ...ps.map(([k, v]) => ['?' + k, v]), ...(u.hash ? [['#', u.hash.slice(1)]] : [])].map(([k, v]) => `<tr><td>${TK.esc(k)}</td><td style="word-break:break-all"><b>${TK.esc(v)}</b></td></tr>`).join('')}</table>`;
+            } catch { /* not a URL */ }
+            $('#uq').innerHTML = html;
+          };
+          document.querySelectorAll('[data-um]').forEach(b => b.onclick = () => { mode = b.dataset.um; document.querySelectorAll('[data-um]').forEach(x => x.classList.toggle('on', x === b)); run(); });
+          $('#ui').addEventListener('input', run); run();
+          return () => $('#uo').value;
+        },
+      },
+      time: {
+        html: `<div class="tool"><div class="panel"><h3>timestamp → date<span class="spacer"></span><button class="btn small" id="tnow">now</button></h3>
+            <input type="text" id="ts" inputmode="numeric" placeholder="1765500000 or 1765500000000"><div id="tso" style="margin-top:16px"></div></div>
+          <div class="panel"><h3>date → timestamp<span class="spacer"></span><button class="btn small" data-copy>copy</button></h3>
+            <input type="datetime-local" id="td" step="1"><div class="row" style="margin-top:10px"><label class="check"><input type="checkbox" id="tutc"> the time above is UTC</label></div><div id="tdo" style="margin-top:16px"></div></div></div>
+          <div class="panel" style="margin-top:2px"><span class="label">right now</span> <span id="tlive" style="margin-left:12px;font-size:13px"></span></div>`,
+        init() {
+          const show = t => {
+            const d = new Date(t);
+            const rel = Math.round((t - Date.now()) / 1000), a = Math.abs(rel);
+            const r = a < 60 ? `${a} seconds` : a < 3600 ? `${Math.round(a / 60)} minutes` : a < 86400 * 2 ? `${Math.round(a / 3600)} hours` : `${Math.round(a / 86400)} days`;
+            return TK.renderOut({ rows: [['UTC', d.toISOString()], ['Your time', d.toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'long' })], ['Seconds', String(Math.floor(t / 1000))], ['Milliseconds', String(t)], ['Relative', rel >= 0 ? `in ${r}` : `${r} ago`]] });
+          };
+          const runA = () => {
+            const n = TK.num($('#ts').value);
+            if (!TK.ok(n)) { $('#tso').innerHTML = '<p class="empty">Seconds or milliseconds. Guessed from the length.</p>'; return; }
+            const ms = Math.abs(n) < 1e11 ? n * 1000 : Math.abs(n) > 1e14 ? n / 1000 : n;
+            $('#tso').innerHTML = isNaN(new Date(ms)) ? '<p class="err">Out of range.</p>' : show(ms);
+          };
+          let last = '';
+          const runB = () => {
+            const v = $('#td').value; if (!v) { $('#tdo').innerHTML = ''; last = ''; return; }
+            const [d, tm] = v.split('T'); const [y, mo, da] = d.split('-').map(Number); const [h, mi, s = 0] = tm.split(':').map(Number);
+            const t = $('#tutc').checked ? Date.UTC(y, mo - 1, da, h, mi, s) : new Date(y, mo - 1, da, h, mi, s).getTime();
+            last = String(Math.floor(t / 1000));
+            $('#tdo').innerHTML = show(t);
+          };
+          $('#tnow').onclick = () => { $('#ts').value = Math.floor(Date.now() / 1000); runA(); };
+          const nowLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+          $('#ts').value = Math.floor(Date.now() / 1000); $('#td').value = nowLocal;
+          $('#ts').addEventListener('input', runA); $('#td').addEventListener('input', runB); $('#tutc').onchange = runB;
+          runA(); runB();
+          const tick = () => { if (!document.getElementById('tlive')) return; $('#tlive').textContent = `${Math.floor(Date.now() / 1000)} s · ${new Date().toISOString()}`; setTimeout(tick, 1000); };
+          tick();
+          return () => last;
+        },
+      },
+      uuid: {
+        html: `<div class="tool"><div class="panel"><h3>options</h3><div class="fields">
+            <div class="field half"><label>How many</label><input type="text" id="un" inputmode="numeric" value="5"></div>
+            <div class="field half"><label>&nbsp;</label><button class="btn accent" id="ug">generate</button></div>
+            <div class="field checks"><label class="check"><input type="checkbox" id="uu"> UPPER CASE</label><label class="check"><input type="checkbox" id="ud"> no dashes</label><label class="check"><input type="checkbox" id="uqq"> in quotes, comma separated</label></div>
+          </div></div><div class="panel"><h3>uuid v4<span class="spacer"></span><button class="btn small" data-copy>copy</button></h3>${area('uout', '', 12, true)}</div></div>`,
+        init() {
+          const v4 = () => crypto.randomUUID ? crypto.randomUUID() : ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+          const gen = () => {
+            const n = Math.min(1000, Math.max(1, Math.round(TK.num($('#un').value)) || 1));
+            let l = Array.from({ length: n }, v4);
+            if ($('#ud').checked) l = l.map(s => s.replace(/-/g, ''));
+            if ($('#uu').checked) l = l.map(s => s.toUpperCase());
+            $('#uout').value = $('#uqq').checked ? l.map(s => `'${s}'`).join(',\n') : l.join('\n');
+          };
+          $('#ug').onclick = gen; ['#uu', '#ud', '#uqq'].forEach(s => $(s).onchange = gen); $('#un').addEventListener('input', gen); gen();
+          return () => $('#uout').value;
+        },
+      },
+      hash: {
+        html: `<div class="tool"><div class="panel"><h3>input</h3>${area('hi', 'Text to hash', 10)}</div><div class="panel"><h3>hashes (hex)<span class="spacer"></span><button class="btn small" data-copy>copy sha-256</button></h3><div id="ho"></div></div></div>`,
+        init() {
+          $('#hi').value = 'hello'; persist('#hi', 'hash');
+          let sha256 = '';
+          const run = async () => {
+            if (!crypto.subtle) { $('#ho').innerHTML = '<p class="err">Hashing needs a secure (https) page.</p>'; return; }
+            const data = enc.encode($('#hi').value);
+            const out = [];
+            for (const a of ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512']) {
+              const h = [...new Uint8Array(await crypto.subtle.digest(a, data))].map(b => b.toString(16).padStart(2, '0')).join('');
+              if (a === 'SHA-256') sha256 = h;
+              out.push(`<div class="label" style="margin:${out.length ? 16 : 0}px 0 6px;display:flex">${a}<span class="spacer"></span><button class="btn small" data-cp="${h}">copy</button></div><div class="formula" style="font-size:12px">${h}</div>`);
+            }
+            $('#ho').innerHTML = out.join('') + '<p class="notes">SHA-1 is broken for security uses; fine for checksums. For passwords use a proper password hash (bcrypt, argon2), not these.</p>';
+          };
+          $('#hi').addEventListener('input', run); run();
+          return () => sha256;
+        },
+      },
+      jwt: {
+        html: `<div class="tool"><div class="panel"><h3>token</h3>${area('wi', 'eyJhbGciOi...', 10)}<p class="notes">Decoding only. The signature is NOT checked, so never trust what a token says just because it decodes.</p></div>
+          <div class="panel"><h3>decoded<span class="spacer"></span><button class="btn small" data-copy>copy payload</button></h3><div id="wo"></div></div></div>`,
+        init() {
+          $('#wi').value = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IlNhbSBTYW1wbGUiLCJpYXQiOjE3NjUwMDAwMDAsImV4cCI6MTc5NjUzNjAwMH0.signature';
+          let payload = '';
+          const run = () => {
+            const parts = $('#wi').value.trim().replace(/^Bearer\s+/i, '').split('.');
+            if (parts.length < 2) { $('#wo').innerHTML = '<p class="empty">Paste a JWT: three Base64 chunks separated by dots.</p>'; return; }
+            try {
+              const h = JSON.parse(b64d(parts[0])), p = JSON.parse(b64d(parts[1]));
+              payload = JSON.stringify(p, null, 2);
+              const times = ['iat', 'nbf', 'exp'].filter(k => typeof p[k] === 'number').map(k => [k, new Date(p[k] * 1000).toISOString() + (k === 'exp' ? (p[k] * 1000 < Date.now() ? '  (expired)' : '  (still valid)') : '')]);
+              $('#wo').innerHTML = `<div class="label">header</div><pre class="formula" style="font-size:12px;margin:6px 0 16px;white-space:pre-wrap">${TK.esc(JSON.stringify(h, null, 2))}</pre>
+                <div class="label">payload</div><pre class="formula" style="font-size:12px;margin:6px 0 16px;white-space:pre-wrap">${TK.esc(payload)}</pre>${times.length ? TK.renderOut({ rows: times }) : ''}`;
+            } catch { $('#wo').innerHTML = '<p class="err">Could not decode that token.</p>'; }
+          };
+          $('#wi').addEventListener('input', run); run();
+          return () => payload;
+        },
+      },
+      password: {
+        html: `<div class="tool"><div class="panel"><h3>options</h3><div class="fields">
+            <div class="field half"><label>Length</label><input type="text" id="pl" inputmode="numeric" value="20"></div>
+            <div class="field half"><label>How many</label><input type="text" id="pn" inputmode="numeric" value="5"></div>
+            <div class="field checks"><label class="check"><input type="checkbox" id="pa" checked> a–z</label><label class="check"><input type="checkbox" id="pA" checked> A–Z</label><label class="check"><input type="checkbox" id="p9" checked> 0–9</label><label class="check"><input type="checkbox" id="ps" checked> symbols</label><label class="check"><input type="checkbox" id="px"> no look-alikes (0 O l 1 I)</label></div>
+            <div class="field"><button class="btn accent" id="pg">generate again</button></div>
+          </div></div><div class="panel"><h3>passwords<span class="spacer"></span><button class="btn small" data-copy>copy</button></h3>${area('po', '', 8, true)}<p class="notes" id="pe"></p></div></div>`,
+        init() {
+          const gen = () => {
+            let set = ($('#pa').checked ? 'abcdefghijklmnopqrstuvwxyz' : '') + ($('#pA').checked ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : '') + ($('#p9').checked ? '0123456789' : '') + ($('#ps').checked ? '!@#$%^&*()-_=+[]{};:,.?/~' : '');
+            if ($('#px').checked) set = set.replace(/[0Ol1I]/g, '');
+            if (!set) { $('#po').value = ''; $('#pe').textContent = 'Pick at least one set of characters.'; return; }
+            const len = Math.min(256, Math.max(4, Math.round(TK.num($('#pl').value)) || 20)), n = Math.min(100, Math.max(1, Math.round(TK.num($('#pn').value)) || 1));
+            const pick = () => { const lim = 256 - (256 % set.length); let c; do { c = crypto.getRandomValues(new Uint8Array(1))[0]; } while (c >= lim); return set[c % set.length]; };
+            $('#po').value = Array.from({ length: n }, () => Array.from({ length: len }, pick).join('')).join('\n');
+            const bits = Math.round(len * Math.log2(set.length));
+            $('#pe').textContent = `${bits} bits of entropy each. ${bits >= 80 ? 'Strong.' : bits >= 60 ? 'OK for most accounts.' : 'Weak: make it longer.'} Generated in your browser with crypto.getRandomValues.`;
+          };
+          ['#pa', '#pA', '#p9', '#ps', '#px'].forEach(s => $(s).onchange = gen);
+          ['#pl', '#pn'].forEach(s => $(s).addEventListener('input', gen));
+          $('#pg').onclick = gen; gen();
+          return () => $('#po').value;
+        },
+      },
+    };
+
+    let getCopy = () => '';
+    TK.tabs('#tabs', [['json', 'JSON'], ['base64', 'Base64'], ['url', 'URL'], ['time', 'Timestamp'], ['uuid', 'UUID'], ['hash', 'Hash'], ['jwt', 'JWT'], ['password', 'Password']], 'dev', k => {
+      $('#pane').innerHTML = TABS[k].html;
+      getCopy = TABS[k].init();
+    });
+    document.addEventListener('click', e => {
+      if (e.target.closest('[data-copy]')) TK.copy(getCopy(), 'Copied');
+      const b = e.target.closest('[data-cp]'); if (b) TK.copy(b.dataset.cp, 'Copied');
+    });
+  </script>
+</body>
+</html>

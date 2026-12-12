@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiles & Flooring Calculator | yeahlolnice</title>
+  <meta name="description" content="How many tiles, boxes of tiles or boxes of floorboards, laminate or vinyl planks for a floor or wall. Includes waste for the layout, grout and skirting." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">build & yard</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>tiles <span>&amp; flooring</span></h1>
+    <p class="desc">How many <strong>tiles or boxes of planks</strong> for a floor or wall, with the right waste for the layout. Plus grout and skirting board.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const LAYOUT = { straight: 10, offset: 12, diagonal: 15, herring: 20 };
+
+    TK.calc({
+      id: 'tiles', el: '#app',
+      fields: [
+        { k: 'shape', type: 'seg', label: 'Area', value: 'rect', choices: [['rect', 'length × width'], ['area', 'I know the area']] },
+        { k: 'len', label: 'Length', units: 'length', u: 'm', only: ['m', 'cm', 'ft'], value: '4', half: true, show: v => v.shape === 'rect' },
+        { k: 'wid', label: 'Width', units: 'length', u: 'm', only: ['m', 'cm', 'ft'], value: '3', half: true, show: v => v.shape === 'rect' },
+        { k: 'area', label: 'Area', units: 'area', u: 'm²', only: ['m²', 'ft²'], value: '12', show: v => v.shape === 'area', hint: 'Split odd shapes into rectangles and add them up' },
+        { k: 'prod', type: 'seg', label: 'Laying', value: 'tile', choices: [['tile', 'tiles'], ['plank', 'planks / boards (sold by the box)']] },
+        { k: 'tl', label: 'Tile length', units: 'length', u: 'mm', only: ['mm', 'cm', 'in'], value: '600', half: true, show: v => v.prod === 'tile' },
+        { k: 'tw', label: 'Tile width', units: 'length', u: 'mm', only: ['mm', 'cm', 'in'], value: '300', half: true, show: v => v.prod === 'tile' },
+        { k: 'joint', label: 'Grout joint', units: 'length', u: 'mm', only: ['mm', 'in'], value: '3', half: true, show: v => v.prod === 'tile' },
+        { k: 'thick', label: 'Tile thickness', units: 'length', u: 'mm', only: ['mm', 'in'], value: '10', half: true, show: v => v.prod === 'tile' },
+        { k: 'perbox', label: 'Tiles per box (optional)', value: '8', half: true, show: v => v.prod === 'tile' },
+        { k: 'boxm2', label: 'Coverage per box', units: 'area', u: 'm²', only: ['m²', 'ft²'], value: '2.2', half: true, show: v => v.prod === 'plank', hint: 'Printed on the box' },
+        { k: 'layout', type: 'select', label: 'Layout', value: 'straight', choices: [['straight', 'Straight / grid (+10%)'], ['offset', 'Brick / offset (+12%)'], ['diagonal', 'Diagonal (+15%)'], ['herring', 'Herringbone / chevron (+20%)']] },
+        { k: 'skirt', type: 'check', label: 'Work out skirting board too', value: false, show: v => v.shape === 'rect' },
+        { k: 'sdoors', label: 'Doorways (for skirting)', value: '1', half: true, show: v => v.shape === 'rect' && v.skirt },
+      ],
+      compute(v) {
+        const area = v.shape === 'rect' ? v.len * v.wid : v.area;
+        if (!(area > 0)) return null;
+        const waste = LAYOUT[v.layout] / 100;
+        const need = area * (1 + waste);
+        const rows = [['Area', `${TK.fmt(area, 2)} m² + ${LAYOUT[v.layout]}% waste = ${TK.fmt(need, 2)} m²`]];
+        const tiles = [];
+        if (v.prod === 'tile') {
+          if (!(v.tl > 0 && v.tw > 0)) return null;
+          const j = v.joint > 0 ? v.joint : 0;
+          const each = (v.tl + j) * (v.tw + j);
+          const n = Math.ceil(need / each - 1e-9);
+          tiles.push({ label: 'tiles', value: TK.fmt(n, 0), sub: `${TK.fmt(1 / each, 2)} per m² · ${TK.fmt(Math.ceil(area / each - 1e-9), 0)} with no spares` });
+          if (v.perbox > 0) tiles.push({ label: 'boxes', value: TK.fmt(Math.ceil(n / Math.round(v.perbox)), 0), sub: `${Math.round(v.perbox)} per box` });
+          if (v.thick > 0 && j > 0) {
+            const kg = area * ((v.tl + v.tw) / (v.tl * v.tw)) * j * v.thick * 1600 * 1.1;
+            rows.push(['Grout (approx.)', `${TK.fmt(kg, 1)} kg`]);
+          }
+          rows.push(['Tile size', `${TK.fmt(v.tl * 1000, 0)} × ${TK.fmt(v.tw * 1000, 0)} mm, ${TK.fmt(j * 1000, 1)} mm joints`]);
+        } else {
+          if (!(v.boxm2 > 0)) return null;
+          const boxes = Math.ceil(need / v.boxm2 - 1e-9);
+          tiles.push({ label: 'boxes', value: TK.fmt(boxes, 0), sub: `${TK.fmt(boxes * v.boxm2, 2)} m² in total` });
+        }
+        if (v.shape === 'rect' && v.skirt) {
+          const per = 2 * (v.len + v.wid) - (Math.max(0, v.sdoors) || 0) * 0.82;
+          tiles.push({ label: 'skirting', value: TK.fmt(per * 1.1, 1), unit: 'm', alt: true, sub: `${TK.fmt(per, 1)} m + 10% for mitres` });
+        }
+        return {
+          tiles, rows,
+          notes: ['Buy everything from the same batch and keep a few spare tiles for repairs later.'],
+        };
+      },
+    });
+  </script>
+</body>
+</html>

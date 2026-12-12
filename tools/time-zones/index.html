@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time Zone Meeting Planner | yeahlolnice</title>
+  <meta name="description" content="Convert a time between cities and find a meeting time that works across time zones. See every city on a 24-hour grid with working hours highlighted. Daylight saving handled." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <style>
+    .ctrl { grid-template-columns: 1fr 1fr 1.4fr auto; }
+    .ctrl .field { grid-column: auto; }
+    table.tz { border-collapse: separate; border-spacing: 2px; width: 100%; min-width: 880px; }
+    table.tz th.city { text-align: left; font-weight: 400; padding: 8px 30px 8px 0; position: relative; width: 190px; min-width: 190px; vertical-align: middle; }
+    table.tz .nm { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; }
+    table.tz .you { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: .15em; color: var(--accent); border: 1px solid var(--accent); padding: 1px 4px; margin-left: 4px; vertical-align: middle; }
+    table.tz .tm { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px; margin-top: 2px; }
+    table.tz .tm.work { color: var(--accent); }
+    table.tz .tm.edge { color: var(--gold); }
+    table.tz .tm.night { color: var(--muted); }
+    table.tz .sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    table.tz .rm { position: absolute; right: 6px; top: 8px; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 11px; }
+    table.tz .rm:hover { color: var(--accent2); }
+    table.tz td { text-align: center; font-size: 11px; padding: 10px 0; min-width: 26px; cursor: pointer; border-radius: 2px; position: relative; }
+    table.tz td sup { font-size: 7px; }
+    table.tz td.work { background: #1f2f0e; color: var(--accent); }
+    table.tz td.edge { background: #2a220e; color: var(--gold); }
+    table.tz td.night { background: var(--input); color: #444; }
+    table.tz td .mid { font-size: 8px; letter-spacing: .05em; text-transform: uppercase; color: var(--text); }
+    table.tz td.sel { outline: 2px solid var(--accent2); outline-offset: -1px; }
+    table.tz td:hover { filter: brightness(1.4); }
+    table.tz tr.ok td { padding: 2px 0; color: var(--accent); cursor: pointer; }
+    table.tz tr.ok td.yes { background: none; }
+    @media (max-width: 600px) { .ctrl { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">office & code</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>time zone <span>planner</span></h1>
+    <p class="desc">Pick the cities, pick a time, and see what time it is <strong>everywhere at once</strong>. The grid shows working hours for each place, so you can find a meeting slot nobody hates. Daylight saving is handled for you.</p>
+  </section>
+
+  <main class="stage">
+    <div class="panel" style="border-radius:var(--radius) var(--radius) 0 0">
+      <div class="fields ctrl">
+        <div class="field"><label for="date">Date</label><input type="date" id="date"></div>
+        <div class="field"><label for="time">Time</label><input type="time" id="time"></div>
+        <div class="field"><label for="from">In</label><select id="from"></select></div>
+        <div class="field"><label>&nbsp;</label><button class="btn" id="now">now</button></div>
+      </div>
+    </div>
+    <div class="panel" style="border-radius:0;margin-top:2px;overflow-x:auto"><div id="grid"></div></div>
+    <div class="panel" style="border-radius:0 0 var(--radius) var(--radius);margin-top:2px">
+      <div class="row"><span id="summary" class="muted" style="font-size:12px"></span><span class="spacer"></span><button class="btn small" id="copy">copy times</button></div>
+      <div class="row" style="margin-top:16px">
+        <select id="add" style="max-width:260px"></select>
+        <span class="spacer"></span>
+        <span class="label">working hours</span>
+        <input type="text" id="ws" inputmode="numeric" style="width:56px"> <span class="muted">to</span> <input type="text" id="we" inputmode="numeric" style="width:56px">
+      </div>
+      <p class="notes">Click any hour in the grid to pick that time. Green is working hours, amber is early morning or evening, dark is the middle of the night.</p>
+    </div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const CITIES = [
+      ['Sydney / Melbourne', 'Australia/Sydney'], ['Brisbane', 'Australia/Brisbane'], ['Adelaide', 'Australia/Adelaide'], ['Perth', 'Australia/Perth'],
+      ['Darwin', 'Australia/Darwin'], ['Hobart', 'Australia/Hobart'], ['Auckland', 'Pacific/Auckland'], ['Tokyo', 'Asia/Tokyo'], ['Seoul', 'Asia/Seoul'],
+      ['Shanghai / Beijing', 'Asia/Shanghai'], ['Hong Kong', 'Asia/Hong_Kong'], ['Singapore', 'Asia/Singapore'], ['Manila', 'Asia/Manila'],
+      ['Jakarta', 'Asia/Jakarta'], ['Bangkok', 'Asia/Bangkok'], ['India (Mumbai, Delhi)', 'Asia/Kolkata'], ['Dubai', 'Asia/Dubai'],
+      ['Moscow', 'Europe/Moscow'], ['Istanbul', 'Europe/Istanbul'], ['Johannesburg', 'Africa/Johannesburg'], ['Cairo', 'Africa/Cairo'],
+      ['Nairobi', 'Africa/Nairobi'], ['Lagos', 'Africa/Lagos'], ['Athens', 'Europe/Athens'], ['Berlin / Paris / Rome', 'Europe/Berlin'],
+      ['Amsterdam', 'Europe/Amsterdam'], ['Madrid', 'Europe/Madrid'], ['London', 'Europe/London'], ['Dublin', 'Europe/Dublin'], ['Lisbon', 'Europe/Lisbon'],
+      ['São Paulo', 'America/Sao_Paulo'], ['Buenos Aires', 'America/Argentina/Buenos_Aires'], ['New York / Toronto', 'America/New_York'],
+      ['Chicago', 'America/Chicago'], ['Mexico City', 'America/Mexico_City'], ['Denver', 'America/Denver'], ['Phoenix', 'America/Phoenix'],
+      ['Los Angeles / Vancouver', 'America/Los_Angeles'], ['Anchorage', 'America/Anchorage'], ['Honolulu', 'Pacific/Honolulu'], ['UTC', 'UTC'],
+    ];
+    const NAME = Object.fromEntries(CITIES.map(([n, z]) => [z, n]));
+    const label = z => NAME[z] || z.split('/').pop().replace(/_/g, ' ');
+    const LOCAL = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const KEY = 'tk.tz';
+    const fresh = () => { const z = [LOCAL, 'Europe/London', 'America/New_York', 'Asia/Singapore']; return { zones: [...new Set(z)], start: 9, end: 17 }; };
+    let st = TK.load(KEY, null) || fresh();
+    if (!Array.isArray(st.zones) || !st.zones.length) st = fresh();
+
+    function parts(tz, t) {
+      const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short' }).formatToParts(new Date(t));
+      const g = k => p.find(x => x.type === k).value;
+      return { y: +g('year'), mo: +g('month'), d: +g('day'), h: +g('hour') % 24, mi: +g('minute'), wd: g('weekday') };
+    }
+    const offset = (tz, t) => { const p = parts(tz, t); return Math.round((Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi) - Math.floor(t / 60000) * 60000) / 60000); };
+    function toUtc(y, mo, d, h, mi, tz) {
+      const guess = Date.UTC(y, mo - 1, d, h, mi);
+      let t = guess - offset(tz, guess) * 60000;
+      const o2 = offset(tz, t);
+      return guess - o2 * 60000;
+    }
+    const fmtOff = m => `UTC${m < 0 ? '−' : '+'}${Math.floor(Math.abs(m) / 60)}${Math.abs(m) % 60 ? ':' + String(Math.abs(m) % 60).padStart(2, '0') : ''}`;
+    const t12 = (h, mi) => `${((h + 11) % 12) + 1}:${String(mi).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`;
+
+    const now = parts(st.zones[0], Date.now());
+    const dateIn = document.getElementById('date'), timeIn = document.getElementById('time'), fromSel = document.getElementById('from');
+    dateIn.value = `${now.y}-${String(now.mo).padStart(2, '0')}-${String(now.d).padStart(2, '0')}`;
+    timeIn.value = `${String(now.h).padStart(2, '0')}:00`;
+    document.getElementById('add').innerHTML = '<option value="">+ add a city…</option>' + CITIES.map(([n, z]) => `<option value="${z}">${n}</option>`).join('')
+      + (Intl.supportedValuesOf ? '<optgroup label="every time zone">' + Intl.supportedValuesOf('timeZone').map(z => `<option value="${z}">${z.replace(/_/g, ' ')}</option>`).join('') + '</optgroup>' : '');
+    document.getElementById('ws').value = st.start; document.getElementById('we').value = st.end;
+
+    function fillFrom() {
+      const keep = fromSel.value;
+      fromSel.innerHTML = st.zones.map(z => `<option value="${z}">${TK.esc(label(z))}</option>`).join('');
+      if (st.zones.includes(keep)) fromSel.value = keep;
+    }
+    const cls = h => { const w = h >= st.start && h < st.end; return w ? 'work' : (h >= 7 && h < 22 ? 'edge' : 'night'); };
+
+    function draw() {
+      TK.save(KEY, st);
+      const [y, mo, d] = dateIn.value.split('-').map(Number);
+      const [h, mi] = (timeIn.value || '09:00').split(':').map(Number);
+      const from = fromSel.value || st.zones[0];
+      if (!y) return;
+      const t = toUtc(y, mo, d, h, mi, from);
+      const dayStart = toUtc(y, mo, d, 0, 0, from);
+      const baseOff = offset(from, t);
+      const lines = [];
+      const rows = st.zones.map((z, zi) => {
+        const p = parts(z, t), off = offset(z, t), diff = off - baseOff;
+        const dd = Date.UTC(p.y, p.mo - 1, p.d) - Date.UTC(y, mo - 1, d);
+        const dayNote = dd > 0 ? 'next day' : dd < 0 ? 'previous day' : '';
+        lines.push(`${label(z)}: ${p.wd} ${p.d}/${p.mo} ${t12(p.h, p.mi)}`);
+        const cells = Array.from({ length: 24 }, (_, i) => {
+          const c = parts(z, dayStart + i * 3600000);
+          return `<td class="${cls(c.h)}${i === h ? ' sel' : ''}" data-h="${i}" title="${label(z)} ${t12(c.h, c.mi)}">${c.h === 0 ? `<span class="mid">${c.wd}</span>` : c.h}${c.mi ? `<sup>${c.mi}</sup>` : ''}</td>`;
+        }).join('');
+        return `<tr><th class="city"><div class="nm">${TK.esc(label(z))}${z === LOCAL ? ' <span class="you">you</span>' : ''}</div>
+          <div class="tm ${cls(p.h)}">${t12(p.h, p.mi)}</div><div class="sub">${p.wd} ${p.d}/${p.mo}${dayNote ? ' · ' + dayNote : ''} · ${fmtOff(off)}${zi && diff ? ` · ${diff > 0 ? '+' : '−'}${Math.abs(diff) / 60}h` : ''}</div>
+          <button class="rm" data-rm="${zi}" title="remove" ${st.zones.length < 2 ? 'disabled' : ''}>✕</button></th>${cells}</tr>`;
+      }).join('');
+      const all = Array.from({ length: 24 }, (_, i) => st.zones.every(z => cls(parts(z, dayStart + i * 3600000).h) === 'work'));
+      document.getElementById('grid').innerHTML = `<table class="tz">${rows}<tr class="ok"><th class="city"><div class="sub">everyone in working hours</div></th>${all.map((a, i) => `<td data-h="${i}" class="${a ? 'yes' : ''}">${a ? '●' : ''}</td>`).join('')}</tr></table>`;
+      const good = all.filter(Boolean).length;
+      document.getElementById('summary').innerHTML = good ? `<b>${good}</b> hour${good > 1 ? 's' : ''} where everyone is between ${st.start}:00 and ${st.end}:00.` : 'No hour where everyone is inside working hours. Look for the least-bad amber slot.';
+      document.getElementById('copy').onclick = () => TK.copy(lines.join('\n'), 'Times copied');
+    }
+
+    document.getElementById('grid').addEventListener('click', e => {
+      const rm = e.target.closest('[data-rm]');
+      if (rm) { st.zones.splice(+rm.dataset.rm, 1); fillFrom(); draw(); return; }
+      const td = e.target.closest('td[data-h]');
+      if (td) { timeIn.value = `${String(td.dataset.h).padStart(2, '0')}:${(timeIn.value || '00:00').slice(3, 5)}`; draw(); }
+    });
+    document.getElementById('add').onchange = e => { const z = e.target.value; if (z && !st.zones.includes(z)) st.zones.push(z); e.target.value = ''; fillFrom(); draw(); };
+    document.getElementById('now').onclick = () => { const p = parts(fromSel.value, Date.now()); dateIn.value = `${p.y}-${String(p.mo).padStart(2, '0')}-${String(p.d).padStart(2, '0')}`; timeIn.value = `${String(p.h).padStart(2, '0')}:${String(p.mi).padStart(2, '0')}`; draw(); };
+    [dateIn, timeIn, fromSel].forEach(el => el.addEventListener('input', draw));
+    ['ws', 'we'].forEach(id => document.getElementById(id).addEventListener('input', e => { const n = Math.round(TK.num(e.target.value)); if (n >= 0 && n <= 24) { st[id === 'ws' ? 'start' : 'end'] = n; draw(); } }));
+    fillFrom(); draw();
+  </script>
+</body>
+</html>

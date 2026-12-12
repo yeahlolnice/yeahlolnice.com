@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Timesheet Hours Calculator | yeahlolnice</title>
+  <meta name="description" content="Add up a week of work hours from start and finish times, less breaks. Handles night shifts, gives hours and minutes and decimal hours, and works out pay with overtime." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <style>
+    .ts td, .ts th { padding: 6px 4px; vertical-align: middle; }
+    .ts input { padding: 7px 6px; font-size: 13px; }
+    .ts td:nth-child(4) input { width: 70px; }
+    .ts td.h { white-space: nowrap; font-size: 12px; }
+    .tool > .stack > .panel:first-child { border-radius: var(--radius) 0 0 0; }
+    .tool > .stack > .panel:last-child { border-radius: 0 0 0 var(--radius); }
+    @media (max-width: 800px) {
+      .tool > .stack > .panel:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+      .tool > .stack > .panel:last-child { border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">work & money</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>timesheet <span>hours</span></h1>
+    <p class="desc">Type your <strong>start and finish times</strong> for each day, take off breaks, and get the week's total in hours and minutes and in decimal hours for your timesheet. Night shifts that finish after midnight work too.</p>
+  </section>
+
+  <main class="stage">
+    <div class="tool">
+      <div class="stack">
+        <div class="panel">
+          <h3>this week<span class="spacer"></span><button class="btn small" id="copyw" title="copy Monday's times to Tuesday to Friday">mon → fri</button><button class="btn small" id="clear">clear</button></h3>
+          <div id="grid"></div>
+          <p class="notes">If the finish time is earlier than the start, it counts as finishing the next day.</p>
+        </div>
+        <div class="panel" id="opts">
+          <h3>pay (optional)</h3>
+          <div class="fields">
+            <div class="field half"><label>Hourly rate</label><input type="text" inputmode="decimal" data-k="rate" placeholder="e.g. 32.50"></div>
+            <div class="field half"><label>Overtime after (hours / week)</label><input type="text" inputmode="decimal" data-k="otAfter"></div>
+            <div class="field half"><label>Overtime rate (×)</label><input type="text" inputmode="decimal" data-k="otRate"></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel"><h3>totals<span class="spacer"></span><button class="btn small" id="copy">copy</button></h3><div id="res" aria-live="polite"></div></div>
+    </div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const KEY = 'tk.timesheet';
+    const blank = () => ({ days: DAYS.map(() => ({ s: '', f: '', b: '' })), rate: '', otAfter: '38', otRate: '1.5' });
+    let st = TK.load(KEY, null);
+    if (!st || !Array.isArray(st.days) || st.days.length !== 7) st = { ...blank(), days: DAYS.map((d, i) => i < 5 ? { s: '07:00', f: '15:30', b: '30' } : { s: '', f: '', b: '' }) };
+
+    const grid = document.getElementById('grid');
+    grid.innerHTML = `<table class="out ts"><tr><th>day</th><th>start</th><th>finish</th><th>break (min)</th><th class="r">hours</th></tr>
+      ${DAYS.map((d, i) => `<tr data-i="${i}"><td>${d}</td>
+        <td><input type="time" data-k="s"></td><td><input type="time" data-k="f"></td>
+        <td><input type="text" inputmode="numeric" data-k="b" placeholder="0"></td><td class="r h">–</td></tr>`).join('')}
+    </table>`;
+    const opts = document.getElementById('opts');
+
+    function fill() {
+      grid.querySelectorAll('tr[data-i]').forEach(tr => {
+        const d = st.days[tr.dataset.i];
+        tr.querySelectorAll('input').forEach(inp => inp.value = d[inp.dataset.k] || '');
+      });
+      opts.querySelectorAll('input').forEach(inp => inp.value = st[inp.dataset.k] ?? '');
+    }
+    const mins = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+    const hm = m => `${Math.floor(m / 60)}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+
+    function calc() {
+      TK.save(KEY, st);
+      let total = 0, worked = 0;
+      const lines = [];
+      grid.querySelectorAll('tr[data-i]').forEach(tr => {
+        const i = +tr.dataset.i, d = st.days[i];
+        const s = mins(d.s), f = mins(d.f);
+        const cell = tr.querySelector('.h');
+        if (s === null || f === null) { cell.textContent = '–'; return; }
+        let m = f - s;
+        if (m <= 0) m += 1440; // past midnight
+        m -= Math.max(0, TK.num(d.b) || 0);
+        if (m < 0) { cell.innerHTML = '<span class="err">break too long</span>'; return; }
+        total += m; worked++;
+        cell.innerHTML = `<b>${hm(m)}</b> <span class="muted">(${TK.fmt(m / 60, 2, 2)})</span>`;
+        lines.push(`${DAYS[i]}\t${d.s}\t${d.f}\t${TK.num(d.b) || 0}\t${hm(m)}\t${(m / 60).toFixed(2)}`);
+      });
+      const hours = total / 60;
+      const out = {
+        tiles: [
+          { label: 'total', value: hm(total), unit: 'h:mm', sub: `${worked} day${worked === 1 ? '' : 's'} worked` },
+          { label: 'decimal hours', value: TK.fmt(hours, 2, 2), sub: 'for timesheets and payroll' },
+        ],
+        rows: [],
+        text: ['Day\tStart\tFinish\tBreak\tHours\tDecimal', ...lines, `Total\t\t\t\t${hm(total)}\t${hours.toFixed(2)}`].join('\n'),
+      };
+      const rate = TK.num(st.rate);
+      if (rate > 0) {
+        const after = TK.num(st.otAfter), mult = TK.num(st.otRate) || 1;
+        const ot = after >= 0 && hours > after ? hours - after : 0;
+        const pay = (hours - ot) * rate + ot * rate * mult;
+        out.tiles.push({ label: 'pay before tax', value: TK.money(pay), alt: true, sub: ot ? `${TK.fmt(hours - ot, 2)} h ordinary + ${TK.fmt(ot, 2)} h at ×${mult}` : `${TK.fmt(hours, 2)} h at ${TK.money(rate)}` });
+      }
+      document.getElementById('res').innerHTML = TK.renderOut(out);
+      document.getElementById('res').dataset.text = out.text;
+    }
+
+    grid.addEventListener('input', e => {
+      const tr = e.target.closest('tr[data-i]');
+      st.days[tr.dataset.i][e.target.dataset.k] = e.target.value;
+      calc();
+    });
+    opts.addEventListener('input', e => { st[e.target.dataset.k] = e.target.value; calc(); });
+    document.getElementById('clear').onclick = () => { st = blank(); fill(); calc(); };
+    document.getElementById('copyw').onclick = () => {
+      const d = st.days[0];
+      st.days.forEach((x, i) => { if (i > 0 && i < 5) Object.assign(x, d); });
+      fill(); calc();
+    };
+    document.getElementById('copy').onclick = () => TK.copy(document.getElementById('res').dataset.text, 'Timesheet copied (pastes into a spreadsheet)');
+    fill(); calc();
+  </script>
+</body>
+</html>

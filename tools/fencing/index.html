@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fencing Calculator | yeahlolnice</title>
+  <meta name="description" content="Materials for a timber paling, steel panel or rural wire fence. Posts, rails, palings, sheets, wire and concrete from your fence lengths." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">build & yard</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>fencing <span>calculator</span></h1>
+    <p class="desc">Type in each straight side of the fence and get a <strong>materials list</strong>: posts, rails, palings or sheets, wire, nails and post-hole concrete. Works for timber paling, steel sheet panel and rural wire fences.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const BAG_YIELD = 0.000463; // m³ per kg of premix
+
+    TK.calc({
+      id: 'fencing', el: '#app',
+      fields: [
+        { k: 'style', type: 'seg', label: 'Fence type', value: 'paling', choices: [['paling', 'timber paling'], ['panel', 'steel sheet panel'], ['wire', 'rural wire']] },
+        { k: 'runs', type: 'text', label: 'Length of each straight side', value: '20, 35, 20', placeholder: '20, 35, 20',
+          hint: 'Separate sides with commas. Sides are joined end to end, so corners share a post.' },
+        { k: 'runu', type: 'seg', label: 'Measured in', value: 'm', half: true, choices: [['m', 'metres'], ['ft', 'feet']] },
+        { k: 'closed', type: 'check', label: 'Fully enclosed (last side joins the first)', value: false, half: true },
+        { k: 'gates', label: 'Gates', value: '1', half: true },
+        { k: 'gatew', label: 'Gate width', units: 'length', u: 'm', only: ['m', 'mm', 'ft'], value: '1', half: true },
+
+        { type: 'head', k: 'h1', label: 'paling fence', show: v => v.style === 'paling' },
+        { k: 'pspace', label: 'Post spacing', units: 'length', u: 'm', only: ['m', 'mm', 'ft'], value: '2.4', half: true, show: v => v.style === 'paling', hint: 'Usually 2.4 m or 2.7 m' },
+        { k: 'rails', type: 'seg', label: 'Rails per bay', value: '3', half: true, choices: [['2', '2'], ['3', '3']], show: v => v.style === 'paling', hint: '3 rails for 1.8 m and up' },
+        { k: 'pw', label: 'Paling width', units: 'length', u: 'mm', only: ['mm', 'in'], value: '100', half: true, show: v => v.style === 'paling' },
+        { k: 'gap', label: 'Gap between palings', units: 'length', u: 'mm', only: ['mm', 'in'], value: '0', half: true, show: v => v.style === 'paling' && !v.lapped },
+        { k: 'lapped', type: 'check', label: 'Lapped & capped (two layers, 25 mm overlap)', value: false, show: v => v.style === 'paling' },
+
+        { type: 'head', k: 'h2', label: 'steel sheet panels', show: v => v.style === 'panel' },
+        { k: 'sheetw', label: 'Panel width (post to post)', units: 'length', u: 'm', only: ['m', 'mm', 'ft'], value: '2.38', show: v => v.style === 'panel', hint: 'Most Australian steel fence panels are about 2.36–2.38 m' },
+
+        { type: 'head', k: 'h3', label: 'wire fence', show: v => v.style === 'wire' },
+        { k: 'wspace', label: 'Picket / post spacing', units: 'length', u: 'm', only: ['m', 'ft'], value: '4', half: true, show: v => v.style === 'wire' },
+        { k: 'strands', label: 'Strands of wire', value: '5', half: true, show: v => v.style === 'wire' },
+
+        { type: 'head', k: 'h4', label: 'post holes', show: v => v.style !== 'wire' },
+        { k: 'postw', label: 'Post size', units: 'length', u: 'mm', only: ['mm', 'in'], value: '100', half: true, show: v => v.style !== 'wire', hint: 'Steel panel posts are usually 50 mm' },
+        { k: 'hdia', label: 'Hole diameter', units: 'length', u: 'mm', only: ['mm', 'in'], value: '250', half: true, show: v => v.style !== 'wire' },
+        { k: 'hdep', label: 'Hole depth', units: 'length', u: 'mm', only: ['mm', 'm', 'in'], value: '600', half: true, show: v => v.style !== 'wire' },
+      ],
+      compute(v) {
+        const f = v.runu === 'ft' ? 0.3048 : 1;
+        const runs = String(v.runs).split(/[,;\s]+/).map(TK.num).filter(n => n > 0).map(n => n * f);
+        if (!runs.length) return null;
+        const total = runs.reduce((a, b) => a + b, 0);
+        const gates = Math.max(0, Math.round(v.gates) || 0);
+        const gateTotal = gates * (v.gatew > 0 ? v.gatew : 0);
+        if (gateTotal >= total) return 'The gates add up to more than the fence.';
+        const fenced = total - gateTotal;
+        const spacing = v.style === 'paling' ? v.pspace : v.style === 'panel' ? v.sheetw : v.wspace;
+        if (!(spacing > 0)) return null;
+        const baysPer = runs.map(r => Math.ceil(r / spacing - 1e-9));
+        const bays = baysPer.reduce((a, b) => a + b, 0);
+        const corners = v.closed ? runs.length : runs.length + 1; // ends + corners
+        const posts = (v.closed ? bays : bays + 1) + gates;
+        const fenceLen = `${TK.fmt(total, 1)} m total · ${TK.fmt(fenced, 1)} m of fence + ${TK.fmt(gateTotal, 1)} m of gates`;
+
+        const rows = [['Fence', fenceLen], ['Sides', `${runs.length} (${runs.map(r => TK.fmt(r, 1)).join(' + ')} m)`], ['Bays', TK.fmt(bays, 0)]];
+        const tiles = [];
+        const notes = [];
+
+        let concreteRow = null;
+        if (v.style !== 'wire') {
+          const pw = v.postw > 0 ? v.postw : 0;
+          const each = Math.PI * (v.hdia / 2) ** 2 * v.hdep - pw * pw * v.hdep;
+          if (each > 0) {
+            const bags = Math.ceil(posts * each / (20 * BAG_YIELD));
+            concreteRow = bags;
+            rows.push(['Post-hole concrete', `${TK.fmt(posts * each, 2)} m³ → ${bags} × 20 kg bags (${TK.fmt(each / (20 * BAG_YIELD), 1)} per post)`]);
+          }
+        }
+
+        if (v.style === 'paling') {
+          const w = v.pw * 1000, g = (v.gap || 0) * 1000;
+          if (!(w > 0)) return null;
+          let perM;
+          if (v.lapped) { if (w <= 50) return 'Palings need to be wider than 50 mm to lap.'; perM = 2 * 1000 / (2 * w - 50); }
+          else perM = 1000 / (w + Math.max(0, g));
+          const palings = Math.ceil(fenced * perM * 1.05);
+          const rpb = Number(v.rails);
+          const railCount = bays * rpb;
+          tiles.push({ label: 'posts', value: TK.fmt(posts, 0), sub: `${TK.fmt(spacing, 2)} m apart, incl. ${gates} for gates` });
+          tiles.push({ label: 'palings', value: TK.fmt(palings, 0), sub: `${TK.fmt(perM, 1)} per metre + 5% spare` });
+          tiles.push({ label: 'rails', value: TK.fmt(railCount, 0), sub: `${TK.fmt(spacing, 1)} m lengths · ${TK.fmt(railCount * spacing, 0)} m total` });
+          rows.push(['Nails / screws', `${TK.fmt(palings * rpb * 2, 0)} (2 per paling per rail)`]);
+          if (concreteRow) tiles.push({ label: 'concrete (20 kg)', value: TK.fmt(concreteRow, 0), unit: 'bags', alt: true });
+          notes.push('Rails are counted as one per bay. If you buy rails that span two bays, halve the number.');
+        } else if (v.style === 'panel') {
+          const sheets = Math.max(0, bays - Math.round(gateTotal / spacing));
+          tiles.push({ label: 'posts', value: TK.fmt(posts, 0), sub: `incl. ${gates} for gates` });
+          tiles.push({ label: 'panels / sheets', value: TK.fmt(sheets, 0), sub: 'cut ones count as whole' });
+          tiles.push({ label: 'rails', value: TK.fmt(sheets * 2, 0), sub: 'top and bottom per panel' });
+          if (concreteRow) tiles.push({ label: 'concrete (20 kg)', value: TK.fmt(concreteRow, 0), unit: 'bags', alt: true });
+          notes.push('Corner and end posts are counted the same as line posts. Some kits sell them separately.');
+        } else {
+          const strands = Math.max(1, Math.round(v.strands) || 1);
+          const strainers = corners + gates * 2;
+          const pickets = Math.max(0, baysPer.reduce((a, b) => a + b - 1, 0));
+          const wire = fenced * strands * 1.05;
+          tiles.push({ label: 'strainer posts', value: TK.fmt(strainers, 0), sub: 'ends, corners and both sides of each gate' });
+          tiles.push({ label: 'line pickets', value: TK.fmt(pickets, 0), sub: `${TK.fmt(spacing, 1)} m apart` });
+          tiles.push({ label: 'wire', value: TK.fmt(wire, 0), unit: 'm', sub: `${strands} strands + 5% for tying off` });
+          rows.push(['Stays / braces', `about ${TK.fmt(runs.length * 2 + gates * 2, 0)} (one per direction off each strainer)`]);
+          notes.push('Wire rolls come in many lengths. Divide the wire metres by the roll length on the label.');
+        }
+        notes.push('Fences on a boundary may need your neighbour\'s agreement or a council permit. Check before you dig, and call before you dig for buried services.');
+        return { tiles, rows, notes };
+      },
+    });
+  </script>
+</body>
+</html>

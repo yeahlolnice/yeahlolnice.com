@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recipe Scaler | yeahlolnice</title>
+  <meta name="description" content="Paste a recipe and scale every ingredient up or down for more or fewer serves. Handles fractions like 1 1/2 and ½, grams, cups and spoons." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">kitchen</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>recipe <span>scaler</span></h1>
+    <p class="desc">Paste the ingredient list, say how many it serves and how many you are feeding. Every quantity is <strong>scaled for you</strong>, fractions included.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const UNI = { '½': 1 / 2, '⅓': 1 / 3, '⅔': 2 / 3, '¼': 1 / 4, '¾': 3 / 4, '⅛': 1 / 8, '⅜': 3 / 8, '⅝': 5 / 8, '⅞': 7 / 8 };
+    const FR = [[0, ''], [1 / 8, '⅛'], [1 / 4, '¼'], [1 / 3, '⅓'], [3 / 8, '⅜'], [1 / 2, '½'], [5 / 8, '⅝'], [2 / 3, '⅔'], [3 / 4, '¾'], [7 / 8, '⅞'], [1, '']];
+    const U = '[½⅓⅔¼¾⅛⅜⅝⅞]';
+    const QTY = `(?:\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+\\s*${U}|${U}|\\d*\\.\\d+|\\d+)`;
+    const LINE = new RegExp(`^(\\s*(?:[-•*·]\\s*)?)(${QTY})(\\s*(?:-|–|to)\\s*(${QTY}))?(.*)$`);
+    const METRIC = /^\s*(g|gm|grams?|kg|kilos?|kilograms?|ml|mls|millilitres?|milliliters?|l|litres?|liters?)\b/i;
+
+    function parseQ(s) {
+      s = s.trim();
+      let m;
+      if ((m = s.match(/^(\d+)\s+(\d+)\/(\d+)$/))) return +m[1] + m[2] / m[3];
+      if ((m = s.match(/^(\d+)\/(\d+)$/))) return m[1] / m[2];
+      if ((m = s.match(new RegExp(`^(\\d+)\\s*(${U})$`)))) return +m[1] + UNI[m[2]];
+      if (UNI[s] !== undefined) return UNI[s];
+      return parseFloat(s);
+    }
+    function fracFmt(n) {
+      if (n >= 20) return String(Math.round(n));
+      if (n >= 10) return String(Math.round(n * 2) / 2).replace('.5', '½');
+      const whole = Math.floor(n);
+      let best = FR[0], err = Infinity;
+      FR.forEach(f => { const e = Math.abs(n - whole - f[0]); if (e < err) { err = e; best = f; } });
+      if (err > 0.04) return String(+n.toFixed(2));
+      const w = whole + (best[0] === 1 ? 1 : 0);
+      return (w ? String(w) : '') + best[1] || '0';
+    }
+    function metricFmt(n, unit) {
+      const u = unit.toLowerCase();
+      if (/^(kg|kilo|l$|lit)/.test(u)) return String(+n.toFixed(n < 10 ? 2 : 1));
+      if (n >= 100) return String(Math.round(n / 5) * 5);
+      if (n >= 10) return String(Math.round(n));
+      return String(+n.toFixed(1));
+    }
+    function scaleLine(line, k) {
+      const m = line.match(LINE);
+      if (!m) return { out: line, hit: false };
+      const [, lead, q1, range, q2, rest] = m;
+      const metric = rest.match(METRIC);
+      const f = n => metric ? metricFmt(n, metric[1]) : fracFmt(n);
+      const a = parseQ(q1) * k;
+      if (!isFinite(a)) return { out: line, hit: false };
+      let q = f(a);
+      if (range && q2) q += '–' + f(parseQ(q2) * k);
+      return { out: lead + q + rest, hit: true };
+    }
+
+    TK.calc({
+      id: 'recipe', el: '#app', resultsTitle: 'scaled recipe',
+      fields: [
+        { k: 'how', type: 'seg', label: 'Scale by', value: 'serves', choices: [['serves', 'number of serves'], ['factor', 'multiplier']] },
+        { k: 'from', label: 'Recipe serves', value: '4', half: true, show: v => v.how === 'serves' },
+        { k: 'to', label: 'You want to serve', value: '6', half: true, show: v => v.how === 'serves' },
+        { k: 'factor', type: 'seg', label: 'Multiply by', value: '2', show: v => v.how === 'factor',
+          choices: [['0.25', '¼'], ['0.333333', '⅓'], ['0.5', '½'], ['0.75', '¾'], ['1.5', '1½'], ['2', '×2'], ['3', '×3'], ['4', '×4']] },
+        { k: 'recipe', type: 'textarea', label: 'Ingredients (one per line)', rows: 12,
+          value: '500 g beef mince\n1 brown onion, diced\n2 cloves garlic\n1 1/2 cups beef stock\n400 g tin crushed tomatoes\n2 tbsp tomato paste\n½ tsp dried oregano\n1-2 carrots, grated\n250 g spaghetti\nSalt and pepper',
+          hint: 'Quantities at the start of each line get scaled. Lines without a number are left alone.' },
+      ],
+      compute(v) {
+        const k = v.how === 'serves' ? v.to / v.from : Number(v.factor);
+        if (!(k > 0) || !isFinite(k)) return null;
+        const lines = String(v.recipe || '').split('\n');
+        if (!lines.join('').trim()) return null;
+        const out = lines.map(l => scaleLine(l, k));
+        const hits = out.filter(o => o.hit).length;
+        const html = `<table class="out">${out.map((o, i) => `<tr><td style="color:var(--text)">${TK.esc(o.out) || '&nbsp;'}</td><td class="r muted" style="font-size:11px">${o.hit ? TK.esc(lines[i].match(LINE)[2].trim() + (lines[i].match(LINE)[4] ? '–' + lines[i].match(LINE)[4] : '')) : ''}</td></tr>`).join('')}</table>`;
+        return {
+          tiles: [{ label: 'scale', value: '×' + TK.fmt(k, 2), sub: v.how === 'serves' ? `${TK.fmt(v.from, 1)} → ${TK.fmt(v.to, 1)} serves` : 'multiplier' },
+            { label: 'lines scaled', value: `${hits}`, unit: `of ${out.filter(o => o.out.trim()).length}`, alt: true }],
+          html,
+          text: out.map(o => o.out).join('\n'),
+          notes: ['Round eggs to the nearest whole one, or beat the extra and use part of it. Cooking time does not scale the same way: a bigger pot or tin usually needs longer at the same temperature.'],
+        };
+      },
+    });
+  </script>
+</body>
+</html>

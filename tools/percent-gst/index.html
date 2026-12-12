@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Percentage & GST Calculator | yeahlolnice</title>
+  <meta name="description" content="Every everyday percentage sum: percent of a number, percentage change, discounts, reverse percentages, adding and removing GST or sales tax, and profit margin vs markup." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <style>
+    .sum { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .sum:last-child { border-bottom: none; }
+    .sum .q { flex: 1 1 340px; font-size: 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sum .q input { width: 110px; text-align: right; }
+    .sum .ans { flex: 0 1 auto; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; color: var(--accent); text-align: right; min-width: 140px; }
+    .sum .ans .muted { font-family: 'DM Mono', monospace; font-weight: 400; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">work & money</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>percent <span>&amp; gst</span></h1>
+    <p class="desc">The percentage sums that come up at work: <strong>% of a number, % change, discounts, adding or taking out GST</strong>, and the difference between margin and markup when you are pricing a job.</p>
+  </section>
+
+  <main class="stage">
+    <div class="panel" style="margin-bottom:2px">
+      <h3>quick sums</h3>
+      <div id="sums"></div>
+    </div>
+    <div id="gst"></div>
+    <div style="height:2px"></div>
+    <div id="margin"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const KEY = 'tk.percent';
+    const st = TK.load(KEY, {});
+    const f = (n, dp = 2) => TK.fmt(n, dp);
+    const pct = n => TK.ok(n) ? f(n, 2) + '%' : '–';
+    // each row: [id, sentence with {a} {b} inputs, defaults, (a, b) => result html]
+    const ROWS = [
+      ['of', 'What is {a} % of {b} ?', [15, 240], (a, b) => f(a / 100 * b, 4)],
+      ['is', '{a} is what % of {b} ?', [45, 180], (a, b) => b ? pct(a / b * 100) : '–'],
+      ['chg', '% change from {a} to {b}', [80, 100], (a, b) => {
+        if (!a) return '–';
+        const c = (b - a) / a * 100;
+        return `<span style="color:${c >= 0 ? 'var(--accent)' : 'var(--accent2)'}">${c >= 0 ? '▲ ' : '▼ '}${pct(Math.abs(c))}</span> <span class="muted">${c >= 0 ? 'increase' : 'decrease'}</span>`;
+      }],
+      ['off', '{a} with {b} % off', [129.95, 25], (a, b) => `${f(a * (1 - b / 100))} <span class="muted">save ${f(a * b / 100)}</span>`],
+      ['add', '{a} plus {b} %', [1000, 12], (a, b) => f(a * (1 + b / 100))],
+      ['rev', '{a} is {b} % of what?', [30, 20], (a, b) => b ? f(a / (b / 100), 4) : '–'],
+    ];
+
+    function input(id, k, val) {
+      return `<input type="text" inputmode="decimal" data-id="${id}" data-k="${k}" value="${TK.esc(val)}">`;
+    }
+    const box = document.getElementById('sums');
+    box.innerHTML = ROWS.map(([id, s, d]) => {
+      const v = st[id] || {};
+      return `<div class="sum" data-row="${id}"><div class="q">${s.replace('{a}', input(id, 'a', v.a ?? d[0])).replace('{b}', input(id, 'b', v.b ?? d[1]))}</div><div class="ans" data-ans></div></div>`;
+    }).join('');
+
+    function calcRows() {
+      ROWS.forEach(([id, , , fn]) => {
+        const row = box.querySelector(`[data-row="${id}"]`);
+        const a = TK.num(row.querySelector('[data-k=a]').value), b = TK.num(row.querySelector('[data-k=b]').value);
+        row.querySelector('[data-ans]').innerHTML = TK.ok(a) && TK.ok(b) ? fn(a, b) : '–';
+      });
+    }
+    box.addEventListener('input', e => {
+      const { id, k } = e.target.dataset;
+      st[id] = st[id] || {}; st[id][k] = e.target.value; TK.save(KEY, st); calcRows();
+    });
+    calcRows();
+
+    TK.calc({
+      id: 'gst', el: '#gst', inputsTitle: 'gst / sales tax', resultsTitle: 'result',
+      fields: [
+        { k: 'amt', label: 'Amount', value: '110', half: true },
+        { k: 'rate', label: 'Tax rate', suffix: '%', value: '10', half: true, hint: 'GST is 10% in Australia, 15% in New Zealand' },
+      ],
+      compute(v) {
+        if (!(TK.ok(v.amt) && v.rate >= 0)) return null;
+        const r = v.rate / 100;
+        return {
+          tiles: [
+            { label: 'add tax (price is ex-tax)', value: TK.money(v.amt * (1 + r)), sub: `tax ${TK.money(v.amt * r)}` },
+            { label: 'take tax out (price includes it)', value: TK.money(v.amt / (1 + r)), alt: true, sub: `tax ${TK.money(v.amt - v.amt / (1 + r))}` },
+          ],
+          notes: [`Quick check for 10% GST: the GST inside a price is the price ÷ 11.`],
+        };
+      },
+    });
+
+    TK.calc({
+      id: 'margin', el: '#margin', inputsTitle: 'margin & markup', resultsTitle: 'result',
+      fields: [
+        { k: 'mode', type: 'seg', label: 'I know', value: 'both', choices: [['both', 'cost and price'], ['cm', 'cost + margin I want'], ['ck', 'cost + markup I want']] },
+        { k: 'cost', label: 'Cost', value: '600', half: true },
+        { k: 'sell', label: 'Selling price', value: '900', half: true, show: v => v.mode === 'both' },
+        { k: 'm', label: 'Margin', suffix: '%', value: '30', half: true, show: v => v.mode === 'cm' },
+        { k: 'k', label: 'Markup', suffix: '%', value: '50', half: true, show: v => v.mode === 'ck' },
+      ],
+      compute(v) {
+        if (!(v.cost >= 0)) return null;
+        let sell;
+        if (v.mode === 'both') sell = v.sell;
+        else if (v.mode === 'cm') { if (!(v.m < 100)) return 'Margin has to be under 100%.'; sell = v.cost / (1 - v.m / 100); }
+        else sell = v.cost * (1 + v.k / 100);
+        if (!(sell > 0)) return null;
+        const profit = sell - v.cost;
+        return {
+          tiles: [
+            { label: 'selling price', value: TK.money(sell), sub: `profit ${TK.money(profit)}` },
+            { label: 'margin', value: pct(profit / sell * 100), sub: 'profit as a share of the price' },
+            { label: 'markup', value: v.cost ? pct(profit / v.cost * 100) : '–', alt: true, sub: 'profit as a share of the cost' },
+          ],
+          notes: ['A 50% markup is only a 33% margin. Mixing the two up is the classic way to underquote.'],
+        };
+      },
+    });
+  </script>
+</body>
+</html>

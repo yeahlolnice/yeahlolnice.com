@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dig & Fill Calculator | yeahlolnice</title>
+  <meta name="description" content="How much soil, gravel, sand, mulch or road base to order, and how much dirt comes out of a hole. Cubic metres, tonnes, bags, trailer loads and skip bins." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">build & yard</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>dig <span>&amp; fill</span></h1>
+    <p class="desc">Ordering <strong>soil, gravel, sand, mulch or road base</strong>, or working out how much dirt comes out of a hole. Gives cubic metres, tonnes, bags, trailer loads, skip bins and wheelbarrow trips.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    // loose bulk density, tonnes per m³ (rough, check with your supplier)
+    const FILL = {
+      topsoil: ['Topsoil', 1.3], garden: ['Garden mix / soil blend', 1.2], sand: ['Sand', 1.5], gravel: ['Gravel / screenings', 1.6],
+      crushed: ['Crushed rock', 1.7], roadbase: ['Road base', 1.8], pebbles: ['Pebbles', 1.6], mulch: ['Mulch / wood chip', 0.35],
+      compost: ['Compost', 0.6], dg: ['Decomposed granite', 1.6],
+    };
+    // [label, swell factor (loose ÷ in-ground), in-ground density t/m³]
+    const SOIL = {
+      sand: ['Sandy', 1.12, 1.8], loam: ['Loam / topsoil', 1.25, 1.6], clay: ['Clay', 1.35, 1.8],
+      mixed: ['Mixed fill / rubble', 1.3, 1.9], rock: ['Rock / shale', 1.5, 2.3],
+    };
+
+    TK.calc({
+      id: 'dig-fill', el: '#app',
+      fields: [
+        { k: 'mode', type: 'seg', label: 'What are you doing?', value: 'fill', choices: [['fill', 'filling / covering (ordering supplies)'], ['dig', 'digging out (getting rid of dirt)']] },
+        { k: 'shape', type: 'seg', label: 'Shape', value: 'rect', choices: [['rect', 'rectangle'], ['circle', 'circle'], ['area', 'I know the area']] },
+        { k: 'len', label: 'Length', units: 'length', u: 'm', value: '5', half: true, show: v => v.shape === 'rect' },
+        { k: 'wid', label: 'Width', units: 'length', u: 'm', value: '2', half: true, show: v => v.shape === 'rect' },
+        { k: 'dia', label: 'Diameter', units: 'length', u: 'm', value: '2', half: true, show: v => v.shape === 'circle' },
+        { k: 'area', label: 'Area', units: 'area', u: 'm²', only: ['m²', 'ft²', 'yd²', 'ha', 'acre'], value: '10', half: true, show: v => v.shape === 'area' },
+        { k: 'depth', label: 'Depth', units: 'length', u: 'mm', only: ['mm', 'cm', 'm', 'in', 'ft'], value: '75', half: true,
+          hint: 'Mulch 75 mm, turf underlay 100 mm, garden beds 300 mm' },
+        { k: 'mat', type: 'select', label: 'Material', value: 'mulch', show: v => v.mode === 'fill', choices: Object.entries(FILL).map(([k, [l, d]]) => [k, `${l} (~${d} t/m³)`]) },
+        { k: 'extra', label: 'Extra to allow', suffix: '%', value: '10', half: true, show: v => v.mode === 'fill', hint: 'Add 20–25% for road base or crushed rock you will compact' },
+        { k: 'bag', label: 'Bag size', suffix: 'L', value: '50', half: true, show: v => v.mode === 'fill', hint: 'Bagged mulch is usually 50–70 L, soil 25–30 L' },
+        { k: 'soil', type: 'select', label: 'Ground type', value: 'loam', show: v => v.mode === 'dig', choices: Object.entries(SOIL).map(([k, [l, s]]) => [k, `${l} (swells ~${Math.round((s - 1) * 100)}%)`]) },
+        { k: 'bin', type: 'select', label: 'Skip bin size', value: '4', half: true, show: v => v.mode === 'dig', choices: [['2', '2 m³'], ['3', '3 m³'], ['4', '4 m³'], ['6', '6 m³'], ['8', '8 m³']] },
+        { type: 'head', label: 'hauling it yourself' },
+        { k: 'tvol', label: 'Trailer holds', units: 'volume', u: 'm³', only: ['m³', 'L', 'yd³'], value: '0.75', half: true, hint: 'A 6×4 box trailer is about 0.75 m³ level' },
+        { k: 'tkg', label: 'Trailer payload', units: 'weight', u: 'kg', only: ['kg', 't', 'lb'], value: '750', half: true, hint: 'Check the plate on the trailer' },
+      ],
+      compute(v) {
+        let area;
+        if (v.shape === 'rect') area = v.len * v.wid;
+        else if (v.shape === 'circle') area = Math.PI * (v.dia / 2) ** 2;
+        else area = v.area;
+        if (!(area > 0 && v.depth > 0)) return null;
+        const vol = area * v.depth;
+        const barrow = 0.08;
+        const trailer = (m3, t) => {
+          if (!(v.tvol > 0)) return '–';
+          const byVol = Math.ceil(m3 / v.tvol - 1e-9);
+          const byWt = v.tkg > 0 ? Math.ceil(t * 1000 / v.tkg - 1e-9) : 0;
+          return `${Math.max(byVol, byWt)} load${Math.max(byVol, byWt) === 1 ? '' : 's'}${byWt > byVol ? ' (weight limited)' : ''}`;
+        };
+        if (v.mode === 'fill') {
+          const [name, dens] = FILL[v.mat];
+          const total = vol * (1 + (v.extra > 0 ? v.extra / 100 : 0));
+          const t = total * dens;
+          const bags = v.bag > 0 ? Math.ceil(total * 1000 / v.bag) : null;
+          return {
+            tiles: [
+              { label: 'order', value: TK.fmt(total, 2), unit: 'm³', sub: `${TK.fmt(total / 0.764554857984, 2)} yd³ · ${TK.fmt(total * 1000, 0)} L` },
+              { label: 'weight', value: TK.fmt(t, 2), unit: 't', sub: `${name.toLowerCase()} at ~${dens} t/m³` },
+              { label: `${TK.fmt(v.bag, 0)} L bags`, value: bags ? TK.fmt(bags, 0) : '–', alt: true },
+            ],
+            rows: [
+              ['Area', TK.fmt(area, 2) + ' m² (' + TK.fmt(area / 0.09290304, 0) + ' ft²)'],
+              ['Depth', TK.fmt(v.depth * 1000, 0) + ' mm'],
+              ['Exact volume', TK.fmt(vol, 3) + ' m³'],
+              ['Trailer', trailer(total, t)],
+              ['Wheelbarrow (80 L)', TK.fmt(Math.ceil(total / barrow), 0) + ' trips'],
+            ],
+            notes: ['Landscape yards sell by the m³ or by the tonne. Densities change with moisture, so wet sand or soil weighs more than this.'],
+          };
+        }
+        const [name, swell, bank] = SOIL[v.soil];
+        const loose = vol * swell;
+        const t = vol * bank;
+        const bin = Number(v.bin);
+        return {
+          tiles: [
+            { label: 'in the ground', value: TK.fmt(vol, 2), unit: 'm³', sub: TK.fmt(area, 2) + ' m² × ' + TK.fmt(v.depth * 1000, 0) + ' mm' },
+            { label: 'once dug (loose)', value: TK.fmt(loose, 2), unit: 'm³', sub: `${name.toLowerCase()} swells about ${Math.round((swell - 1) * 100)}%` },
+            { label: 'weight', value: TK.fmt(t, 2), unit: 't', alt: true, sub: 'roughly, damp ground' },
+          ],
+          rows: [
+            [`Skip bins (${bin} m³)`, `${Math.ceil(loose / bin - 1e-9)}`],
+            ['Trailer', trailer(loose, t)],
+            ['Wheelbarrow (80 L)', TK.fmt(Math.ceil(loose / barrow), 0) + ' trips'],
+          ],
+          notes: [
+            'Dirt fluffs up once it is dug, so you always cart away more than the hole. Many skip companies limit soil and rubble bins to about 4 m³ because of the weight.',
+            'Check for buried pipes and cables before you dig.',
+          ],
+        };
+      },
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concrete Calculator | yeahlolnice</title>
+  <meta name="description" content="How much concrete for a slab, path, footing, post holes or steps. Cubic metres, premix bags, ready-mix order and DIY cement, sand and gravel." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">build & yard</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>concrete <span>calculator</span></h1>
+    <p class="desc">How much concrete for a <strong>slab, path, footing, post holes or steps</strong>. Gives cubic metres, premix bags, what to order from the truck, and cement, sand and gravel if you are mixing it yourself.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const BAG_YIELD = 0.000463; // m³ of finished concrete per kg of premix (about 108 × 20 kg bags per m³)
+    const MIX = { '1:2:3': [1, 2, 3], '1:2:4': [1, 2, 4], '1:3:6': [1, 3, 6] };
+
+    TK.calc({
+      id: 'concrete', el: '#app',
+      fields: [
+        { k: 'mode', type: 'seg', label: 'What are you pouring?', value: 'slab', choices: [['slab', 'slab / path / footing'], ['holes', 'round holes / piers'], ['steps', 'steps']] },
+        { k: 'len', label: 'Length', units: 'length', u: 'm', value: '4', half: true, show: v => v.mode === 'slab' },
+        { k: 'wid', label: 'Width', units: 'length', u: 'm', value: '3', half: true, show: v => v.mode === 'slab' },
+        { k: 'dep', label: 'Thickness', units: 'length', u: 'mm', only: ['mm', 'cm', 'm', 'in'], value: '100', half: true, show: v => v.mode === 'slab',
+          hint: 'Paths 75–100 mm, driveways 100–125 mm' },
+        { k: 'qty', label: 'How many the same', value: '1', half: true, show: v => v.mode === 'slab' },
+        { k: 'dia', label: 'Hole diameter', units: 'length', u: 'mm', only: ['mm', 'cm', 'in'], value: '300', half: true, show: v => v.mode === 'holes' },
+        { k: 'hdep', label: 'Hole depth', units: 'length', u: 'mm', only: ['mm', 'cm', 'm', 'in', 'ft'], value: '600', half: true, show: v => v.mode === 'holes' },
+        { k: 'holes', label: 'Number of holes', value: '6', half: true, show: v => v.mode === 'holes' },
+        { k: 'post', label: 'Post width (if any)', units: 'length', u: 'mm', only: ['mm', 'in'], value: '100', half: true, show: v => v.mode === 'holes',
+          hint: 'Square post set in the hole. 0 for a solid pier.' },
+        { k: 'steps', label: 'Number of steps', value: '3', half: true, show: v => v.mode === 'steps' },
+        { k: 'swid', label: 'Step width', units: 'length', u: 'm', value: '1.2', half: true, show: v => v.mode === 'steps' },
+        { k: 'rise', label: 'Rise (height of each step)', units: 'length', u: 'mm', only: ['mm', 'cm', 'in'], value: '170', half: true, show: v => v.mode === 'steps' },
+        { k: 'tread', label: 'Tread (depth of each step)', units: 'length', u: 'mm', only: ['mm', 'cm', 'in'], value: '280', half: true, show: v => v.mode === 'steps' },
+        { type: 'head', label: 'extras' },
+        { k: 'waste', label: 'Waste allowance', suffix: '%', value: '10', half: true, hint: '5–10% covers spills, uneven ground and over-dig' },
+        { k: 'bag', type: 'select', label: 'Premix bag size', value: '20', half: true, choices: [['20', '20 kg'], ['25', '25 kg'], ['18.14', '40 lb'], ['27.22', '60 lb'], ['36.29', '80 lb']] },
+        { k: 'mix', type: 'select', label: 'Mixing your own? Ratio', value: '1:2:3', choices: [['1:2:3', '1 cement : 2 sand : 3 gravel (general, ~25 MPa)'], ['1:2:4', '1 : 2 : 4 (footings, ~20 MPa)'], ['1:3:6', '1 : 3 : 6 (blinding / non-structural)']] },
+      ],
+      compute(v) {
+        let vol, area = null, what;
+        if (v.mode === 'slab') {
+          if (!(v.len > 0 && v.wid > 0 && v.dep > 0)) return null;
+          const q = v.qty > 0 ? v.qty : 1;
+          area = v.len * v.wid * q;
+          vol = area * v.dep;
+          what = `${TK.fmt(area, 2)} m² at ${TK.fmt(v.dep * 1000, 0)} mm`;
+        } else if (v.mode === 'holes') {
+          if (!(v.dia > 0 && v.hdep > 0 && v.holes > 0)) return null;
+          const post = v.post > 0 ? v.post : 0;
+          const each = Math.PI * (v.dia / 2) ** 2 * v.hdep - post * post * v.hdep;
+          if (each <= 0) return 'The post is wider than the hole.';
+          vol = each * v.holes;
+          what = `${TK.fmt(v.holes, 0)} holes at ${TK.fmt(each * 1000, 1)} L each`;
+        } else {
+          const n = Math.round(v.steps);
+          if (!(n > 0 && v.swid > 0 && v.rise > 0 && v.tread > 0)) return null;
+          vol = v.swid * v.tread * v.rise * n * (n + 1) / 2;
+          what = `${n} solid steps, ${TK.fmt(v.rise * n * 1000, 0)} mm total rise`;
+        }
+        const waste = TK.ok(v.waste) && v.waste > 0 ? v.waste / 100 : 0;
+        const total = vol * (1 + waste);
+        const bagKg = Number(v.bag);
+        const bags = Math.ceil(total / (bagKg * BAG_YIELD));
+        const order = Math.ceil(total / 0.2 - 1e-9) * 0.2;
+        const [c, s, g] = MIX[v.mix];
+        const dry = total * 1.54, parts = c + s + g;
+        const cementKg = dry * c / parts * 1440;
+        const bagLabel = v.raw.bag === '20' || v.raw.bag === '25' ? v.raw.bag + ' kg' : Math.round(bagKg / 0.45359237) + ' lb';
+        return {
+          tiles: [
+            { label: 'concrete needed', value: TK.fmt(total, 2), unit: 'm³', sub: `${TK.fmt(total / 0.764554857984, 2)} yd³ · ${TK.fmt(total / 0.028316846592, 1)} ft³` },
+            { label: `premix bags (${bagLabel})`, value: TK.fmt(bags, 0), sub: `about ${TK.fmt(bags * bagKg, 0)} kg to lug` },
+            { label: 'ready-mix order', value: TK.fmt(order, 1), unit: 'm³', alt: true, sub: 'rounded up to the next 0.2 m³' },
+          ],
+          rows: [
+            ['Pour', what],
+            ['Exact volume', TK.fmt(vol, 3) + ' m³'],
+            ['Plus waste', TK.fmt(waste * 100, 0) + '% → ' + TK.fmt(total, 3) + ' m³'],
+            ['Wet weight (approx.)', TK.fmt(total * 2.4, 2) + ' t'],
+            ['—', `mixing it yourself (${v.mix})`],
+            ['Cement (20 kg bags)', TK.fmt(Math.ceil(cementKg / 20), 0) + ' bags'],
+            ['Sand', TK.fmt(dry * s / parts, 2) + ' m³ · ~' + TK.fmt(dry * s / parts * 1.6, 2) + ' t'],
+            ['Gravel / aggregate', TK.fmt(dry * g / parts, 2) + ' m³ · ~' + TK.fmt(dry * g / parts * 1.5, 2) + ' t'],
+          ],
+          notes: [
+            'Bag counts use about 108 × 20 kg bags per m³. Check the yield printed on your bag, brands vary a little.',
+            'Ready-mix suppliers usually have a minimum order and charge a short-load fee under about 3 m³. For anything structural, follow your engineer\'s spec.',
+          ],
+        };
+      },
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel Formula Builder | yeahlolnice</title>
+  <meta name="description" content="Build Excel and Google Sheets formulas in plain English. XLOOKUP and VLOOKUP, IF, SUMIFS and COUNTIFS, TEXTJOIN, text extraction, dates, rounding, FILTER and duplicates." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">office & code</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>excel <span>formula builder</span></h1>
+    <p class="desc">Say what you want in plain English and get the formula. <strong>Lookups, IF, SUMIFS, text, dates, rounding, FILTER and duplicates</strong> for Excel and Google Sheets, with the old-Excel version where the new one will not work.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const OPS = [['=', 'is equal to'], ['<>', 'is not equal to'], ['>', 'is greater than'], ['>=', 'is at least'], ['<', 'is less than'], ['<=', 'is at most'],
+      ['contains', 'contains'], ['begins', 'starts with'], ['blank', 'is blank'], ['notblank', 'is not blank']];
+    const OPWORD = Object.fromEntries(OPS);
+    const noVal = op => op === 'blank' || op === 'notblank';
+
+    const REF = /^(?:(?:'[^']+'|[A-Za-z_][\w.]*)!)?(?:\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?|\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3}|\$?\d+:\$?\d+)$/;
+    const isRef = s => REF.test(String(s).trim());
+    const q = s => '"' + String(s).replace(/"/g, '""') + '"';
+    // a value someone typed: cell refs, numbers and TRUE/FALSE stay as they are, text gets quoted, =expr passes through
+    function lit(x) {
+      x = String(x ?? '').trim();
+      if (x === '') return '""';
+      if (x.startsWith('=')) return x.slice(1);
+      if (/^-?\d+(\.\d+)?$/.test(x) || /^(TRUE|FALSE)$/i.test(x) || isRef(x) || /^".*"$/.test(x)) return /^(true|false)$/i.test(x) ? x.toUpperCase() : x;
+      return q(x);
+    }
+    const r = (x, d) => String(x ?? '').trim() || d;
+    const isExpr = v => isRef(v) || String(v).trim().startsWith('=');
+    const raw = v => String(v).trim().replace(/^=/, '');
+    // a test for IF / FILTER
+    function cond(cell, op, val) {
+      if (op === 'blank') return `${cell}=""`;
+      if (op === 'notblank') return `${cell}<>""`;
+      if (op === 'contains') return `ISNUMBER(SEARCH(${lit(val)}, ${cell}))`;
+      if (op === 'begins') return isExpr(val) ? `LEFT(${cell}, LEN(${raw(val)}))=${raw(val)}` : `LEFT(${cell}, ${String(val).length})=${lit(val)}`;
+      return `${cell}${op}${lit(val)}`;
+    }
+    // a criteria argument for SUMIFS / COUNTIFS
+    function crit(op, val) {
+      const v = String(val ?? '').trim();
+      if (op === 'blank') return '""';
+      if (op === 'notblank') return '"<>"';
+      if (op === 'contains') return isExpr(v) ? `"*"&${raw(v)}&"*"` : q('*' + v + '*');
+      if (op === 'begins') return isExpr(v) ? `${raw(v)}&"*"` : q(v + '*');
+      if (op === '=') return lit(v);
+      return isExpr(v) ? `"${op}"&${raw(v)}` : q(op + v);
+    }
+    const say = (cell, op, val) => `${cell} ${OPWORD[op]}${noVal(op) ? '' : ' ' + (isExpr(val) ? raw(val) : `"${String(val).trim()}"`)}`;
+
+    function colRef(s) {
+      const m = String(s).trim().match(/^(?:((?:'[^']+'|[A-Za-z_][\w.]*))!)?\$?([A-Za-z]{1,3})(\$?\d+)?:\$?([A-Za-z]{1,3})(\$?\d+)?$/);
+      if (!m || m[2].toUpperCase() !== m[4].toUpperCase()) return null;
+      return { sheet: m[1] || '', col: m[2].toUpperCase(), r1: m[3] || '', r2: m[5] || '' };
+    }
+    const colNum = c => [...c].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
+
+    const B = {
+      lookup(v) {
+        const val = lit(r(v.lk_val, 'A2')), inn = r(v.lk_in, 'Sheet2!A:A'), ret = r(v.lk_ret, 'Sheet2!C:C'), nf = lit(r(v.lk_nf, 'Not found'));
+        const alts = [['Older Excel (INDEX / MATCH)', `IFERROR(INDEX(${ret}, MATCH(${val}, ${inn}, 0)), ${nf})`]];
+        const a = colRef(inn), b = colRef(ret);
+        if (a && b && a.sheet === b.sheet && a.r1 === b.r1 && a.r2 === b.r2 && colNum(b.col) > colNum(a.col)) {
+          const sh = a.sheet ? a.sheet + '!' : '';
+          alts.push(['VLOOKUP', `IFERROR(VLOOKUP(${val}, ${sh}${a.col}${a.r1}:${b.col}${a.r2}, ${colNum(b.col) - colNum(a.col) + 1}, FALSE), ${nf})`]);
+        }
+        return { f: `XLOOKUP(${val}, ${inn}, ${ret}, ${nf})`, alts, why: `Finds ${val} in ${inn} and brings back the matching value from ${ret}. If there is no match it shows ${nf}. XLOOKUP needs Excel 2021 / 365 or Google Sheets.` };
+      },
+      if(v) {
+        const c1 = cond(r(v.if_cell, 'A2'), v.if_op, v.if_val);
+        let test = c1, words = say(r(v.if_cell, 'A2'), v.if_op, v.if_val);
+        if (v.if_join !== 'none') {
+          test = `${v.if_join}(${c1}, ${cond(r(v.if_cell2, 'B2'), v.if_op2, v.if_val2)})`;
+          words += ` ${v.if_join.toLowerCase()} ${say(r(v.if_cell2, 'B2'), v.if_op2, v.if_val2)}`;
+        }
+        const t = lit(v.if_then), e = lit(v.if_else);
+        return { f: `IF(${test}, ${t}, ${e})`, why: `If ${words}, show ${t}, otherwise show ${e}.` };
+      },
+      sumifs(v) {
+        const fn = { sum: 'SUMIFS', count: 'COUNTIFS', avg: 'AVERAGEIFS', max: 'MAXIFS', min: 'MINIFS' }[v.si_what];
+        const pairs = [];
+        const words = [];
+        [1, 2, 3].forEach(i => {
+          const rg = String(v['si_r' + i] || '').trim();
+          if (!rg) return;
+          pairs.push(`${rg}, ${crit(v['si_o' + i], v['si_v' + i])}`);
+          words.push(say(rg, v['si_o' + i], v['si_v' + i]));
+        });
+        if (!pairs.length) return 'Add at least one condition.';
+        const target = r(v.si_sum, 'D:D');
+        const f = v.si_what === 'count' ? `${fn}(${pairs.join(', ')})` : `${fn}(${target}, ${pairs.join(', ')})`;
+        const verb = { sum: `Adds up ${target}`, count: 'Counts the rows', avg: `Averages ${target}`, max: `Finds the biggest value in ${target}`, min: `Finds the smallest value in ${target}` }[v.si_what];
+        return { f, why: `${verb} where ${words.join(' and ')}.` + (v.si_what === 'max' || v.si_what === 'min' ? ' MAXIFS / MINIFS need Excel 2019 or later.' : '') };
+      },
+      join(v) {
+        const cells = r(v.jn_cells, 'A2:C2');
+        const sep = q(v.jn_sep ?? ', ');
+        const alts = [];
+        const list = cells.split(/\s*,\s*/).filter(Boolean);
+        if (list.length > 1 && list.every(isRef)) alts.push(['Older Excel (&)', list.join(`&${sep}&`)]);
+        return { f: `TEXTJOIN(${sep}, ${v.jn_skip ? 'TRUE' : 'FALSE'}, ${list.join(', ')})`, alts, why: `Joins ${list.join(', ')} with ${sep} between each${v.jn_skip ? ', skipping empty cells' : ''}.` };
+      },
+      text(v) {
+        const c = r(v.tx_cell, 'A2'), ch = q(v.tx_char || ' '), ch2 = q(v.tx_char2 || ')'), n = Math.max(1, Math.round(TK.num(v.tx_n)) || 1);
+        const W = {
+          first: [`IFERROR(LEFT(${c}, FIND(" ", ${c}) - 1), ${c})`, `TEXTBEFORE(${c}, " ", , , , ${c})`, 'Everything before the first space, or the whole cell if there is none.'],
+          last: [`TRIM(RIGHT(SUBSTITUTE(${c}, " ", REPT(" ", 100)), 100))`, `TEXTAFTER(${c}, " ", -1, , , ${c})`, 'The last word: everything after the last space.'],
+          before: [`IFERROR(LEFT(${c}, FIND(${ch}, ${c}) - 1), ${c})`, `TEXTBEFORE(${c}, ${ch}, , , , ${c})`, `Everything before the first ${ch}.`],
+          after: [`IFERROR(MID(${c}, FIND(${ch}, ${c}) + 1, LEN(${c})), "")`, `TEXTAFTER(${c}, ${ch}, , , , "")`, `Everything after the first ${ch}.`],
+          between: [`MID(${c}, FIND(${ch}, ${c}) + 1, FIND(${ch2}, ${c}, FIND(${ch}, ${c}) + 1) - FIND(${ch}, ${c}) - 1)`, `TEXTBEFORE(TEXTAFTER(${c}, ${ch}), ${ch2})`, `The text between ${ch} and ${ch2}.`],
+          left: [`LEFT(${c}, ${n})`, null, `The first ${n} characters.`],
+          right: [`RIGHT(${c}, ${n})`, null, `The last ${n} characters.`],
+          trim: [`TRIM(CLEAN(${c}))`, null, 'Removes extra spaces and hidden characters (handy after pasting from other systems).'],
+          proper: [`PROPER(TRIM(${c}))`, null, 'Capitalises Each Word.'],
+          upper: [`UPPER(${c})`, null, 'ALL CAPITALS.'],
+          lower: [`LOWER(${c})`, null, 'all lower case.'],
+          replace: [`SUBSTITUTE(${c}, ${ch}, ${q(v.tx_with ?? '')})`, null, `Replaces every ${ch} with ${q(v.tx_with ?? '')}.`],
+          num: [`VALUE(TRIM(SUBSTITUTE(SUBSTITUTE(${c}, "$", ""), ",", "")))`, null, 'Turns numbers stored as text (with $ signs or commas) into real numbers you can add up.'],
+        }[v.tx_what];
+        return { f: W[0], alts: W[1] ? [['Excel 365 / Google Sheets', W[1]]] : [], why: W[2] };
+      },
+      dates(v) {
+        const a = r(v.dt_a, 'A2'), b = r(v.dt_b, 'TODAY()'), n = r(v.dt_n, '30');
+        const W = {
+          days: [`${b} - ${a}`, `Days from ${a} to ${b}. Format the cell as a number, not a date.`],
+          work: [`NETWORKDAYS(${a}, ${b})`, `Weekdays (Mon–Fri) from ${a} to ${b}, counting both ends. Add a range of holiday dates as a third argument to skip public holidays.`],
+          months: [`DATEDIF(${a}, ${b}, "m")`, `Whole months from ${a} to ${b}. DATEDIF works but is hidden from Excel's autocomplete.`],
+          years: [`DATEDIF(${a}, ${b}, "y")`, `Whole years from ${a} to ${b}: someone's age, or years of service.`],
+          ymd: [`DATEDIF(${a}, ${b}, "y") & " years, " & DATEDIF(${a}, ${b}, "ym") & " months, " & DATEDIF(${a}, ${b}, "md") & " days"`, 'A readable gap like "3 years, 2 months, 5 days".'],
+          add: [`${a} + ${n}`, `${n} days after ${a}. Use a negative number to go back.`],
+          addwork: [`WORKDAY(${a}, ${n})`, `${n} working days after ${a}, skipping weekends. Handy for due dates.`],
+          addmonth: [`EDATE(${a}, ${n})`, `The same day ${n} months after ${a}.`],
+          eom: [`EOMONTH(${a}, 0)`, `The last day of ${a}'s month. Use 1 for next month's end, -1 for last month's.`],
+          fmt: [`TEXT(${a}, ${q(v.dt_fmt)})`, `Shows ${a} as text in the format ${v.dt_fmt}.`],
+          dow: [`TEXT(${a}, "dddd")`, 'The day of the week, like Monday.'],
+          week: [`ISOWEEKNUM(${a})`, 'The ISO week number (weeks start Monday, week 1 has the year\'s first Thursday).'],
+          qtr: [`"Q" & ROUNDUP(MONTH(${a}) / 3, 0)`, 'Calendar quarter, like Q3.'],
+          fy: [`"FY" & (YEAR(${a}) + (MONTH(${a}) >= 7))`, 'Australian financial year (July to June), named by the year it ends. FY2027 runs 1 July 2026 to 30 June 2027.'],
+        }[v.dt_what];
+        return { f: W[0], why: W[1] };
+      },
+      round(v) {
+        const c = r(v.rd_cell, 'A2'), dp = Math.round(TK.num(v.rd_dp)) || 0, m = r(v.rd_mult, '0.05');
+        const W = {
+          near: [`ROUND(${c}, ${dp})`, `Rounds to ${dp} decimal places. Use -1 for tens, -2 for hundreds.`],
+          up: [`ROUNDUP(${c}, ${dp})`, `Always rounds up (away from zero) to ${dp} decimal places.`],
+          down: [`ROUNDDOWN(${c}, ${dp})`, `Always rounds down (towards zero) to ${dp} decimal places.`],
+          mult: [`MROUND(${c}, ${m})`, `Rounds to the nearest ${m}. 0.05 does cash rounding, 0.25 does quarter hours in decimal time.`],
+          multup: [`CEILING.MATH(${c}, ${m})`, `Rounds up to the next ${m}. Good for pricing and ordering in packs.`],
+          multdown: [`FLOOR.MATH(${c}, ${m})`, `Rounds down to the ${m} below.`],
+        }[v.rd_how];
+        return { f: W[0], why: W[1] };
+      },
+      filter(v) {
+        const rg = r(v.fl_range, 'A2:D100');
+        if (v.fl_what === 'unique') return { f: `UNIQUE(${rg})`, alts: [['Sorted too', `SORT(UNIQUE(${rg}))`]], why: `Lists each different value in ${rg} once. Needs Excel 365 / 2021 or Google Sheets.` };
+        if (v.fl_what === 'sort') {
+          const col = Math.max(1, Math.round(TK.num(v.fl_col)) || 1);
+          return { f: `SORT(${rg}, ${col}, ${v.fl_desc ? -1 : 1})`, alts: [['Google Sheets', `SORT(${rg}, ${col}, ${v.fl_desc ? 'FALSE' : 'TRUE'})`]], why: `Sorts ${rg} by its column ${col}, ${v.fl_desc ? 'biggest / Z first' : 'smallest / A first'}. Spills into the cells below, so leave them empty.` };
+        }
+        const cr = r(v.fl_crange, 'B2:B100');
+        return { f: `FILTER(${rg}, ${cond(cr, v.fl_op, v.fl_val)}, "None found")`, why: `Shows only the rows of ${rg} where ${say(cr, v.fl_op, v.fl_val)}. Needs Excel 365 / 2021 or Google Sheets.` };
+      },
+      dupe(v) {
+        const col = r(v.dp_col, 'A:A'), c = r(v.dp_cell, 'A2');
+        const m = colRef(col);
+        const first = m ? `${m.sheet ? m.sheet + '!' : ''}$${m.col}$${(m.r1 || '$2').replace('$', '')}:${c.replace(/\$/g, '')}` : null;
+        const alts = [['Count how many times it appears', `COUNTIF(${col}, ${c})`]];
+        if (first) alts.push(['Only flag the 2nd, 3rd… copy (keep the first)', `IF(COUNTIF(${first}, ${c}) > 1, "Duplicate", "")`]);
+        return { f: `IF(COUNTIF(${col}, ${c}) > 1, "Duplicate", "")`, alts, why: `Puts "Duplicate" next to any value in ${col} that appears more than once. Fill it down beside your list.` };
+      },
+    };
+
+    const conds = (p, n, dc, dv) => [
+      { k: `${p}r${n}`, type: 'text', label: `Condition ${n}: column`, value: dc, half: true, show: v => v.fn === 'sumifs' },
+      { k: `${p}o${n}`, type: 'select', label: 'Test', value: '=', half: true, choices: OPS, show: v => v.fn === 'sumifs' },
+      { k: `${p}v${n}`, type: 'text', label: 'Value', value: dv, show: v => v.fn === 'sumifs' && !noVal(v[`${p}o${n}`]) },
+    ];
+
+    TK.calc({
+      id: 'excel', el: '#app', inputsTitle: 'what do you want to do?', resultsTitle: 'formula',
+      fields: [
+        { k: 'fn', type: 'select', label: 'I want to…', value: 'lookup', choices: [
+          ['lookup', 'Look up a value from another table (XLOOKUP / VLOOKUP)'], ['if', 'Show one thing or another (IF)'],
+          ['sumifs', 'Add up, count or average with conditions (SUMIFS…)'], ['join', 'Join text from several cells (TEXTJOIN)'],
+          ['text', 'Pull out or clean up part of some text'], ['dates', 'Work with dates'], ['round', 'Round numbers'],
+          ['filter', 'Filter, sort or de-dupe a list (FILTER / SORT / UNIQUE)'], ['dupe', 'Flag duplicates'],
+        ] },
+        { type: 'head', label: 'details', hint: 'Cells like A2 and ranges like Sheet2!A:A are used as they are. Anything else is treated as text and quoted for you. Start with = to type your own expression.' },
+
+        { k: 'lk_val', type: 'text', label: 'Value to find', value: 'A2', half: true, show: v => v.fn === 'lookup' },
+        { k: 'lk_nf', type: 'text', label: 'If not found, show', value: 'Not found', half: true, show: v => v.fn === 'lookup' },
+        { k: 'lk_in', type: 'text', label: 'Column to search in', value: 'Sheet2!A:A', half: true, show: v => v.fn === 'lookup' },
+        { k: 'lk_ret', type: 'text', label: 'Column to bring back', value: 'Sheet2!C:C', half: true, show: v => v.fn === 'lookup' },
+
+        { k: 'if_cell', type: 'text', label: 'If cell', value: 'B2', half: true, show: v => v.fn === 'if' },
+        { k: 'if_op', type: 'select', label: 'Test', value: '>=', half: true, choices: OPS, show: v => v.fn === 'if' },
+        { k: 'if_val', type: 'text', label: 'Value', value: '50', show: v => v.fn === 'if' && !noVal(v.if_op) },
+        { k: 'if_join', type: 'seg', label: 'Another condition?', value: 'none', choices: [['none', 'no'], ['AND', 'and'], ['OR', 'or']], show: v => v.fn === 'if' },
+        { k: 'if_cell2', type: 'text', label: 'Cell', value: 'C2', half: true, show: v => v.fn === 'if' && v.if_join !== 'none' },
+        { k: 'if_op2', type: 'select', label: 'Test', value: '=', half: true, choices: OPS, show: v => v.fn === 'if' && v.if_join !== 'none' },
+        { k: 'if_val2', type: 'text', label: 'Value', value: 'Yes', show: v => v.fn === 'if' && v.if_join !== 'none' && !noVal(v.if_op2) },
+        { k: 'if_then', type: 'text', label: 'Then show', value: 'Pass', half: true, show: v => v.fn === 'if' },
+        { k: 'if_else', type: 'text', label: 'Otherwise show', value: 'Fail', half: true, show: v => v.fn === 'if' },
+
+        { k: 'si_what', type: 'seg', label: 'Do what', value: 'sum', choices: [['sum', 'sum'], ['count', 'count'], ['avg', 'average'], ['max', 'max'], ['min', 'min']], show: v => v.fn === 'sumifs' },
+        { k: 'si_sum', type: 'text', label: 'Column to add up', value: 'D:D', show: v => v.fn === 'sumifs' && v.si_what !== 'count' },
+        ...conds('si_', 1, 'B:B', 'North'), ...conds('si_', 2, '', ''), ...conds('si_', 3, '', ''),
+
+        { k: 'jn_cells', type: 'text', label: 'Cells or range', value: 'A2, B2, C2', show: v => v.fn === 'join', hint: 'A range like A2:C2, or cells separated by commas' },
+        { k: 'jn_sep', type: 'text', label: 'Put between each', value: ', ', half: true, show: v => v.fn === 'join' },
+        { k: 'jn_skip', type: 'check', label: 'Skip empty cells', value: true, half: true, show: v => v.fn === 'join' },
+
+        { k: 'tx_cell', type: 'text', label: 'Cell', value: 'A2', half: true, show: v => v.fn === 'text' },
+        { k: 'tx_what', type: 'select', label: 'Get', value: 'first', half: true, show: v => v.fn === 'text', choices: [
+          ['first', 'first word'], ['last', 'last word'], ['before', 'text before a character'], ['after', 'text after a character'], ['between', 'text between two characters'],
+          ['left', 'first N characters'], ['right', 'last N characters'], ['trim', 'clean up spaces'], ['proper', 'Proper Case'], ['upper', 'UPPER CASE'], ['lower', 'lower case'],
+          ['replace', 'replace a character / word'], ['num', 'text that looks like a number → number']] },
+        { k: 'tx_char', type: 'text', label: 'Character', value: '@', half: true, show: v => v.fn === 'text' && ['before', 'after', 'between', 'replace'].includes(v.tx_what) },
+        { k: 'tx_char2', type: 'text', label: 'And', value: ')', half: true, show: v => v.fn === 'text' && v.tx_what === 'between' },
+        { k: 'tx_with', type: 'text', label: 'Replace with', value: '', half: true, show: v => v.fn === 'text' && v.tx_what === 'replace' },
+        { k: 'tx_n', type: 'text', label: 'How many characters', value: '3', half: true, show: v => v.fn === 'text' && ['left', 'right'].includes(v.tx_what) },
+
+        { k: 'dt_what', type: 'select', label: 'Work out', value: 'work', show: v => v.fn === 'dates', choices: [
+          ['days', 'days between two dates'], ['work', 'working days between two dates'], ['months', 'whole months between'], ['years', 'whole years between (age)'],
+          ['ymd', 'years, months and days between'], ['add', 'a date plus N days'], ['addwork', 'a date plus N working days'], ['addmonth', 'a date plus N months'],
+          ['eom', 'end of the month'], ['fmt', 'date shown as text'], ['dow', 'day of the week'], ['week', 'week number'], ['qtr', 'quarter'], ['fy', 'financial year (July–June)']] },
+        { k: 'dt_a', type: 'text', label: 'Date cell', value: 'A2', half: true, show: v => v.fn === 'dates' },
+        { k: 'dt_b', type: 'text', label: 'End date cell', value: 'B2', half: true, show: v => v.fn === 'dates' && ['days', 'work', 'months', 'years', 'ymd'].includes(v.dt_what), hint: 'TODAY() for today' },
+        { k: 'dt_n', type: 'text', label: 'N', value: '30', half: true, show: v => v.fn === 'dates' && ['add', 'addwork', 'addmonth'].includes(v.dt_what) },
+        { k: 'dt_fmt', type: 'select', label: 'Format', value: 'dd/mm/yyyy', half: true, show: v => v.fn === 'dates' && v.dt_what === 'fmt',
+          choices: [['dd/mm/yyyy', '31/12/2026'], ['mm/dd/yyyy', '12/31/2026'], ['yyyy-mm-dd', '2026-12-31'], ['d mmm yyyy', '31 Dec 2026'], ['dddd d mmmm', 'Thursday 31 December'], ['mmm-yy', 'Dec-26'], ['mmmm yyyy', 'December 2026'], ['h:mm AM/PM', '3:45 PM']] },
+
+        { k: 'rd_cell', type: 'text', label: 'Cell', value: 'A2', half: true, show: v => v.fn === 'round' },
+        { k: 'rd_how', type: 'select', label: 'Round', value: 'near', half: true, show: v => v.fn === 'round', choices: [['near', 'to nearest'], ['up', 'always up'], ['down', 'always down'], ['mult', 'to nearest multiple'], ['multup', 'up to a multiple'], ['multdown', 'down to a multiple']] },
+        { k: 'rd_dp', type: 'text', label: 'Decimal places', value: '2', half: true, show: v => v.fn === 'round' && ['near', 'up', 'down'].includes(v.rd_how) },
+        { k: 'rd_mult', type: 'text', label: 'Multiple of', value: '0.05', half: true, show: v => v.fn === 'round' && v.rd_how.startsWith('mult') },
+
+        { k: 'fl_what', type: 'seg', label: 'Do what', value: 'filter', choices: [['filter', 'filter rows'], ['sort', 'sort'], ['unique', 'unique values']], show: v => v.fn === 'filter' },
+        { k: 'fl_range', type: 'text', label: 'Data range', value: 'A2:D100', show: v => v.fn === 'filter' },
+        { k: 'fl_crange', type: 'text', label: 'Where column', value: 'B2:B100', half: true, show: v => v.fn === 'filter' && v.fl_what === 'filter', hint: 'Same rows as the data range' },
+        { k: 'fl_op', type: 'select', label: 'Test', value: '=', half: true, choices: OPS, show: v => v.fn === 'filter' && v.fl_what === 'filter' },
+        { k: 'fl_val', type: 'text', label: 'Value', value: 'North', show: v => v.fn === 'filter' && v.fl_what === 'filter' && !noVal(v.fl_op) },
+        { k: 'fl_col', type: 'text', label: 'Sort by column number', value: '2', half: true, show: v => v.fn === 'filter' && v.fl_what === 'sort' },
+        { k: 'fl_desc', type: 'check', label: 'Biggest / Z first', value: false, half: true, show: v => v.fn === 'filter' && v.fl_what === 'sort' },
+
+        { k: 'dp_col', type: 'text', label: 'Column with the list', value: 'A:A', half: true, show: v => v.fn === 'dupe' },
+        { k: 'dp_cell', type: 'text', label: 'First cell of the list', value: 'A2', half: true, show: v => v.fn === 'dupe' },
+
+        { type: 'head', label: 'options' },
+        { k: 'iferr', type: 'check', label: 'Hide errors (wrap in IFERROR)', value: false, half: true },
+        { k: 'sep', type: 'seg', label: 'Argument separator', value: ',', half: true, choices: [[',', ', comma'], [';', '; semicolon']], hint: 'Semicolon if your Excel uses a comma for decimals' },
+      ],
+      compute(v) {
+        const out = B[v.fn](v);
+        if (typeof out === 'string') return out;
+        const fix = f => {
+          let s = v.iferr && !/^IFERROR\(/.test(f) ? `IFERROR(${f}, "")` : f;
+          if (v.sep === ';') s = s.replace(/("[^"]*")|,/g, (m, str) => str || ';');
+          return '=' + s;
+        };
+        const main = fix(out.f);
+        const alts = (out.alts || []).map(([l, f]) => [l, fix(f)]);
+        return {
+          html: `<div class="formula">${TK.esc(main)}</div>
+            <p class="notes" style="margin-top:12px;color:var(--text)">${TK.esc(out.why)}</p>
+            ${alts.map(([l, f]) => `<div class="label" style="margin:20px 0 8px;display:flex;align-items:center">${TK.esc(l)}<span class="spacer"></span><button class="btn small" data-cp="${TK.esc(f)}">copy</button></div><div class="formula" style="font-size:13px;border-left-color:var(--border)">${TK.esc(f)}</div>`).join('')}`,
+          text: main,
+          notes: ['Paste into the cell, then drag the fill handle down to copy it to the rows below. Add $ signs (like $A$2) to anything that should not move when you fill down.'],
+        };
+      },
+    });
+    document.addEventListener('click', e => { const b = e.target.closest('[data-cp]'); if (b) TK.copy(b.dataset.cp, 'Formula copied'); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kitchen Converter | yeahlolnice</title>
+  <meta name="description" content="Convert cups, spoons, millilitres, grams and ounces for flour, sugar, butter and more. Australian vs US cups, oven temperatures, fan-forced and gas marks, safe meat temperatures." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">kitchen</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>kitchen <span>converter</span></h1>
+    <p class="desc">Cups to grams for <strong>the actual ingredient</strong>, Australian vs US cups and spoons, oven temperatures with fan-forced and gas marks, and safe cooking temperatures for meat.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+    <div style="height:2px"></div>
+    <div id="temp"></div>
+    <div class="panel" style="margin-top:2px">
+      <h3>safe internal temperatures</h3>
+      <table class="out">
+        <tr><th>food</th><th class="r">at least</th></tr>
+        <tr><td>Chicken, turkey, duck (whole or pieces)</td><td class="r"><b>74 °C · 165 °F</b></td></tr>
+        <tr><td>Mince and sausages (beef, pork, lamb)</td><td class="r"><b>71 °C · 160 °F</b></td></tr>
+        <tr><td>Beef, lamb, pork steaks, chops and roasts</td><td class="r"><b>63 °C · 145 °F</b> + 3 min rest</td></tr>
+        <tr><td>Fish and seafood</td><td class="r"><b>63 °C · 145 °F</b></td></tr>
+        <tr><td>Leftovers and reheated dishes</td><td class="r"><b>74 °C · 165 °F</b></td></tr>
+      </table>
+      <p class="notes">Food safety minimums from the USDA, measured in the thickest part with a probe thermometer.
+        For steak, people often pull it earlier for doneness: rare 52 °C, medium-rare 57 °C, medium 63 °C, well done 71 °C (whole cuts only, never mince or poultry).</p>
+    </div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    // grams per millilitre (spooned and levelled)
+    const ING = {
+      water: ['Water / stock', 1], milk: ['Milk', 1.03], cream: ['Cream', 1.0], oil: ['Oil', 0.92], honey: ['Honey / golden syrup', 1.42],
+      flour: ['Plain / self-raising flour', 0.53], bread: ['Bread flour', 0.54], sugar: ['White sugar', 0.85], caster: ['Caster sugar', 0.83],
+      brown: ['Brown sugar (packed)', 0.9], icing: ['Icing sugar', 0.48], butter: ['Butter', 0.96], cocoa: ['Cocoa powder', 0.36],
+      rice: ['Rice (uncooked)', 0.85], oats: ['Rolled oats', 0.38], salt: ['Table salt', 1.22], cheese: ['Grated cheese', 0.42],
+      nuts: ['Chopped nuts', 0.5], coconut: ['Desiccated coconut', 0.36],
+    };
+    // [label, amount, kind] volume in ml, weight in g
+    const UN = {
+      ml: ['ml', 1, 'v'], l: ['litres', 1000, 'v'], tsp: ['teaspoons', 5, 'v'], tbspau: ['tablespoons (AU, 20 ml)', 20, 'v'], tbsp: ['tablespoons (US/UK, 15 ml)', 15, 'v'],
+      cup: ['cups (AU/metric, 250 ml)', 250, 'v'], cupus: ['cups (US, 237 ml)', 236.588, 'v'], floz: ['fl oz (US)', 29.5735, 'v'], pintus: ['pints (US)', 473.176, 'v'], pintuk: ['pints (UK)', 568.261, 'v'],
+      g: ['grams', 1, 'w'], kg: ['kilograms', 1000, 'w'], oz: ['ounces', 28.3495, 'w'], lb: ['pounds', 453.592, 'w'], stick: ['sticks of butter (US)', 113.4, 'w'],
+    };
+
+    TK.calc({
+      id: 'kitchen', el: '#app', resultsTitle: 'equals',
+      fields: [
+        { k: 'amt', label: 'Amount', value: '1', half: true, hint: 'Fractions like 1/2 or 1 1/2 work' },
+        { k: 'from', type: 'select', label: 'Unit', value: 'cup', half: true, choices: Object.entries(UN).map(([k, [l]]) => [k, l]) },
+        { k: 'ing', type: 'select', label: 'Ingredient', value: 'flour', choices: Object.entries(ING).map(([k, [l, d]]) => [k, `${l} · ${Math.round(d * 250)} g per AU cup`]) },
+      ],
+      compute(v) {
+        const raw = String(v.raw.amt).trim();
+        let a, m;
+        if ((m = raw.match(/^(\d+)\s+(\d+)\/(\d+)$/))) a = +m[1] + m[2] / m[3];
+        else if ((m = raw.match(/^(\d+)\/(\d+)$/))) a = m[1] / m[2];
+        else a = TK.num(raw);
+        if (!(a > 0)) return null;
+        const [, f, kind] = UN[v.from];
+        const [name, d] = ING[v.ing];
+        const ml = kind === 'v' ? a * f : a * f / d;
+        const g = ml * d;
+        const show = k => { const [l, n, kd] = UN[k]; return [l, TK.fmt((kd === 'v' ? ml : g) / n, n >= 100 ? 2 : 1)]; };
+        return {
+          tiles: [
+            { label: 'grams', value: TK.fmt(g, g < 10 ? 1 : 0), unit: 'g', sub: name.toLowerCase() },
+            { label: 'millilitres', value: TK.fmt(ml, ml < 10 ? 1 : 0), unit: 'ml' },
+            { label: 'AU cups', value: TK.fmt(ml / 250, 2), alt: true, sub: `${TK.fmt(ml / 236.588, 2)} US cups` },
+          ],
+          rows: [['—', 'volume'], ...['tsp', 'tbspau', 'tbsp', 'cup', 'cupus', 'floz', 'l'].map(show), ['—', 'weight'], ...['g', 'oz', 'lb', ...(v.ing === 'butter' ? ['stick'] : [])].map(show)],
+          notes: ['Flour and powders vary a lot with how you fill the cup. These assume spooned in and levelled off. Scooping packs in up to 20% more.',
+            'An Australian tablespoon is 20 ml (4 teaspoons). US and UK tablespoons are 15 ml (3 teaspoons).'],
+        };
+      },
+    });
+
+    TK.calc({
+      id: 'oven', el: '#temp', inputsTitle: 'oven temperature', resultsTitle: 'same as',
+      fields: [
+        { k: 't', label: 'Temperature', value: '180', half: true },
+        { k: 'from', type: 'seg', label: 'In', value: 'c', half: true, choices: [['c', '°C'], ['fan', '°C fan'], ['f', '°F']] },
+      ],
+      compute(v) {
+        if (!TK.ok(v.t)) return null;
+        const c = v.from === 'f' ? (v.t - 32) * 5 / 9 : v.from === 'fan' ? v.t + 20 : v.t;
+        const gas = [[121, '½'], [135, '1'], [149, '2'], [163, '3'], [177, '4'], [190, '5'], [204, '6'], [218, '7'], [232, '8'], [246, '9']];
+        let gm = '–';
+        if (c >= 110 && c <= 260) gm = gas.reduce((b, x) => Math.abs(x[0] - c) < Math.abs(b[0] - c) ? x : b)[1];
+        return {
+          tiles: [
+            { label: 'conventional', value: TK.fmt(c, 0), unit: '°C' },
+            { label: 'fan-forced', value: TK.fmt(c - 20, 0), unit: '°C' },
+            { label: 'fahrenheit', value: TK.fmt(c * 9 / 5 + 32, 0), unit: '°F', alt: true },
+            { label: 'gas mark', value: gm, alt: true },
+          ],
+          notes: ['Fan-forced ovens run hotter, so drop about 20 °C from a conventional recipe.'],
+        };
+      },
+    });
+  </script>
+</body>
+</html>

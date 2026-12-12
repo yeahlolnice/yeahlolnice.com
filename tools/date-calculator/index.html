@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Date Calculator | yeahlolnice</title>
+  <meta name="description" content="Days between two dates, working days, weeks and months. Add or subtract days, weeks, months or business days. Day of the week, week number and financial year for any date." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">office & code</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>date <span>calculator</span></h1>
+    <p class="desc">How many <strong>days or working days</strong> between two dates, what date it is 90 days or 6 months from now, and the week number, quarter and financial year for any date.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const DAY = 86400000;
+    const iso = d => new Date(d).toISOString().slice(0, 10);
+    const today = iso(Date.now() - new Date().getTimezoneOffset() * 60000);
+    const parse = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? Date.UTC(+m[1], m[2] - 1, +m[3]) : null; };
+    const long = t => new Date(t).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const dow = t => new Date(t).getUTCDay();
+    const weekdaysBetween = (a, b) => { // a inclusive, b exclusive
+      let n = 0;
+      const full = Math.floor((b - a) / DAY / 7);
+      n += full * 5;
+      for (let t = a + full * 7 * DAY; t < b; t += DAY) if (dow(t) % 6 !== 0) n++;
+      return n;
+    };
+    function addMonths(t, n) {
+      const d = new Date(t), y = d.getUTCFullYear(), m = d.getUTCMonth() + n, day = d.getUTCDate();
+      const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      return Date.UTC(y, m, Math.min(day, last));
+    }
+    function ymd(a, b) {
+      let y = new Date(b).getUTCFullYear() - new Date(a).getUTCFullYear();
+      let m = new Date(b).getUTCMonth() - new Date(a).getUTCMonth();
+      if (addMonths(a, y * 12 + m) > b) m--;
+      while (m < 0) { m += 12; y--; }
+      const mid = addMonths(a, y * 12 + m);
+      return [y, m, Math.round((b - mid) / DAY)];
+    }
+    const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    function isoWeek(t) {
+      const d = new Date(t); const day = (d.getUTCDay() + 6) % 7;
+      d.setUTCDate(d.getUTCDate() - day + 3);
+      const y = d.getUTCFullYear(), first = Date.UTC(y, 0, 4);
+      return [1 + Math.round(((d - first) / DAY - 3 + (new Date(first).getUTCDay() + 6) % 7) / 7), y];
+    }
+
+    TK.calc({
+      id: 'dates', el: '#app',
+      fields: [
+        { k: 'mode', type: 'seg', label: 'Work out', value: 'between', choices: [['between', 'time between two dates'], ['add', 'add / subtract'], ['info', 'about a date']] },
+        { k: 'a', type: 'date', label: 'Start date', value: today, half: true, show: v => v.mode === 'between' },
+        { k: 'b', type: 'date', label: 'End date', value: iso(parse(today) + 90 * DAY), half: true, show: v => v.mode === 'between' },
+        { k: 'incl', type: 'check', label: 'Count the end date too', value: false, show: v => v.mode === 'between', hint: 'Turn on for things like leave: Monday to Friday is 5 days, not 4' },
+        { k: 'from', type: 'date', label: 'Date', value: today, half: true, show: v => v.mode === 'add' },
+        { k: 'op', type: 'seg', label: 'Do', value: '+', half: true, choices: [['+', '+ add'], ['-', '− subtract']], show: v => v.mode === 'add' },
+        { k: 'n', label: 'Amount', value: '30', half: true, show: v => v.mode === 'add' },
+        { k: 'unit', type: 'select', label: 'Of', value: 'd', half: true, show: v => v.mode === 'add',
+          choices: [['d', 'days'], ['w', 'weeks'], ['bd', 'business days (Mon–Fri)'], ['m', 'months'], ['y', 'years']] },
+        { k: 'one', type: 'date', label: 'Date', value: today, show: v => v.mode === 'info' },
+      ],
+      compute(v) {
+        const now = parse(today);
+        if (v.mode === 'between') {
+          let a = parse(v.a), b = parse(v.b);
+          if (a === null || b === null) return null;
+          const neg = b < a; if (neg) [a, b] = [b, a];
+          const end = b + (v.incl ? DAY : 0);
+          const days = Math.round((end - a) / DAY);
+          const [y, m, d] = ymd(a, end);
+          const wd = weekdaysBetween(a, end);
+          return {
+            tiles: [
+              { label: 'days', value: TK.fmt(days, 0), sub: `${plural(Math.floor(days / 7), 'week')}${days % 7 ? ' ' + plural(days % 7, 'day') : ''}` },
+              { label: 'weekdays (mon–fri)', value: TK.fmt(wd, 0), sub: `${TK.fmt(days - wd, 0)} weekend days` },
+              { label: 'calendar', value: [y && plural(y, 'yr'), m && plural(m, 'mth'), (d || (!y && !m)) && plural(d, 'day')].filter(Boolean).join(' '), alt: true },
+            ],
+            rows: [
+              ['From', long(a)], [v.incl ? 'To (included)' : 'To', long(b)],
+              ['Hours', TK.fmt(days * 24, 0)], ['Months (decimal)', TK.fmt(days / 30.436875, 2)], ['Years (decimal)', TK.fmt(days / 365.2425, 2)],
+            ],
+            notes: [neg ? 'The end date was before the start, so they were swapped.' : 'Weekdays do not skip public holidays.'],
+          };
+        }
+        if (v.mode === 'add') {
+          const s = parse(v.from), n = Math.round(v.n);
+          if (s === null || !TK.ok(n)) return null;
+          const k = v.op === '-' ? -n : n;
+          let t;
+          if (v.unit === 'd') t = s + k * DAY;
+          else if (v.unit === 'w') t = s + k * 7 * DAY;
+          else if (v.unit === 'm') t = addMonths(s, k);
+          else if (v.unit === 'y') t = addMonths(s, k * 12);
+          else { t = s; let left = Math.abs(k); const step = k < 0 ? -DAY : DAY; while (left > 0) { t += step; if (dow(t) % 6 !== 0) left--; } }
+          const away = Math.round((t - now) / DAY);
+          return {
+            tiles: [{ label: 'result', value: new Date(t).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }), sub: long(t) }],
+            rows: [['ISO date', iso(t)], ['From today', away === 0 ? 'today' : away > 0 ? `in ${plural(away, 'day')}` : `${plural(-away, 'day')} ago`]],
+            notes: v.unit === 'm' || v.unit === 'y' ? ['Months land on the same day number. If that day does not exist (31 Jan + 1 month), you get the last day of the month.'] : [],
+          };
+        }
+        const t = parse(v.one);
+        if (t === null) return null;
+        const d = new Date(t), y = d.getUTCFullYear(), mo = d.getUTCMonth();
+        const doy = Math.round((t - Date.UTC(y, 0, 1)) / DAY) + 1;
+        const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+        const [wk, wy] = isoWeek(t);
+        const away = Math.round((t - now) / DAY);
+        const fy = mo >= 6 ? y + 1 : y;
+        return {
+          tiles: [
+            { label: 'day', value: d.toLocaleDateString('en-AU', { weekday: 'long', timeZone: 'UTC' }), sub: long(t) },
+            { label: 'week', value: String(wk), sub: `ISO week ${wk} of ${wy}` },
+            { label: 'from today', value: away === 0 ? 'today' : TK.fmt(Math.abs(away), 0), unit: away === 0 ? '' : away > 0 ? 'days to go' : 'days ago', alt: true },
+          ],
+          rows: [
+            ['Day of the year', `${doy} of ${leap ? 366 : 365}`], ['Days left in the year', String((leap ? 366 : 365) - doy)],
+            ['Quarter', `Q${Math.floor(mo / 3) + 1} ${y}`], ['Australian financial year', `FY${fy} (1 Jul ${fy - 1} – 30 Jun ${fy})`],
+            ['Leap year', leap ? 'yes' : 'no'],
+          ],
+        };
+      },
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trip & Fuel Calculator | yeahlolnice</title>
+  <meta name="description" content="Fuel or charging cost for a road trip split between passengers, fuel economy from a fill-up in L/100km and mpg, and drive time with rest breaks and arrival time." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">driving</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>trip <span>&amp; fuel</span></h1>
+    <p class="desc">What a drive will <strong>cost in fuel or charging</strong> and what each passenger owes, your real fuel economy from a fill-up, and how long the drive takes with rest breaks.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const ECO = { l100: 'L/100 km', mpgus: 'mpg (US)', mpguk: 'mpg (UK)', kml: 'km/L' };
+    const toL100 = (n, u) => u === 'l100' ? n : u === 'mpgus' ? 235.215 / n : u === 'mpguk' ? 282.481 / n : 100 / n;
+    const PER = { L: 1, galus: 3.785411784, galuk: 4.54609 };
+    function clock(h) {
+      const m = Math.round(h * 60);
+      const d = Math.floor(m / 1440), mm = ((m % 1440) + 1440) % 1440;
+      const hh = Math.floor(mm / 60), mi = mm % 60;
+      const ap = hh < 12 ? 'am' : 'pm';
+      return `${((hh + 11) % 12) + 1}:${String(mi).padStart(2, '0')} ${ap}${d > 0 ? ` (+${d} day${d > 1 ? 's' : ''})` : ''}`;
+    }
+
+    TK.calc({
+      id: 'trip', el: '#app',
+      fields: [
+        { k: 'mode', type: 'seg', label: 'Work out', value: 'cost', choices: [['cost', 'trip cost'], ['eco', 'fuel economy'], ['time', 'drive time']] },
+        { k: 'dist', label: 'Distance', units: 'dist', u: 'km', value: '450', half: true, show: v => v.mode !== 'eco' },
+        { k: 'ret', type: 'check', label: 'Return trip (double it)', value: false, half: true, show: v => v.mode === 'cost' },
+
+        { k: 'kind', type: 'seg', label: 'Vehicle', value: 'fuel', choices: [['fuel', 'petrol / diesel'], ['ev', 'electric']], show: v => v.mode === 'cost' },
+        { k: 'eco', label: 'Fuel use', value: '8.5', half: true, show: v => v.mode === 'cost' && v.kind === 'fuel' },
+        { k: 'ecou', type: 'select', label: 'Measured as', value: 'l100', half: true, show: v => v.mode === 'cost' && v.kind === 'fuel', choices: Object.entries(ECO) },
+        { k: 'price', label: 'Fuel price', value: '1.95', half: true, show: v => v.mode !== 'time' && (v.mode === 'eco' || v.kind === 'fuel') },
+        { k: 'per', type: 'select', label: 'Price per', value: 'L', half: true, show: v => v.mode !== 'time' && (v.mode === 'eco' || v.kind === 'fuel'), choices: [['L', 'litre'], ['galus', 'US gallon'], ['galuk', 'UK gallon']] },
+        { k: 'kwh', label: 'Energy use', suffix: 'kWh/100 km', value: '16', half: true, show: v => v.mode === 'cost' && v.kind === 'ev', hint: 'Most EVs use 14–20 on the highway' },
+        { k: 'kwhp', label: 'Price per kWh', value: '0.30', half: true, show: v => v.mode === 'cost' && v.kind === 'ev', hint: 'Home charging ~0.25–0.35, fast chargers ~0.60' },
+        { k: 'extra', label: 'Tolls, parking etc.', value: '0', half: true, show: v => v.mode === 'cost' },
+        { k: 'people', label: 'Split between', suffix: 'people', value: '1', half: true, show: v => v.mode === 'cost' },
+
+        { k: 'edist', label: 'Distance since last fill', units: 'dist', u: 'km', value: '520', half: true, show: v => v.mode === 'eco', hint: 'Fill to the brim, reset the trip meter, drive, fill to the brim again' },
+        { k: 'fuel', label: 'Fuel to fill it back up', value: '42', half: true, show: v => v.mode === 'eco' },
+        { k: 'fuelu', type: 'seg', label: 'Fuel in', value: 'L', half: true, show: v => v.mode === 'eco', choices: [['L', 'litres'], ['galus', 'US gal'], ['galuk', 'UK gal']] },
+
+        { k: 'speed', label: 'Average speed', value: '90', half: true, show: v => v.mode === 'time', hint: 'Highways average less than the limit: towns, roadworks, overtaking' },
+        { k: 'spu', type: 'seg', label: 'Speed in', value: 'kmh', half: true, show: v => v.mode === 'time', choices: [['kmh', 'km/h'], ['mph', 'mph']] },
+        { k: 'leave', type: 'time', label: 'Leaving at', value: '07:00', half: true, show: v => v.mode === 'time' },
+        { k: 'every', label: 'Rest break every', suffix: 'hours', value: '2', half: true, show: v => v.mode === 'time', hint: 'Stop, revive, survive: every 2 hours' },
+        { k: 'brk', label: 'Each break', suffix: 'min', value: '15', half: true, show: v => v.mode === 'time' },
+      ],
+      compute(v) {
+        if (v.mode === 'cost') {
+          if (!(v.dist > 0)) return null;
+          const km = v.dist * (v.ret ? 2 : 1);
+          let cost, used, usedTxt;
+          if (v.kind === 'fuel') {
+            if (!(v.eco > 0 && v.price >= 0)) return null;
+            const l100 = toL100(v.eco, v.ecou);
+            used = km * l100 / 100;
+            cost = used * v.price / PER[v.per];
+            usedTxt = `${TK.fmt(used, 1)} L (${TK.fmt(used / 3.785411784, 1)} US gal) at ${TK.fmt(l100, 1)} L/100 km`;
+          } else {
+            if (!(v.kwh > 0 && v.kwhp >= 0)) return null;
+            used = km * v.kwh / 100;
+            cost = used * v.kwhp;
+            usedTxt = `${TK.fmt(used, 1)} kWh`;
+          }
+          const extra = v.extra > 0 ? v.extra : 0;
+          const total = cost + extra;
+          const ppl = Math.max(1, Math.round(v.people) || 1);
+          return {
+            tiles: [
+              { label: 'total cost', value: TK.money(total), sub: extra ? `${TK.money(cost)} ${v.kind === 'ev' ? 'charging' : 'fuel'} + ${TK.money(extra)} extras` : '' },
+              { label: 'each person pays', value: TK.money(total / ppl), sub: `split ${ppl} way${ppl > 1 ? 's' : ''}` },
+              { label: 'per km', value: TK.fmt(cost / km * 100, 1), unit: '¢', alt: true, sub: `${TK.fmt(cost / km * 160.9344, 1)}¢ per mile` },
+            ],
+            rows: [
+              ['Distance', `${TK.fmt(km, 0)} km (${TK.fmt(km / 1.609344, 0)} mi)${v.ret ? ', there and back' : ''}`],
+              [v.kind === 'ev' ? 'Energy' : 'Fuel', usedTxt],
+            ],
+            notes: ['Real-world use is usually 10–20% worse than the sticker figure: roof racks, a full load, towing, headwinds and air-con all add up.'],
+          };
+        }
+        if (v.mode === 'eco') {
+          const L = v.fuel * PER[v.fuelu];
+          if (!(v.edist > 0 && L > 0)) return null;
+          const l100 = L / v.edist * 100;
+          const rows = [['Distance', `${TK.fmt(v.edist, 1)} km (${TK.fmt(v.edist / 1.609344, 1)} mi)`], ['Fuel', `${TK.fmt(L, 2)} L`]];
+          if (v.price > 0) {
+            const perL = v.price / PER[v.per];
+            rows.push(['Cost of this tank', TK.money(L * perL)]);
+            rows.push(['Cost per 100 km', TK.money(l100 * perL)]);
+          }
+          return {
+            tiles: [
+              { label: 'fuel economy', value: TK.fmt(l100, 1), unit: 'L/100 km' },
+              { label: 'miles per gallon', value: TK.fmt(235.215 / l100, 1), unit: 'mpg US', sub: `${TK.fmt(282.481 / l100, 1)} mpg UK` },
+              { label: 'kilometres per litre', value: TK.fmt(100 / l100, 1), unit: 'km/L', alt: true },
+            ],
+            rows,
+          };
+        }
+        // drive time
+        const speed = v.spu === 'mph' ? v.speed * 1.609344 : v.speed;
+        if (!(v.dist > 0 && speed > 0)) return null;
+        const drive = v.dist / speed;
+        const every = v.every > 0 ? v.every : Infinity;
+        const stops = Math.max(0, Math.ceil(drive / every - 1e-9) - 1);
+        const breaks = stops * ((v.brk > 0 ? v.brk : 0) / 60);
+        const total = drive + breaks;
+        const rows = [['Distance', `${TK.fmt(v.dist, 0)} km (${TK.fmt(v.dist / 1.609344, 0)} mi)`], ['Rest stops', `${stops} × ${TK.fmt(v.brk || 0, 0)} min`]];
+        const [hh, mm] = String(v.leave || '').split(':').map(Number);
+        if (TK.ok(hh) && TK.ok(mm)) rows.push(['Arrive', clock(hh + mm / 60 + total), true]);
+        const faster = v.dist / (speed + 10);
+        rows.push(['Going 10 km/h faster saves', TK.dur(drive - faster)]);
+        return {
+          tiles: [
+            { label: 'total time', value: TK.dur(total), sub: 'including breaks' },
+            { label: 'driving', value: TK.dur(drive), alt: true, sub: `at ${TK.fmt(speed, 0)} km/h average` },
+          ],
+          rows,
+          notes: ['Fatigue is a big killer on long drives. Swap drivers if you can, and pull over if you are yawning or drifting.'],
+        };
+      },
+    });
+  </script>
+</body>
+</html>

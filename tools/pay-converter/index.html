@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pay Converter | yeahlolnice</title>
+  <meta name="description" content="Convert an hourly rate to a salary and back. Hourly, daily, weekly, fortnightly, monthly and yearly pay, with time-and-a-half and double-time overtime." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">work & money</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>pay <span>converter</span></h1>
+    <p class="desc">Turn an <strong>hourly rate into a salary</strong> or a salary into an hourly rate, and see it per day, week, fortnight and month. Add overtime to see what a big week is worth. All figures are before tax.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const PER = [['hour', 'per hour'], ['day', 'per day'], ['week', 'per week'], ['fortnight', 'per fortnight'], ['month', 'per month'], ['year', 'per year']];
+
+    TK.calc({
+      id: 'pay', el: '#app',
+      fields: [
+        { k: 'amt', label: 'Pay', value: '35', half: true },
+        { k: 'per', type: 'select', label: 'Paid', value: 'hour', half: true, choices: PER },
+        { k: 'hrs', label: 'Hours per week', value: '38', half: true, hint: 'Full time is 38 in Australia, 40 in the US' },
+        { k: 'days', label: 'Days per week', value: '5', half: true },
+        { k: 'weeks', label: 'Paid weeks per year', value: '52', half: true, hint: 'Use 52 if you get paid leave' },
+        { type: 'head', label: 'overtime in a typical week' },
+        { k: 'ot15', label: 'Hours at time-and-a-half', value: '0', half: true },
+        { k: 'ot2', label: 'Hours at double time', value: '0', half: true },
+      ],
+      compute(v) {
+        if (!(v.amt > 0 && v.hrs > 0 && v.days > 0 && v.weeks > 0)) return null;
+        const year = { hour: v.amt * v.hrs * v.weeks, day: v.amt * v.days * v.weeks, week: v.amt * v.weeks, fortnight: v.amt * v.weeks / 2, month: v.amt * 12, year: v.amt }[v.per];
+        const hourly = year / v.weeks / v.hrs;
+        const p = {
+          hour: hourly, day: year / v.weeks / v.days, week: year / v.weeks, fortnight: year / v.weeks * 2, month: year / 12, year,
+        };
+        const ot = hourly * ((v.ot15 > 0 ? v.ot15 : 0) * 1.5 + (v.ot2 > 0 ? v.ot2 : 0) * 2);
+        const rows = PER.map(([k, l]) => [l.replace('per ', 'Per '), TK.money(p[k]), k === v.per]);
+        if (ot > 0) {
+          rows.push(['—', 'with that overtime']);
+          rows.push(['Overtime per week', TK.money(ot)]);
+          rows.push(['Per week', TK.money(p.week + ot)]);
+          rows.push(['Per fortnight', TK.money((p.week + ot) * 2)]);
+          rows.push(['Per year (if every week)', TK.money(p.year + ot * v.weeks)]);
+          rows.push(['Effective hourly', TK.money((p.week + ot) / (v.hrs + (v.ot15 > 0 ? v.ot15 : 0) + (v.ot2 > 0 ? v.ot2 : 0)))]);
+        }
+        return {
+          tiles: [
+            { label: 'per hour', value: TK.money(p.hour) },
+            { label: 'per week', value: TK.money(p.week), sub: `${TK.money(p.fortnight)} a fortnight` },
+            { label: 'per year', value: TK.money(p.year), alt: true, sub: `${TK.money(p.month)} a month` },
+          ],
+          rows,
+          notes: ['Before tax and super or retirement contributions. A month here is a year ÷ 12, not 4 weeks.'],
+        };
+      },
+    });
+  </script>
+</body>
+</html>
