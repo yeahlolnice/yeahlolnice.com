@@ -4,11 +4,24 @@
    Adds a "clear view" / "classic view" button to the top bar.
    ───────────────────────────────────────────── */
 (function () {
-  var KEY = 'yln.theme';
+  // Clear view is the default. The key changed from 'yln.theme' when that happened, so
+  // everyone starts on clear view; only someone who picks classic again keeps it.
+  var KEY = 'yln.view';
   var root = document.documentElement;
   var saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) { /* private mode */ }
-  if (saved === 'clear') root.setAttribute('data-theme', 'clear');
+
+  // Atkinson Hyperlegible: a typeface drawn for readability (distinct 0/O and 1/l/I shapes).
+  var fontsLoaded = false;
+  function loadFonts() {
+    if (fontsLoaded) return;
+    fontsLoaded = true;
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap';
+    (document.head || root).appendChild(l);
+  }
+  if (saved !== 'classic') { root.setAttribute('data-theme', 'clear'); loadFonts(); }
 
   var btn;
   function isClear() { return root.getAttribute('data-theme') === 'clear'; }
@@ -19,7 +32,7 @@
     btn.title = isClear() ? 'Back to the classic yeahlolnice look' : 'Plain, light and easier to read';
   }
   function set(clear) {
-    if (clear) root.setAttribute('data-theme', 'clear'); else root.removeAttribute('data-theme');
+    if (clear) { root.setAttribute('data-theme', 'clear'); loadFonts(); } else root.removeAttribute('data-theme');
     try { localStorage.setItem(KEY, clear ? 'clear' : 'classic'); } catch (e) { /* private mode */ }
     label();
   }
