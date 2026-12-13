@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Regex Tester (JavaScript) | yeahlolnice</title>
+  <meta name="description" content="Test JavaScript regular expressions live. Highlights matches, lists capture groups and named groups, previews replacements, explains flags. Includes a cheat sheet. Runs in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <style>
+    .panel.first { border-radius: var(--radius) var(--radius) 0 0; margin-bottom: 2px; }
+    .panel.mid { border-radius: 0; margin-top: 2px; }
+    .panel.last { border-radius: 0 0 var(--radius) var(--radius); margin-top: 2px; }
+    .tool > .panel:first-child, .tool > .panel:last-child { border-radius: 0; position: static; }
+    .pat { display: flex; align-items: center; gap: 0; background: var(--input); border: 1px solid var(--border); border-radius: 2px; padding: 0 0 0 12px; }
+    .pat:focus-within { border-color: var(--accent); }
+    .pat input { border: none; background: transparent; font-size: 17px; padding: 12px 6px; flex: 1; }
+    .pat .sl { color: var(--muted); font-size: 18px; }
+    .pat .fl { color: var(--accent); font-size: 16px; min-width: 40px; padding-left: 2px; }
+    .pat .btn { margin: 0 8px; }
+    #flags button { min-width: 38px; font-size: 13px; }
+    #txt, #hl { font-family: 'DM Mono', monospace; font-size: 13px; line-height: 1.6; }
+    #hl { margin: 0; background: var(--input); border: 1px solid var(--border); border-radius: 2px; padding: 9px 11px; white-space: pre-wrap; word-break: break-word; overflow: auto; min-height: 160px; color: var(--muted); }
+    #hl mark { color: #0e0e0e; background: var(--accent); border-radius: 2px; }
+    #hl mark.m1 { background: var(--cyan); }
+    #hl .zl { display: inline-block; width: 2px; height: 1.2em; margin: 0 -1px; vertical-align: text-bottom; background: var(--accent2); }
+    .cnt { font-size: 11px; color: var(--accent); letter-spacing: .08em; text-transform: none; }
+    .scroll { overflow: auto; max-height: 460px; }
+    table.ml code, table.cs code { font-family: 'DM Mono', monospace; color: var(--accent); white-space: pre-wrap; word-break: break-all; }
+    table.ml td:first-child { width: 1%; }
+    table.ml td:nth-child(2) { width: 1%; color: var(--muted); }
+    table.ml td:nth-child(3) { color: var(--text); }
+    table.ml .gn { color: var(--cyan); font-size: 11px; margin-right: 6px; }
+    table.ml .ws, #hl .ws { color: var(--accent2); }
+    .cheat { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px 28px; }
+    .cheat .label { margin-bottom: 4px; color: var(--text); }
+    table.cs td { padding: 6px 4px; }
+    table.cs td:first-child { width: 42%; }
+    table.cs td:last-child { color: var(--muted); }
+    #out { color: var(--accent); min-height: 110px; }
+    .tool-head .desc code { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">office &amp; code</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>regex <span>tester</span></h1>
+    <p class="desc">Type a <strong>JavaScript regular expression</strong> and some text. Matches light up as you type, capture groups (numbered and named) get listed, and replace mode shows what <code>$1</code> and <code>$&lt;name&gt;</code> will produce. Runaway patterns get stopped, not your browser. Nothing leaves your browser.</p>
+  </section>
+
+  <main class="stage">
+    <div class="panel first">
+      <div class="row" style="margin-bottom:16px"><span class="label">try one</span><span id="presets" class="row"></span></div>
+      <div class="pat"><span class="sl">/</span><input type="text" id="src" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="pattern, e.g. \d+" aria-label="Regular expression pattern"><span class="sl">/</span><span id="fl" class="fl"></span><button class="btn small" id="copyre">copy</button></div>
+      <div class="row" style="margin-top:12px"><span class="label">flags</span><div class="seg" id="flags"></div></div>
+      <div id="err" style="margin-top:12px"></div>
+    </div>
+    <div class="tool">
+      <div class="panel"><h3>test text</h3><textarea id="txt" rows="12" spellcheck="false" placeholder="Paste some text to test against"></textarea></div>
+      <div class="panel"><h3>matches<span class="spacer"></span><span id="count" class="cnt"></span></h3><pre id="hl" aria-live="polite"></pre></div>
+    </div>
+    <div class="panel mid"><h3>match list</h3><div id="list"></div></div>
+    <div class="panel mid"><h3>replace<span class="spacer"></span><button class="btn small accent" id="copyout">copy result</button></h3>
+      <div class="fields">
+        <div class="field"><label for="repl">Replace with</label><input type="text" id="repl" spellcheck="false" autocomplete="off" placeholder="$1, $<name>, $& …"><div class="hint" id="rnote"></div></div>
+        <div class="field"><label for="out">Result</label><textarea id="out" rows="6" readonly spellcheck="false"></textarea></div>
+      </div>
+    </div>
+    <div class="panel last"><h3>cheat sheet</h3><div id="cheat" class="cheat"></div>
+      <div class="notes"><p>This is the JavaScript flavour, the same engine as your browser, Node and most web forms. Python, PCRE and .NET agree on most of it but not all: lookbehind, named group syntax and \p classes vary.</p>
+      <p>A pattern that takes longer than 2 seconds gets stopped. Listing stops at 1,000 matches.</p></div></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+    const KEY = 'tk.regex';
+    const FLAGS = [['g', 'global: find every match, not just the first'], ['i', 'ignore case'], ['m', 'multiline: ^ and $ match at each line'], ['s', 'dotAll: . also matches new lines'], ['u', 'unicode: code points, \\p{…} classes'], ['y', 'sticky: match only at lastIndex']];
+    const PRESETS = {
+      email: ['email', '[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+', 'gi', 'Write to jo.smith+tools@example.com.au or ADMIN@test.io.\nNot an email: jo@ or @example.com', '<$&>'],
+      phone: ['AU phone', '(?<!\\d)(?:\\+61[ -]?|\\(?0)[2-478]\\)?(?:[ -]?\\d){8}(?!\\d)', 'g', 'Mobile 0412 345 678, intl +61 412 345 678\nOffice (02) 9876 5432 or 03-9123-4567\nToo short: 0412 345', '[phone]'],
+      date: ['dates d/m/y', '\\b(?<day>\\d{1,2})/(?<month>\\d{1,2})/(?<year>\\d{4})\\b', 'g', 'Invoice 12/03/2026, due 1/4/2026.\nPaid on 30/04/2026.', '$<year>-$<month>-$<day>'],
+      url: ['URLs', 'https?://[^\\s<>"\']+[^\\s<>"\'.,;:!?)\\]]', 'gi', 'See https://yeahlolnice.com/tools/ and (http://example.com/a?b=1&c=2).\nAlso https://example.org/path.', '<$&>'],
+      trail: ['trailing spaces', '[ \\t]+$', 'gm', 'this line has spaces   \nthis one has a tab\t\nthis one is clean', ''],
+      zero: ['zero-length', 'a*', 'g', 'baaac', '[$&]'],
+    };
+    const DEF = { src: PRESETS.date[1], flags: PRESETS.date[2], text: PRESETS.date[3], repl: PRESETS.date[4] };
+    const st = { ...DEF, ...TK.load(KEY, {}) };
+
+    // ── the matcher: runs in a Web Worker so a runaway pattern can be killed ──
+    function work(d) {
+      const MAX = 1000;
+      let re;
+      try { re = new RegExp(d.src, d.flags); } catch (e) { return { err: e.message }; }
+      const t0 = Date.now();
+      const list = [];
+      let capped = false;
+      const pack = m => ({ i: m.index, s: m[0], g: Array.from(m).slice(1).map(x => x === undefined ? null : x), n: m.groups ? Object.assign({}, m.groups) : null });
+      if (!re.global) {
+        const m = re.exec(d.text);
+        if (m) list.push(pack(m));
+      } else {
+        let m;
+        while ((m = re.exec(d.text)) !== null) {
+          list.push(pack(m));
+          if (list.length >= MAX) { capped = true; break; }
+          if (m[0] === '') {
+            // zero-length match: step past it or exec returns the same spot forever
+            const i = re.lastIndex, c = d.text.codePointAt(i);
+            re.lastIndex = i + ((re.unicode || re.unicodeSets) && c > 0xffff ? 2 : 1);
+            if (re.lastIndex > d.text.length) break;
+          }
+        }
+      }
+      re.lastIndex = 0;
+      const replaced = d.text.replace(re, d.repl);
+      return { list, capped, replaced, ms: Date.now() - t0 };
+    }
+    let worker = null, busy = false, timer = null, seq = 0;
+    const LIMIT = 2000;
+    function makeWorker() {
+      try {
+        const url = URL.createObjectURL(new Blob([`const work = ${work.toString()};\nonmessage = e => postMessage({ id: e.data.id, r: work(e.data) });`], { type: 'text/javascript' }));
+        const w = new Worker(url);
+        w.onmessage = e => { if (e.data.id !== seq) return; busy = false; clearTimeout(timer); show(e.data.r); };
+        return w;
+      } catch { return null; }
+    }
+    function exec(d) {
+      seq++;
+      if (busy && worker) { worker.terminate(); worker = null; }
+      if (!worker) worker = makeWorker();
+      if (!worker) { show(work(d)); return; } // no workers: run inline
+      busy = true;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        worker.terminate(); worker = null; busy = false;
+        show({ err: `Gave up after ${LIMIT / 1000} seconds. The pattern is probably backtracking catastrophically (nested quantifiers like (a+)+ are the usual cause).`, timeout: true });
+      }, LIMIT);
+      worker.postMessage({ ...d, id: seq });
+    }
+
+    // which capture groups have names, by number
+    function groupNames(src) {
+      const names = []; let cls = false;
+      for (let i = 0; i < src.length; i++) {
+        const c = src[i];
+        if (c === '\\') { i++; continue; }
+        if (cls) { if (c === ']') cls = false; continue; }
+        if (c === '[') { cls = true; continue; }
+        if (c !== '(') continue;
+        if (src[i + 1] !== '?') names.push(null);
+        else if (src[i + 2] === '<' && src[i + 3] !== '=' && src[i + 3] !== '!') { const m = /^\(\?<([^>]+)>/.exec(src.slice(i)); names.push(m ? m[1] : null); }
+      }
+      return names;
+    }
+
+    // ── ui ──
+    $('#presets').innerHTML = Object.entries(PRESETS).map(([k, [l]]) => `<button class="btn small" data-p="${k}">${TK.esc(l)}</button>`).join('');
+    $('#flags').innerHTML = FLAGS.map(([f, t]) => `<button type="button" data-f="${f}" title="${TK.esc(t)}">${f}</button>`).join('');
+    $('#cheat').innerHTML = [
+      ['Characters', [['.', 'any character except new line (all with s)'], ['\\d \\D', 'digit / not a digit'], ['\\w \\W', 'word character [A-Za-z0-9_] / not'], ['\\s \\S', 'whitespace / not'], ['\\t \\n \\r', 'tab, new line, carriage return'], ['\\. \\* \\\\', 'escape a special character'], ['\\p{L} \\p{N}', 'any letter / number (needs u)']]],
+      ['Sets', [['[abc]', 'a, b or c'], ['[^abc]', 'anything but a, b or c'], ['[a-z0-9]', 'a range'], ['a|b', 'a or b']]],
+      ['Anchors', [['^ $', 'start / end of text (of each line with m)'], ['\\b \\B', 'word boundary / not one'], ['(?=x) (?!x)', 'followed by x / not followed by x'], ['(?<=x) (?<!x)', 'preceded by x / not preceded by x']]],
+      ['Quantifiers', [['* + ?', '0 or more, 1 or more, 0 or 1'], ['{3} {2,} {2,5}', 'exactly 3, 2 or more, 2 to 5'], ['*? +? {2,5}?', 'lazy: as few as possible']]],
+      ['Groups', [['(x)', 'capture group, $1 $2 …'], ['(?<name>x)', 'named group, $<name>'], ['(?:x)', 'group without capturing'], ['\\1 \\k<name>', 'the same text again']]],
+      ['Replacement', [['$&', 'the whole match'], ['$1 $2', 'capture group by number'], ['$<name>', 'named group'], ['$` $\'', 'text before / after the match'], ['$$', 'a literal $']]],
+    ].map(([h, rows]) => `<div><div class="label">${h}</div><table class="out cs">${rows.map(([a, b]) => `<tr><td><code>${TK.esc(a)}</code></td><td>${TK.esc(b)}</td></tr>`).join('')}</table></div>`).join('');
+
+    const src = $('#src'), txt = $('#txt'), repl = $('#repl');
+    src.value = st.src; txt.value = st.text; repl.value = st.repl;
+    let lastRes = null;
+
+    function fillFlags() {
+      document.querySelectorAll('#flags button').forEach(b => b.classList.toggle('on', st.flags.includes(b.dataset.f)));
+      $('#fl').textContent = st.flags;
+    }
+    function run() {
+      st.src = src.value; st.text = txt.value; st.repl = repl.value;
+      TK.save(KEY, { ...st, text: st.text.length < 100000 ? st.text : '' });
+      if (st.src === '') { show({ empty: true }); return; }
+      $('#count').textContent = '…';
+      exec({ src: st.src, flags: st.flags, text: st.text, repl: st.repl });
+    }
+    const vis = s => TK.esc(s).replace(/\n/g, '<span class="ws">↵</span>').replace(/\t/g, '<span class="ws">⇥</span>');
+    function show(r) {
+      lastRes = r;
+      const text = st.text;
+      if (r.empty) {
+        $('#err').innerHTML = ''; $('#count').textContent = '';
+        $('#hl').innerHTML = TK.esc(text) + '\n';
+        $('#list').innerHTML = '<p class="empty">Type a pattern to see matches.</p>';
+        $('#out').value = text; $('#rnote').textContent = '';
+        return;
+      }
+      if (r.err) {
+        $('#err').innerHTML = `<p class="err">✕ ${TK.esc(r.err)}</p>`;
+        $('#count').textContent = r.timeout ? 'timed out' : 'error';
+        $('#hl').innerHTML = TK.esc(text) + '\n';
+        $('#list').innerHTML = '<p class="empty">No matches while the pattern has an error.</p>';
+        $('#out').value = ''; $('#rnote').textContent = '';
+        return;
+      }
+      $('#err').innerHTML = '';
+      const L = r.list;
+      // highlighted text
+      let h = '', pos = 0;
+      L.forEach((m, k) => {
+        if (m.i < pos) return; // never overlaps, but be safe
+        h += TK.esc(text.slice(pos, m.i));
+        h += m.s === '' ? `<span class="zl" title="empty match at ${m.i}"></span>` : `<mark class="m${k % 2}" title="match ${k + 1} at ${m.i}">${TK.esc(m.s)}</mark>`;
+        pos = m.i + m.s.length;
+      });
+      h += TK.esc(text.slice(pos));
+      $('#hl').innerHTML = h + '\n';
+      const n = L.length;
+      $('#count').textContent = (r.capped ? n + '+ matches' : n === 1 ? '1 match' : n + ' matches');
+      // match list
+      const names = groupNames(st.src);
+      const ng = L.length ? L[0].g.length : 0;
+      const nameOf = i => names.length === ng ? names[i] : null;
+      $('#list').innerHTML = !n ? '<p class="empty">No matches.</p>' :
+        (r.capped ? `<p class="err" style="margin-bottom:10px">Stopped at ${n} matches. That is plenty.</p>` : '') +
+        (!st.flags.includes('g') ? '<p class="notes" style="margin:0 0 10px">No <b>g</b> flag, so JavaScript stops at the first match. Turn on g to find them all.</p>' : '') +
+        `<div class="scroll"><table class="out ml"><thead><tr><th class="r">#</th><th class="r">index</th><th>match</th>${ng ? '<th>groups</th>' : ''}</tr></thead><tbody>` +
+        L.slice(0, 500).map((m, k) => `<tr><td class="r">${k + 1}</td><td class="r">${m.i}</td><td><code>${m.s === '' ? '<span class="muted">(empty)</span>' : vis(m.s)}</code></td>` +
+          (ng ? `<td>${m.g.map((g, i) => `<div><span class="gn">$${i + 1}${nameOf(i) ? ' ' + TK.esc(nameOf(i)) : ''}</span> ${g === null ? '<span class="muted">(no match)</span>' : g === '' ? '<span class="muted">(empty)</span>' : `<code>${vis(g)}</code>`}</div>`).join('')}</td>` : '') + '</tr>').join('') +
+        `</tbody></table></div>${n > 500 ? `<p class="notes">Listing the first 500. All ${n}${r.capped ? '+' : ''} are highlighted above.</p>` : ''}`;
+      $('#out').value = r.replaced;
+      $('#rnote').innerHTML = st.flags.includes('g') ? '' : 'No g flag: only the first match is replaced.';
+    }
+
+    let t;
+    const later = () => { clearTimeout(t); t = setTimeout(run, 150); };
+    [src, txt, repl].forEach(el => el.addEventListener('input', later));
+    src.addEventListener('input', () => {
+      // pasted a /literal/flags? split it up
+      const m = /^\/(.+)\/([dgimsuvy]*)$/s.exec(src.value);
+      if (m) { src.value = m[1]; st.flags = [...new Set(m[2].replace(/[dv]/g, ''))].join(''); fillFlags(); }
+    });
+    $('#flags').onclick = e => {
+      const b = e.target.closest('[data-f]'); if (!b) return;
+      const f = b.dataset.f;
+      st.flags = st.flags.includes(f) ? st.flags.replace(f, '') : FLAGS.map(x => x[0]).filter(x => st.flags.includes(x) || x === f).join('');
+      fillFlags(); run();
+    };
+    $('#presets').onclick = e => {
+      const b = e.target.closest('[data-p]'); if (!b) return;
+      const p = PRESETS[b.dataset.p];
+      src.value = p[1]; st.flags = p[2]; txt.value = p[3]; repl.value = p[4];
+      fillFlags(); run();
+    };
+    $('#copyre').onclick = () => TK.copy('/' + src.value.replace(/(^|[^\\])\//g, '$1\\/') + '/' + st.flags, 'Regex copied');
+    $('#copyout').onclick = () => TK.copy($('#out').value, 'Result copied');
+    // keep the highlight box the same height as the textarea
+    new ResizeObserver(() => { $('#hl').style.height = txt.offsetHeight + 'px'; }).observe(txt);
+    fillFlags(); run();
+  </script>
+</body>
+</html>

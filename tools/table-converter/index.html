@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Table Converter: CSV, JSON, Markdown, SQL | yeahlolnice</title>
+  <meta name="description" content="Convert tables between CSV, TSV, JSON, Markdown, HTML and SQL INSERT statements. Paste from Excel or Google Sheets. Auto-detects the format. Runs in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <style>
+    .tool > .panel:first-child { border-radius: var(--radius) 0 0 0; }
+    .tool > .panel:last-child { border-radius: 0 var(--radius) 0 0; position: static; }
+    .stats, #opts { margin-top: 2px; border-radius: 0; }
+    .panel.last { margin-top: 2px; border-radius: 0 0 var(--radius) var(--radius); }
+    .stats { display: flex; gap: 22px; flex-wrap: wrap; font-size: 11px; color: var(--muted); padding: 12px 22px; }
+    .stats b { color: var(--accent); font-weight: 400; }
+    .fmt { margin-bottom: 10px; }
+    .fmt .seg button { padding: 6px 9px; }
+    .det { font-size: 10px; letter-spacing: .1em; color: var(--accent); text-transform: none; }
+    #out { color: var(--accent); white-space: pre; overflow-x: auto; }
+    #in { white-space: pre; overflow-x: auto; }
+    .scroll { overflow: auto; max-height: 520px; border: 1px solid var(--border); }
+    table.pv { font-size: 12px; }
+    table.pv th, table.pv td { padding: 7px 10px; white-space: nowrap; border-right: 1px solid var(--border); max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
+    table.pv td { color: var(--text) !important; }
+    table.pv thead th { position: sticky; top: 0; background: var(--surface2); color: var(--accent); letter-spacing: .08em; text-transform: none; font-size: 11px; }
+    table.pv .rn { color: var(--muted) !important; text-align: right; width: 1%; }
+    table.pv .nl { color: var(--muted); }
+    @media (max-width: 800px) {
+      .tool > .panel:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+      .tool > .panel:last-child { border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">office &amp; code</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>table <span>converter</span></h1>
+    <p class="desc">Paste a table as <strong>CSV, TSV (straight from Excel or Sheets), JSON or Markdown</strong> and get it back as CSV, TSV, JSON, a Markdown table, an HTML table or SQL INSERT statements. Quoted commas and line breaks are handled properly. Nothing leaves your browser.</p>
+  </section>
+
+  <main class="stage">
+    <div class="tool">
+      <div class="panel"><h3>input<span class="spacer"></span><span id="det" class="det"></span><button class="btn small" id="sample">sample</button><button class="btn small" id="clr">clear</button></h3>
+        <div id="inf" class="fmt"></div>
+        <textarea id="in" rows="14" spellcheck="false" placeholder="Paste CSV, cells copied from Excel or Sheets, JSON, or a Markdown table"></textarea></div>
+      <div class="panel"><h3>output<span class="spacer"></span><button class="btn small" id="swap" title="use the output as the new input">↺ use as input</button><button class="btn small accent" id="copy">copy</button></h3>
+        <div id="outf" class="fmt"></div>
+        <textarea id="out" rows="14" readonly spellcheck="false"></textarea></div>
+    </div>
+    <div class="panel stats" id="stats"></div>
+    <div class="panel" id="opts"></div>
+    <div class="panel last"><h3>preview</h3><div id="prev"></div>
+      <div class="notes"><p>CSV follows RFC 4180: fields in double quotes can hold commas, line breaks and doubled "" quotes. Cells copied from Excel or Google Sheets arrive as tab-separated text, which is what TSV means here.</p>
+      <p>JSON input can be an array of objects (keys become the header) or an array of arrays. Nested values are kept as JSON text. Blank lines are skipped. Numbers with leading zeros, like 0412, stay as text.</p></div></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+    const KEY = 'tk.table';
+    const DEF = { inf: 'auto', outf: 'md', header: true, delim: 'auto', trim: true, nums: true, jshape: 'obj', table: 'my_table' };
+    let o = { ...DEF, ...TK.load(KEY, {}) };
+    const SAMPLE = 'name,suburb,notes,amount\n"Smith, Jo",Fitzroy,"Said ""call after 3""",120.50\nLee Wong,Newtown,"Two\nlines",0042\nAnna Kim,Glebe,,99';
+    const inp = $('#in'), out = $('#out');
+    inp.value = TK.load(KEY + '.in', SAMPLE);
+
+    // ── parsers ──
+    // RFC 4180: quoted fields may hold the delimiter, "" for a quote, and line breaks.
+    function parseDelim(s, d) {
+      const rows = []; let row = [], f = '', i = 0, q = false, quoted = false;
+      const n = s.length;
+      const endField = () => { row.push(f); f = ''; quoted = false; };
+      const endRow = () => { endField(); rows.push(row); row = []; };
+      while (i < n) {
+        const c = s[i];
+        if (q) {
+          if (c === '"') { if (s[i + 1] === '"') { f += '"'; i += 2; continue; } q = false; i++; continue; }
+          f += c; i++; continue;
+        }
+        if (c === '"' && f === '' && !quoted) { q = true; quoted = true; i++; continue; }
+        if (c === d) { endField(); i++; continue; }
+        if (c === '\r') { endRow(); i += s[i + 1] === '\n' ? 2 : 1; continue; }
+        if (c === '\n') { endRow(); i++; continue; }
+        f += c; i++;
+      }
+      if (f !== '' || row.length || quoted) endRow();
+      return { rows: rows.filter(r => !(r.length === 1 && r[0] === '')), unclosed: q };
+    }
+    function parseMd(s) {
+      const lines = s.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const rows = [];
+      for (const l of lines) {
+        let t = l.replace(/^\|/, '');
+        if (/^\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$/.test(t)) continue; // separator row
+        const cells = []; let f = '';
+        for (let i = 0; i < t.length; i++) {
+          if (t[i] === '\\' && t[i + 1] === '|') { f += '|'; i++; }
+          else if (t[i] === '|') { cells.push(f); f = ''; }
+          else f += t[i];
+        }
+        if (f.trim() !== '' || !l.endsWith('|')) cells.push(f);
+        rows.push(cells.map(c => c.trim().replace(/<br\s*\/?>/gi, '\n')));
+      }
+      return rows;
+    }
+    const cellStr = v => v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+    function parseJson(s) {
+      let v = JSON.parse(s);
+      if (v && !Array.isArray(v) && typeof v === 'object') {
+        // { "rows": [...] } or a single record
+        const arr = Object.values(v).find(Array.isArray);
+        v = arr && Object.keys(v).length === 1 ? arr : [v];
+      }
+      if (!Array.isArray(v)) throw new Error('Expected an array of objects or an array of arrays.');
+      if (v.every(Array.isArray)) return { rows: v.map(r => r.map(cellStr)), keyed: false };
+      const keys = [];
+      const seen = new Set();
+      v.forEach(r => { if (r && typeof r === 'object' && !Array.isArray(r)) Object.keys(r).forEach(k => { if (!seen.has(k)) { seen.add(k); keys.push(k); } }); });
+      if (!keys.length) return { rows: v.map(x => [cellStr(x)]), keyed: false };
+      return { rows: [keys, ...v.map(r => r && typeof r === 'object' && !Array.isArray(r) ? keys.map(k => cellStr(r[k])) : [cellStr(r)])], keyed: true };
+    }
+    function detect(s) {
+      const t = s.trim();
+      if (!t) return 'csv';
+      if (/^[\[{]/.test(t)) { try { JSON.parse(t); return 'json'; } catch { /* not json */ } }
+      const lines = t.split(/\r?\n/).slice(0, 2).map(l => l.trim());
+      if (lines[0].startsWith('|') || (lines[1] && /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)+\|?$/.test(lines[1]))) return 'md';
+      const first = t.split(/\r?\n/)[0];
+      if (first.includes('\t')) return 'tsv';
+      return 'csv';
+    }
+    function guessDelim(s) {
+      const first = s.split(/\r?\n/)[0].replace(/"[^"]*"/g, '');
+      const sc = (first.match(/;/g) || []).length, cc = (first.match(/,/g) || []).length;
+      return sc > cc ? ';' : ',';
+    }
+
+    // ── writers ──
+    const isNum = v => /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?$/.test(v);
+    const csvCell = (v, d) => /[",\r\n]/.test(v) || v.includes(d) || /^\s|\s$/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    const tsvCell = v => /[\t"\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    const mdCell = v => v.replace(/\|/g, '\\|').replace(/\r?\n/g, '<br>');
+    const sqlId = s => /^[A-Za-z_][A-Za-z0-9_]*$/.test(s) ? s : '"' + s.replace(/"/g, '""') + '"';
+    function uniqueKeys(h) {
+      const seen = {};
+      return h.map((k, i) => {
+        let b = k.trim() || 'column_' + (i + 1), n = b, j = 2;
+        while (seen[n]) n = b + '_' + j++;
+        seen[n] = 1; return n;
+      });
+    }
+    function write(fmt, head, body, all) {
+      const W = Math.max(0, ...all.map(r => r.length));
+      const cols = head || Array.from({ length: W }, (_, i) => 'Column ' + (i + 1));
+      const numCol = cols.map((_, c) => body.length > 0 && body.every(r => r[c] === '' || isNum(r[c])) && body.some(r => r[c] !== ''));
+      switch (fmt) {
+        case 'csv': { const d = o.delim === ';' ? ';' : ','; return all.map(r => r.map(v => csvCell(v, d)).join(d)).join('\n'); }
+        case 'tsv': return all.map(r => r.map(tsvCell).join('\t')).join('\n');
+        case 'json': {
+          const val = (v, i) => o.nums && numCol[i] ? (v === '' ? null : Number(v)) : v;
+          if (o.jshape === 'arr') return JSON.stringify(all.map((r, ri) => r.map((v, i) => head && ri === 0 ? v : val(v, i))), null, 2).replace(/\[\n\s+([^\[\]]*?)\n\s+\]/g, (m, x) => '[' + x.replace(/\n\s+/g, ' ') + ']');
+          const keys = uniqueKeys(cols);
+          return JSON.stringify(body.map(r => Object.fromEntries(keys.map((k, i) => [k, val(r[i] ?? '', i)]))), null, 2);
+        }
+        case 'md': {
+          const rows = [cols, ...body].map(r => cols.map((_, i) => mdCell(r[i] ?? '')));
+          const w = cols.map((_, i) => Math.max(3, ...rows.map(r => [...r[i]].length)));
+          const pad = (v, i) => numCol[i] ? v.padStart(w[i] + v.length - [...v].length) : v.padEnd(w[i] + v.length - [...v].length);
+          const line = r => '| ' + r.map(pad).join(' | ') + ' |';
+          const sep = '| ' + w.map((n, i) => numCol[i] ? '-'.repeat(n - 1) + ':' : '-'.repeat(n)).join(' | ') + ' |';
+          return [line(rows[0]), sep, ...rows.slice(1).map(line)].join('\n');
+        }
+        case 'html': {
+          const c = v => TK.esc(v).replace(/\r?\n/g, '<br>');
+          let h = '<table>\n';
+          if (head) h += '  <thead>\n    <tr>' + head.map(v => '<th>' + c(v) + '</th>').join('') + '</tr>\n  </thead>\n';
+          h += '  <tbody>\n' + body.map(r => '    <tr>' + cols.map((_, i) => '<td>' + c(r[i] ?? '') + '</td>').join('') + '</tr>').join('\n') + '\n  </tbody>\n</table>';
+          return h;
+        }
+        case 'sql': {
+          const t = sqlId(o.table.trim() || 'my_table');
+          const keys = uniqueKeys(cols).map(k => head ? k : k.toLowerCase().replace(/\s+/g, '_'));
+          const colList = '(' + keys.map(sqlId).join(', ') + ')';
+          const val = (v, i) => v === '' ? 'NULL' : o.nums && numCol[i] ? v : "'" + v.replace(/'/g, "''") + "'";
+          return body.map(r => `INSERT INTO ${t} ${colList} VALUES (${cols.map((_, i) => val(r[i] ?? '', i)).join(', ')});`).join('\n');
+        }
+      }
+    }
+
+    // ── ui ──
+    const FMT_IN = [['auto', 'auto'], ['csv', 'CSV'], ['tsv', 'TSV / Excel'], ['json', 'JSON'], ['md', 'Markdown']];
+    const FMT_OUT = [['csv', 'CSV'], ['tsv', 'TSV'], ['json', 'JSON'], ['md', 'Markdown'], ['html', 'HTML'], ['sql', 'SQL']];
+    const NAMES = { csv: 'CSV', tsv: 'TSV', json: 'JSON', md: 'Markdown' };
+    const seg = (k, list) => `<div class="seg" data-s="${k}">${list.map(([v, l]) => `<button type="button" data-v="${TK.esc(v)}">${TK.esc(l)}</button>`).join('')}</div>`;
+    $('#inf').innerHTML = seg('inf', FMT_IN);
+    $('#outf').innerHTML = seg('outf', FMT_OUT);
+    $('#opts').innerHTML = `<div class="fields">
+      <div class="field checks">
+        <label class="check"><input type="checkbox" data-o="header"> First row is the header</label>
+        <label class="check"><input type="checkbox" data-o="trim"> Trim spaces in cells</label>
+        <label class="check"><input type="checkbox" data-o="nums"> Numbers as numbers (JSON, SQL)</label>
+      </div>
+      <div class="field half"><span class="label">CSV delimiter</span>${seg('delim', [['auto', 'auto'], [',', 'comma ,'], [';', 'semicolon ;']])}<div class="hint">Semicolons are what Excel uses in much of Europe.</div></div>
+      <div class="field half" data-show="json"><span class="label">JSON shape</span>${seg('jshape', [['obj', 'array of objects'], ['arr', 'array of arrays']])}</div>
+      <div class="field half" data-show="sql"><label for="tbl">SQL table name</label><input type="text" id="tbl" data-o="table" spellcheck="false"></div>
+    </div>`;
+
+    let last = '';
+    function run() {
+      const src = inp.value;
+      let fmt = o.inf === 'auto' ? detect(src) : o.inf;
+      let rows = [], err = '', warn = '', keyed = false, delimUsed = '';
+      try {
+        if (fmt === 'json') ({ rows, keyed } = parseJson(src));
+        else if (fmt === 'md') { rows = parseMd(src); keyed = true; }
+        else {
+          delimUsed = fmt === 'tsv' ? '\t' : o.delim === 'auto' ? guessDelim(src) : o.delim;
+          const r = parseDelim(src, delimUsed);
+          rows = r.rows;
+          if (r.unclosed) warn = 'A quoted field never closes, so everything after its opening quote ended up in one cell.';
+        }
+      } catch (e) { err = (fmt === 'json' ? 'JSON error: ' : '') + e.message; }
+      if (o.trim) rows = rows.map(r => r.map(c => c.trim()));
+      const W = Math.max(0, ...rows.map(r => r.length));
+      const ragged = rows.some(r => r.length !== W);
+      rows = rows.map(r => r.length < W ? [...r, ...Array(W - r.length).fill('')] : r);
+      const hasHead = (keyed || o.header) && rows.length > 0;
+      const head = hasHead ? rows[0] : null, body = hasHead ? rows.slice(1) : rows;
+      last = err || !rows.length ? '' : write(o.outf, head, body, rows);
+      out.value = last;
+
+      const label = NAMES[fmt] + (delimUsed === ';' ? ' (semicolons)' : '');
+      $('#det').textContent = o.inf === 'auto' && src.trim() ? 'detected: ' + label : '';
+      $('#stats').innerHTML = err ? `<span class="err">${TK.esc(err)}</span>` : !rows.length ? '<span>Paste a table to start.</span>' :
+        `<span><b>${body.length}</b> row${body.length === 1 ? '' : 's'}${hasHead ? ' + header' : ''}</span><span><b>${W}</b> column${W === 1 ? '' : 's'}</span><span>read as <b>${TK.esc(label)}</b></span>` +
+        (ragged ? '<span>some rows were short, padded with blanks</span>' : '') + (warn ? `<span class="err">${TK.esc(warn)}</span>` : '') +
+        (keyed && !o.header && fmt !== 'csv' && fmt !== 'tsv' ? `<span>${fmt === 'md' ? 'Markdown' : 'JSON objects'} always have a header row</span>` : '');
+
+      const MAX = 50;
+      const cols = head || Array.from({ length: W }, (_, i) => String(i + 1));
+      $('#prev').innerHTML = !rows.length || err ? '<p class="empty">Nothing to preview yet.</p>' :
+        `<div class="scroll"><table class="out pv"><thead><tr><th class="rn">#</th>${cols.map(c => `<th>${TK.esc(c)}</th>`).join('')}</tr></thead><tbody>` +
+        body.slice(0, MAX).map((r, i) => `<tr><td class="rn">${i + 1}</td>${r.map(c => `<td>${c === '' ? '<span class="muted">·</span>' : TK.esc(c).replace(/\n/g, '<span class="nl">↵</span><br>')}</td>`).join('')}</tr>`).join('') +
+        `</tbody></table></div>${body.length > MAX ? `<p class="notes">Showing the first ${MAX} of ${body.length} rows. The output has all of them.</p>` : ''}`;
+      TK.save(KEY, o);
+      TK.save(KEY + '.in', src.length < 200000 ? src : '');
+    }
+    function fill() {
+      document.querySelectorAll('[data-s]').forEach(s => s.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === String(o[s.dataset.s]))));
+      document.querySelectorAll('[data-o]').forEach(el => { if (el.type === 'checkbox') el.checked = !!o[el.dataset.o]; else el.value = o[el.dataset.o]; });
+      document.querySelectorAll('[data-show]').forEach(el => el.style.display = el.dataset.show === o.outf ? '' : 'none');
+    }
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-s] button'); if (!b) return;
+      o[b.closest('[data-s]').dataset.s] = b.dataset.v; fill(); run();
+    });
+    $('#opts').addEventListener('input', e => { const k = e.target.dataset.o; if (!k) return; o[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; run(); });
+    let t; inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, inp.value.length > 50000 ? 250 : 60); });
+    $('#copy').onclick = () => last && TK.copy(last, 'Output copied');
+    $('#clr').onclick = () => { inp.value = ''; run(); inp.focus(); };
+    $('#sample').onclick = () => { inp.value = SAMPLE; o.inf = 'auto'; fill(); run(); };
+    $('#swap').onclick = () => {
+      if (!last || !['csv', 'tsv', 'json', 'md'].includes(o.outf)) { TK.toast('HTML and SQL cannot be read back in'); return; }
+      inp.value = last; o.inf = 'auto'; fill(); run();
+    };
+    fill(); run();
+  </script>
+</body>
+</html>

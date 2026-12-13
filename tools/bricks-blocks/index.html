@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bricks & Blocks Calculator | yeahlolnice</title>
+  <meta name="description" content="How many bricks or concrete blocks for a wall, less doors and windows. Bricks per m², waste, mortar, cement, lime and sand bags, pallets and block core fill." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">build & yard</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>bricks <span>&amp; blocks</span></h1>
+    <p class="desc">How many <strong>bricks or concrete blocks</strong> for a wall, less the doors and windows. Plus the mortar, the cement, lime and sand to make it, pallets to order, and core fill for blocks.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    // [label, length, thickness, height (metres), kind]
+    const UNIT = {
+      au: ['Standard AU brick, 230 × 110 × 76 mm', 0.23, 0.11, 0.076, 'brick'],
+      modular: ['AU modular brick, 290 × 90 × 90 mm', 0.29, 0.09, 0.09, 'brick'],
+      dh: ['AU double-height brick, 230 × 110 × 162 mm', 0.23, 0.11, 0.162, 'brick'],
+      us: ['US standard brick, 8 × 3⅝ × 2¼ in', 0.2032, 0.092075, 0.05715, 'brick'],
+      usm: ['US modular brick, 7⅝ × 3⅝ × 2¼ in', 0.193675, 0.092075, 0.05715, 'brick'],
+      b200: ['Concrete block, 200 series (390 × 190 × 190 mm)', 0.39, 0.19, 0.19, 'block'],
+      b150: ['Concrete block, 150 series (390 × 140 × 190 mm)', 0.39, 0.14, 0.19, 'block'],
+      b100: ['Concrete block, 100 series (390 × 90 × 190 mm)', 0.39, 0.09, 0.19, 'block'],
+      custom: ['Custom size', 0, 0, 0, ''],
+    };
+    // mortar mixes by volume: [cement, lime, sand]
+    const MIX = {
+      '1:1:6': [1, 1, 6], '1:0.5:4.5': [1, 0.5, 4.5], '1:5': [1, 0, 5], '1:4': [1, 0, 4],
+    };
+    const MORTAR_EXTRA = 0.30;  // frogs, cores, droppings: rule of thumb on top of the joint volume
+    const DRY = 1.33;           // dry loose materials per m³ of wet mortar
+    const CEMENT = 1440, LIME = 600, SAND = 1.6; // bulk densities: kg/m³, kg/m³, t/m³
+
+    TK.calc({
+      id: 'bricks-blocks', el: '#app',
+      fields: [
+        { k: 'shape', type: 'seg', label: 'Wall size', value: 'dims', choices: [['dims', 'length × height'], ['area', 'I know the area']] },
+        { k: 'len', label: 'Wall length', units: 'length', u: 'm', only: ['m', 'mm', 'ft'], value: '10', half: true, show: v => v.shape === 'dims', hint: 'Add up all the walls of the same height' },
+        { k: 'ht', label: 'Wall height', units: 'length', u: 'm', only: ['m', 'mm', 'ft'], value: '2.4', half: true, show: v => v.shape === 'dims' },
+        { k: 'area', label: 'Wall area', units: 'area', u: 'm²', only: ['m²', 'ft²'], value: '24', show: v => v.shape === 'area', hint: 'One face of the wall, length × height' },
+        { k: 'doors', label: 'Doors', value: '1', half: true },
+        { k: 'windows', label: 'Windows', value: '1', half: true },
+        { k: 'doorA', label: 'Area per door', units: 'area', u: 'm²', only: ['m²', 'ft²'], value: '1.7', half: true, hint: 'A standard door is about 0.82 × 2.04 m' },
+        { k: 'winA', label: 'Area per window', units: 'area', u: 'm²', only: ['m²', 'ft²'], value: '1.44', half: true, hint: '1.2 × 1.2 m = 1.44 m²' },
+        { type: 'head', label: 'bricks or blocks' },
+        { k: 'unit', type: 'select', label: 'Type', value: 'au', choices: Object.entries(UNIT).map(([k, u]) => [k, u[0]]) },
+        { k: 'cl', label: 'Length', units: 'length', u: 'mm', only: ['mm', 'in'], value: '230', half: true, show: v => v.unit === 'custom' },
+        { k: 'ch', label: 'Height', units: 'length', u: 'mm', only: ['mm', 'in'], value: '76', half: true, show: v => v.unit === 'custom' },
+        { k: 'cw', label: 'Thickness', units: 'length', u: 'mm', only: ['mm', 'in'], value: '110', half: true, show: v => v.unit === 'custom', hint: 'Only used for mortar and core fill' },
+        { k: 'ckind', type: 'seg', label: 'It is a', value: 'brick', half: true, show: v => v.unit === 'custom', choices: [['brick', 'brick'], ['block', 'hollow block']] },
+        { k: 'joint', label: 'Mortar joint', units: 'length', u: 'mm', only: ['mm', 'in'], value: '10', half: true, hint: '10 mm is standard' },
+        { k: 'skin', type: 'seg', label: 'Wall', value: '1', half: true, show: v => kindOf(v) === 'brick', choices: [['1', 'single skin'], ['2', 'double skin']] },
+        { k: 'waste', label: 'Waste allowance', suffix: '%', value: '5', half: true, hint: '5% for plain walls, 10% with lots of cuts' },
+        { k: 'mix', type: 'select', label: 'Mortar mix (cement : lime : sand)', value: 'auto', choices: [
+          ['auto', 'Typical: 1:1:6 for bricks, 1:4 for blocks'],
+          ['1:1:6', '1 : 1 : 6 (general brickwork)'],
+          ['1:0.5:4.5', '1 : ½ : 4½ (stronger, below damp course, coastal)'],
+          ['1:5', '1 : 0 : 5 cement and sand, with plasticiser'],
+          ['1:4', '1 : 0 : 4 cement and sand (blocks, retaining)']] },
+        { type: 'head', label: 'ordering' },
+        { k: 'bpal', label: 'Bricks per pallet', value: '450', half: true, show: v => kindOf(v) === 'brick', hint: 'Usually 400–500. Ask the yard.' },
+        { k: 'kpal', label: 'Blocks per pallet', value: '100', half: true, show: v => kindOf(v) === 'block', hint: 'Varies by series and supplier. Ask the yard.' },
+        { k: 'core', type: 'check', label: 'Core-fill the blocks with concrete', value: false, show: v => kindOf(v) === 'block' },
+        { k: 'void', label: 'Core space in a block', suffix: '%', value: '55', half: true, show: v => kindOf(v) === 'block' && v.core,
+          hint: 'Share of the block that is hollow. About 50–60% for 200 series.' },
+        { k: 'cfill', label: 'Cores filled', suffix: '%', value: '100', half: true, show: v => kindOf(v) === 'block' && v.core, hint: 'Less if only some cores get steel and grout' },
+      ],
+      compute(v) {
+        const gross = v.shape === 'dims' ? v.len * v.ht : v.area;
+        if (!(gross > 0)) return null;
+        const gaps = (Math.max(0, v.doors) || 0) * (v.doorA || 0) + (Math.max(0, v.windows) || 0) * (v.winA || 0);
+        const net = gross - gaps;
+        if (net <= 0) return 'The doors and windows take up the whole wall.';
+
+        const u = UNIT[v.unit];
+        const custom = v.unit === 'custom';
+        const L = custom ? v.cl : u[1], W = custom ? v.cw : u[2], H = custom ? v.ch : u[3];
+        const kind = kindOf(v);
+        if (!(L > 0 && H > 0)) return null;
+        const j = v.joint > 0 ? v.joint : 0;
+        const perM2 = 1 / ((L + j) * (H + j));
+        const skins = kind === 'brick' ? Number(v.skin) : 1;
+        const waste = v.waste > 0 ? v.waste / 100 : 0;
+        const exact = net * perM2 * skins;
+        const total = Math.ceil(exact * (1 + waste) - 1e-9);
+        const word = kind === 'block' ? 'blocks' : 'bricks';
+
+        const tiles = [
+          { label: word, value: TK.fmt(total, 0), sub: `${TK.fmt(exact, 0)} plus ${TK.fmt(waste * 100, 0)}% waste` },
+          { label: `${word} per m²`, value: TK.fmt(perM2 * skins, 1), sub: skins === 2 ? `${TK.fmt(perM2, 1)} per skin, two skins` : 'one skin' },
+        ];
+        const perPal = kind === 'block' ? v.kpal : v.bpal;
+        if (perPal > 0) tiles.push({ label: 'pallets', value: TK.fmt(Math.ceil(total / Math.round(perPal) - 1e-9), 0), alt: true, sub: `${TK.fmt(total / Math.round(perPal), 2)} at ${TK.fmt(Math.round(perPal), 0)} a pallet` });
+
+        const rows = [
+          ['Wall area', `${TK.fmt(gross, 2)} m² − ${TK.fmt(gaps, 2)} m² openings = ${TK.fmt(net, 2)} m²`],
+          ['Unit size', `${TK.fmt(L * 1000, 0)} × ${TK.fmt(H * 1000, 0)} mm face, ${TK.fmt(j * 1000, 1)} mm joints`],
+        ];
+        if (v.shape === 'dims') rows.push(['Courses (approx.)', `${TK.fmt(v.ht / (H + j), 1)} high, ${TK.fmt(v.len / (L + j), 1)} ${word} per course`]);
+        const notes = [];
+
+        // mortar: bed + head joint volume around each unit, plus an allowance
+        if (W > 0 && j > 0) {
+          const perUnit = ((L + j) * (H + j) - L * H) * W;
+          const wet = perUnit * exact * (1 + MORTAR_EXTRA);
+          const mixKey = v.mix === 'auto' ? (kind === 'block' ? '1:4' : '1:1:6') : v.mix;
+          const [c, l, s] = MIX[mixKey];
+          const dry = wet * DRY, parts = c + l + s;
+          const cKg = dry * c / parts * CEMENT, lKg = dry * l / parts * LIME, sM3 = dry * s / parts;
+          tiles.push({ label: 'mortar', value: TK.fmt(wet, 2), unit: 'm³', alt: true, sub: `${TK.fmt(wet * 1000, 0)} L wet` });
+          rows.push(['—', `mortar, ${mixKey.replace(/:/g, ' : ')}${l ? '' : ' (cement : sand)'}`]);
+          rows.push(['Cement (20 kg bags)', `${TK.fmt(Math.ceil(cKg / 20 - 1e-9), 0)} bags · ${TK.fmt(cKg, 0)} kg`]);
+          if (l) rows.push(['Hydrated lime (20 kg bags)', `${TK.fmt(Math.ceil(lKg / 20 - 1e-9), 0)} bags · ${TK.fmt(lKg, 0)} kg`]);
+          rows.push(['Brickies sand', `${TK.fmt(sM3, 2)} m³ · ~${TK.fmt(sM3 * SAND, 2)} t`]);
+          notes.push(`Mortar is the joint volume around each ${kind === 'block' ? 'block' : 'brick'} plus 30% for frogs, cores and droppings, then 1.33× for dry materials. It is a rule of thumb. Some bricklayers use a lot more.`);
+        }
+
+        if (kind === 'block' && v.core) {
+          const fill = (v.void > 0 ? v.void / 100 : 0) * (v.cfill > 0 ? Math.min(v.cfill, 100) / 100 : 0);
+          if (W > 0 && fill > 0) {
+            const m3 = exact * L * H * W * fill;
+            const order = m3 * 1.1;
+            tiles.push({ label: 'core fill', value: TK.fmt(order, 2), unit: 'm³', alt: true, sub: `${TK.fmt(m3 / net, 3)} m³ per m² + 10%` });
+            rows.push(['—', 'core fill']);
+            rows.push(['Core-fill concrete', `${TK.fmt(m3, 3)} m³, order ${TK.fmt(Math.ceil(order / 0.2 - 1e-9) * 0.2, 1)} m³`]);
+            notes.push('Core fill uses a high-slump grout mix (often 20 MPa, 10 mm aggregate). Reinforcement and fill are set by your engineer or the block maker\'s tables.');
+          }
+        }
+
+        if (skins === 2) {
+          const ties = Math.ceil(net / 0.36 - 1e-9);
+          rows.push(['Wall ties (approx.)', `${TK.fmt(ties, 0)} at 600 mm centres each way`]);
+          notes.push('Double skin assumes two leaves of the same brick, like cavity brick. Ties at 600 mm spacing is a common maximum. Add more around openings and check AS 3700 for your site.');
+        }
+        notes.push('Counts are for flat wall area. Piers, returns, sills and lintels change things a little. Buy from one batch so the colour matches.');
+        return { tiles, rows, notes };
+      },
+    });
+
+    function kindOf(v) {
+      return v.unit === 'custom' ? v.ckind : UNIT[v.unit][4];
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Quote Builder | yeahlolnice</title>
+  <meta name="description" content="Build a job quote from labour and materials. Materials markup, margin or markup on the job, call-out fee, contingency and GST, with your real hourly rate and a quote you can copy or print." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <style>
+    .lines { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .ln { display: grid; grid-template-columns: minmax(0, 1fr) 62px 82px 84px 26px; gap: 6px; align-items: center; }
+    .ln.head span:nth-child(2), .ln.head span:nth-child(3) { text-align: right; padding-right: 9px; }
+    .ln.head span { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+    .ln input { padding: 7px 8px; font-size: 13px; }
+    .ln input:not(.d) { text-align: right; }
+    .ln .amt { font-size: 12px; white-space: nowrap; }
+    .r { text-align: right; }
+    .ln .x { background: none; border: 1px solid var(--border); color: var(--muted); width: 26px; height: 30px; cursor: pointer; font-size: 16px; border-radius: 2px; }
+    .ln .x:hover { color: var(--accent2); border-color: var(--accent2); }
+    .tool > .stack > .panel:first-child { border-radius: var(--radius) 0 0 0; }
+    .tool > .stack > .panel:last-child { border-radius: 0 0 0 var(--radius); }
+    #printq { display: none; }
+    #res .tiles { grid-template-columns: 1fr 1fr; }
+    #res .tile:first-child { grid-column: 1 / -1; }
+    #res .tile:first-child .v { font-size: 38px; }
+    @media (max-width: 800px) {
+      .tool > .stack > .panel:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+      .tool > .stack > .panel:last-child { border-radius: 0; }
+    }
+    @media (max-width: 600px) {
+      .ln { grid-template-columns: 1fr 1fr 1fr 26px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+      .ln input.d { grid-column: 1 / -1; }
+      .ln.head { border-bottom: none; padding-bottom: 0; }
+      .ln.head span:first-child { display: none; }
+    }
+    @media print {
+      body { background: #fff; color: #000; }
+      body::before, .topbar, .tool-head, .tool, footer, .toast { display: none !important; }
+      .stage { padding: 0; margin: 0; max-width: none; }
+      #printq { display: block; font-family: 'DM Mono', monospace; color: #000; }
+      #printq h2 { font-family: 'Syne', sans-serif; font-size: 26px; margin-bottom: 8px; }
+      #printq p { font-size: 12px; line-height: 1.6; margin-bottom: 16px; }
+      #printq table { width: 100%; border-collapse: collapse; font-size: 12px; }
+      #printq td { padding: 6px 4px; border-bottom: 1px solid #ccc; }
+      #printq td.r { text-align: right; white-space: nowrap; }
+      #printq tr.sec td { font-weight: 700; text-transform: uppercase; letter-spacing: .1em; font-size: 10px; padding-top: 14px; }
+      #printq tr.tot td { font-weight: 700; border-top: 2px solid #000; }
+      #printq tr.big td { font-size: 15px; }
+      #printq .small { margin-top: 16px; font-size: 10px; color: #444; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">work & money</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>job <span>quote</span></h1>
+    <p class="desc">Add up <strong>labour and materials</strong>, put your markup, margin, call-out fee and contingency on top, and see what the job is really paying you per hour. Copy or print a clean quote when it looks right.</p>
+  </section>
+
+  <main class="stage">
+    <div class="tool">
+      <div class="stack">
+        <div class="panel">
+          <h3>labour<span class="spacer"></span><button class="btn small" id="ex">example</button><button class="btn small" id="clear">clear</button></h3>
+          <div id="labour" class="lines"></div>
+          <button class="btn small add" data-add="labour">+ labour line</button>
+        </div>
+        <div class="panel">
+          <h3>materials<span class="spacer"></span><span class="muted">at your cost, ex GST</span></h3>
+          <div id="mat" class="lines"></div>
+          <button class="btn small add" data-add="mat">+ materials line</button>
+        </div>
+        <div class="panel" id="opts">
+          <h3>pricing</h3>
+          <div class="fields">
+            <div class="field half"><label for="q-job">Job</label><input type="text" id="q-job" data-k="job" placeholder="e.g. Bathroom tiling"></div>
+            <div class="field half"><label for="q-client">Client</label><input type="text" id="q-client" data-k="client" placeholder="optional"></div>
+            <div class="field half"><label for="q-mk">Materials markup</label><div class="combo"><input type="text" inputmode="decimal" id="q-mk" data-k="mk"><span class="suffix">%</span></div><div class="hint">Added to what materials cost you</div></div>
+            <div class="field half"><label for="q-co">Call-out / travel fee</label><div class="combo"><input type="text" inputmode="decimal" id="q-co" data-k="callout"><span class="suffix">$</span></div></div>
+            <div class="field half"><label for="q-cont">Contingency</label><div class="combo"><input type="text" inputmode="decimal" id="q-cont" data-k="cont"><span class="suffix">%</span></div><div class="hint">Buffer for surprises. 5–10% is common.</div></div>
+            <div class="field half"><span class="label">Add profit as</span><div class="seg" role="group"><button type="button" data-v="margin">margin</button><button type="button" data-v="markup">markup</button></div></div>
+            <div class="field half"><label for="q-pv" id="pvlab">Margin on the job</label><div class="combo"><input type="text" inputmode="decimal" id="q-pv" data-k="pval"><span class="suffix">%</span></div><div class="hint">Margin: share of the price. Markup: share of the cost.</div></div>
+            <div class="field half"><label class="check" style="margin-top:22px"><input type="checkbox" data-k="gst"> Add GST (10%)</label></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel"><h3>quote<span class="spacer"></span><button class="btn small" id="print">print</button><button class="btn small" id="copy">copy quote</button></h3><div id="res" aria-live="polite"></div></div>
+    </div>
+    <div id="printq"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const KEY = 'tk.job-quote';
+    const GST = 0.10;
+    const sample = () => ({
+      job: 'Bathroom tiling', client: '',
+      labour: [{ d: 'Strip out and prep', h: '8', r: '95' }, { d: 'Apprentice', h: '4', r: '65' }],
+      mat: [{ d: 'Floor tiles (m²)', q: '12', c: '45' }, { d: 'Adhesive, grout, sundries', q: '1', c: '180' }],
+      mk: '15', pmode: 'margin', pval: '20', callout: '80', cont: '5', gst: true,
+    });
+    const blank = () => ({ ...sample(), job: '', client: '', labour: [{ d: '', h: '', r: '' }], mat: [{ d: '', q: '', c: '' }] });
+    let st = TK.load(KEY, null);
+    if (!st || !Array.isArray(st.labour) || !Array.isArray(st.mat)) st = sample();
+
+    const $ = s => document.querySelector(s);
+    const n0 = v => { const n = TK.num(v); return TK.ok(n) ? n : 0; };
+    const esc = TK.esc;
+
+    // ── line tables ──
+    const LISTS = {
+      labour: { el: '#labour', cols: [['d', 'description', 'text'], ['h', 'hours'], ['r', 'rate $/h']], amt: x => n0(x.h) * n0(x.r), blank: () => ({ d: '', h: '', r: '' }) },
+      mat: { el: '#mat', cols: [['d', 'description', 'text'], ['q', 'qty'], ['c', 'unit cost $']], amt: x => n0(x.q) * n0(x.c), blank: () => ({ d: '', q: '', c: '' }) },
+    };
+    function drawList(name) {
+      const L = LISTS[name], box = $(L.el);
+      box.innerHTML = `<div class="ln head">${L.cols.map(c => `<span>${c[1]}</span>`).join('')}<span class="r">amount</span><span></span></div>` +
+        st[name].map((x, i) => `<div class="ln" data-i="${i}">${L.cols.map(([k, ph, t]) =>
+          `<input type="text" ${t ? '' : 'inputmode="decimal" '}data-k="${k}" placeholder="${ph}" aria-label="${ph}" value="${esc(x[k])}"${t ? ' class="d"' : ''}>`).join('')}<span class="amt r" data-amt></span><button type="button" class="x" data-del title="remove line" aria-label="remove line">×</button></div>`).join('');
+    }
+    function bindList(name) {
+      const box = $(LISTS[name].el);
+      box.addEventListener('input', e => {
+        const row = e.target.closest('.ln[data-i]'); if (!row) return;
+        st[name][row.dataset.i][e.target.dataset.k] = e.target.value; calc();
+      });
+      box.addEventListener('click', e => {
+        if (!e.target.closest('[data-del]')) return;
+        st[name].splice(+e.target.closest('.ln').dataset.i, 1);
+        if (!st[name].length) st[name].push(LISTS[name].blank());
+        drawList(name); calc();
+      });
+    }
+    document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+      const name = b.dataset.add;
+      st[name].push(LISTS[name].blank()); drawList(name); calc();
+      const rows = $(LISTS[name].el).querySelectorAll('.ln[data-i]');
+      rows[rows.length - 1].querySelector('input').focus();
+    });
+
+    // ── settings ──
+    const opts = $('#opts');
+    function fillOpts() {
+      opts.querySelectorAll('[data-k]').forEach(inp => {
+        if (inp.type === 'checkbox') inp.checked = !!st[inp.dataset.k]; else inp.value = st[inp.dataset.k] ?? '';
+      });
+      opts.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.v === st.pmode));
+      $('#pvlab').textContent = st.pmode === 'margin' ? 'Margin on the job' : 'Markup on the job';
+    }
+    opts.addEventListener('input', e => {
+      const k = e.target.dataset.k; if (!k) return;
+      st[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; calc();
+    });
+    opts.addEventListener('click', e => {
+      const b = e.target.closest('.seg button'); if (!b) return;
+      st.pmode = b.dataset.v; fillOpts(); calc();
+    });
+
+    // ── the sums ──
+    function work() {
+      const lab = st.labour.map(x => ({ ...x, amt: LISTS.labour.amt(x) }));
+      const mat = st.mat.map(x => ({ ...x, amt: LISTS.mat.amt(x) }));
+      const L = lab.reduce((a, x) => a + x.amt, 0);
+      const hours = lab.reduce((a, x) => a + n0(x.h), 0);
+      const M = mat.reduce((a, x) => a + x.amt, 0);
+      const mk = n0(st.mk) / 100;
+      const Mc = M * (1 + mk);
+      const F = n0(st.callout);
+      const base = L + Mc + F;
+      const C = base * n0(st.cont) / 100;
+      const S = base + C;
+      const pv = n0(st.pval) / 100;
+      if (st.pmode === 'margin' && pv >= 1) return { err: 'Margin has to be under 100%. A 100% margin means the job costs nothing.' };
+      const P = st.pmode === 'margin' ? S / (1 - pv) : S * (1 + pv);
+      const A = P - S;
+      const gst = st.gst ? P * GST : 0;
+      return { lab, mat, L, hours, M, mk, Mc, F, C, S, pv, P, A, gst, total: P + gst, profit: (Mc - M) + A };
+    }
+
+    function quoteText(w) {
+      const pad = (s, n) => (s + ' '.repeat(n)).slice(0, n);
+      const line = (l, r) => l.length > 43 ? l + '  ' + r : pad(l, 44) + r.padStart(12);
+      const out = [`QUOTE${st.job ? ' - ' + st.job : ''}`];
+      if (st.client) out.push(`For: ${st.client}`);
+      out.push(`Date: ${new Date().toLocaleDateString('en-AU')}`, '');
+      const labs = w.lab.filter(x => x.amt || x.d);
+      if (labs.length) {
+        out.push('LABOUR');
+        labs.forEach(x => out.push(line(`  ${x.d || 'Labour'} (${TK.fmt(n0(x.h), 2)} h @ ${TK.money(n0(x.r))})`, TK.money(x.amt))));
+      }
+      const mats = w.mat.filter(x => x.amt || x.d);
+      if (mats.length) {
+        out.push('MATERIALS');
+        mats.forEach(x => out.push(line(`  ${x.d || 'Materials'} (${TK.fmt(n0(x.q), 2)} x ${TK.money(n0(x.c) * (1 + w.mk))})`, TK.money(x.amt * (1 + w.mk)))));
+      }
+      if (w.F) out.push(line('Call-out / travel', TK.money(w.F)));
+      if (w.C + w.A > 0.004) out.push(line('Contingency and overheads', TK.money(w.C + w.A)));
+      out.push('-'.repeat(56));
+      out.push(line(st.gst ? 'Subtotal (ex GST)' : 'Total', TK.money(w.P)));
+      if (st.gst) { out.push(line('GST 10%', TK.money(w.gst))); out.push(line('TOTAL (inc GST)', TK.money(w.total))); }
+      out.push('', 'Quote valid for 30 days.');
+      return out.join('\n');
+    }
+
+    function printHtml(w) {
+      const r = (a, b, cls = '') => `<tr class="${cls}"><td>${esc(a)}</td><td class="r">${esc(b)}</td></tr>`;
+      let h = `<h2>Quote${st.job ? ': ' + esc(st.job) : ''}</h2><p>${st.client ? 'For: ' + esc(st.client) + '<br>' : ''}Date: ${new Date().toLocaleDateString('en-AU')}</p><table>`;
+      const labs = w.lab.filter(x => x.amt || x.d), mats = w.mat.filter(x => x.amt || x.d);
+      if (labs.length) h += `<tr class="sec"><td colspan="2">Labour</td></tr>` + labs.map(x => r(`${x.d || 'Labour'} (${TK.fmt(n0(x.h), 2)} h @ ${TK.money(n0(x.r))})`, TK.money(x.amt))).join('');
+      if (mats.length) h += `<tr class="sec"><td colspan="2">Materials</td></tr>` + mats.map(x => r(`${x.d || 'Materials'} (${TK.fmt(n0(x.q), 2)} × ${TK.money(n0(x.c) * (1 + w.mk))})`, TK.money(x.amt * (1 + w.mk)))).join('');
+      if (w.F) h += r('Call-out / travel', TK.money(w.F));
+      if (w.C + w.A > 0.004) h += r('Contingency and overheads', TK.money(w.C + w.A));
+      h += r(st.gst ? 'Subtotal (ex GST)' : 'Total', TK.money(w.P), 'tot');
+      if (st.gst) h += r('GST 10%', TK.money(w.gst)) + r('Total (inc GST)', TK.money(w.total), 'tot big');
+      return h + '</table><p class="small">Quote valid for 30 days.</p>';
+    }
+
+    let lastText = '';
+    function calc() {
+      TK.save(KEY, st);
+      ['labour', 'mat'].forEach(name => {
+        const L = LISTS[name];
+        $(L.el).querySelectorAll('.ln[data-i]').forEach(row => {
+          const a = L.amt(st[name][row.dataset.i]);
+          row.querySelector('[data-amt]').textContent = a ? TK.money(a) : '–';
+        });
+      });
+      const res = $('#res');
+      const w = work();
+      if (w.err) { res.innerHTML = `<p class="err">${w.err}</p>`; lastText = ''; return; }
+      if (!(w.L + w.M > 0 && w.P > 0)) { res.innerHTML = '<p class="empty">Add some labour or materials to see the quote.</p>'; lastText = ''; $('#printq').innerHTML = ''; return; }
+      const pvPct = w.pv * 100;
+      const other = st.pmode === 'margin' ? (w.pv < 1 ? w.pv / (1 - w.pv) * 100 : NaN) : w.pv / (1 + w.pv) * 100;
+      const eff = w.hours > 0 ? (w.P - w.M) / w.hours : NaN;
+      const rows = [
+        ['—', 'build-up'],
+        [`Labour (${TK.fmt(w.hours, 2)} h)`, TK.money(w.L)],
+        ['Materials at cost', TK.money(w.M)],
+        [`Materials charged (+${TK.fmt(w.mk * 100, 2)}%)`, TK.money(w.Mc)],
+        ['Call-out / travel', TK.money(w.F)],
+        [`Contingency (${TK.fmt(n0(st.cont), 2)}%)`, TK.money(w.C)],
+        ['Subtotal before margin', TK.money(w.S)],
+        [`${st.pmode === 'margin' ? 'Margin' : 'Markup'} ${TK.fmt(pvPct, 2)}%`, TK.money(w.A)],
+        ['—', 'price'],
+        [st.gst ? 'Total ex GST' : 'Total (no GST)', TK.money(w.P), !st.gst],
+      ];
+      if (st.gst) rows.push(['GST 10%', TK.money(w.gst)], ['Total inc GST', TK.money(w.total), true]);
+      rows.push(['—', 'what you make'],
+        ['Profit (materials markup + job ' + st.pmode + ')', TK.money(w.profit)],
+        ['Profit as a share of the ex-GST price', w.P ? TK.fmt(w.profit / w.P * 100, 1) + '%' : '–']);
+      const out = {
+        tiles: [
+          { label: st.gst ? 'quote inc gst' : 'quote total', value: TK.money(w.total), sub: st.gst ? `${TK.money(w.P)} + ${TK.money(w.gst)} GST` : 'GST not added' },
+          { label: 'profit', value: TK.money(w.profit), sub: 'markup on materials plus the job ' + st.pmode },
+          { label: 'effective hourly rate', value: TK.ok(eff) ? TK.money(eff) : '–', unit: TK.ok(eff) ? '/h' : '', alt: true, sub: TK.ok(eff) ? `ex-GST price less materials cost, over ${TK.fmt(w.hours, 2)} h` : 'add some labour hours' },
+        ],
+        rows,
+        notes: [
+          st.pmode === 'margin'
+            ? `<b>Margin</b> is profit as a share of the price: price = cost ÷ (1 − margin). A ${TK.fmt(pvPct, 2)}% margin is the same as a ${TK.fmt(other, 1)}% markup.`
+            : `<b>Markup</b> is profit as a share of the cost: price = cost × (1 + markup). A ${TK.fmt(pvPct, 2)}% markup is only a ${TK.fmt(other, 1)}% margin.`,
+          'Order: labour + materials (with markup) + call-out, then contingency on that, then the job margin or markup, then GST. Contingency is not counted as profit. If nothing goes wrong, it is a bonus.',
+          'The copied and printed quote shows materials at the marked-up price and folds contingency and margin into one "contingency and overheads" line. Edit the text if you want it shown another way.',
+        ],
+      };
+      res.innerHTML = TK.renderOut(out);
+      lastText = quoteText(w);
+      $('#printq').innerHTML = printHtml(w);
+    }
+
+    $('#copy').onclick = () => { if (lastText) TK.copy(lastText, 'Quote copied'); };
+    $('#print').onclick = () => { if (lastText) window.print(); };
+    $('#clear').onclick = () => { st = blank(); drawList('labour'); drawList('mat'); fillOpts(); calc(); };
+    $('#ex').onclick = () => { st = sample(); drawList('labour'); drawList('mat'); fillOpts(); calc(); };
+    bindList('labour'); bindList('mat');
+    drawList('labour'); drawList('mat'); fillOpts(); calc();
+  </script>
+</body>
+</html>

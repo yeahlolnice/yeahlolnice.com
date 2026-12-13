@@ -156,6 +156,8 @@ table.out td b { color: var(--text); font-weight: 400; }
 table.out tr.hl td { color: var(--accent); }
 .notes { margin-top: 16px; font-size: 11px; line-height: 1.75; color: var(--muted); }
 .notes p + p { margin-top: 6px; }
+.notes a, .desc a { color: var(--accent); }
+.notes a:hover, .desc a:hover { color: var(--accent2); }
 .empty { color: var(--muted); font-size: 12px; line-height: 1.8; padding: 12px 0; }
 .err { color: var(--accent2); font-size: 12px; line-height: 1.7; }
 

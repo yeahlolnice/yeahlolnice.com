@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meeting Cost Calculator | yeahlolnice</title>
+  <meta name="description" content="What a meeting really costs. Add who is in the room by role and pay, see the cost per minute and per hour, run a live meter, and see what a weekly meeting costs a year." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <style>
+    .rl { display: grid; grid-template-columns: minmax(0, 1fr) 64px 100px 76px 26px; gap: 6px; align-items: center; margin-bottom: 10px; }
+    .rl.head { margin-bottom: 6px; }
+    .rl.head span { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+    .rl input, .rl select { padding: 7px 8px; font-size: 13px; }
+    .rl input:not(.d) { text-align: right; }
+    .rl .each { grid-column: 1 / -1; font-size: 10px; margin-top: -2px; }
+    .rl .each:empty { display: none; }
+    .rl .x { background: none; border: 1px solid var(--border); color: var(--muted); width: 26px; height: 30px; cursor: pointer; font-size: 16px; border-radius: 2px; }
+    .rl .x:hover { color: var(--accent2); border-color: var(--accent2); }
+    #roles { margin-bottom: 12px; }
+    .rl.head span:nth-child(2), .rl.head span:nth-child(3) { text-align: right; padding-right: 9px; }
+    #res .tiles { grid-template-columns: 1fr 1fr; }
+    #res .tile:first-child { grid-column: 1 / -1; }
+    #res .tile:first-child .v { font-size: 38px; }
+    .tool > .stack > .panel:first-child { border-radius: var(--radius) 0 0 0; }
+    .tool > .stack > .panel:last-child { border-radius: 0 0 0 var(--radius); }
+    .tool > .stack.side { position: sticky; top: 16px; }
+    .tool > .stack.side > .panel:first-child { border-radius: 0 var(--radius) 0 0; }
+    .tool > .stack.side > .panel:last-child { border-radius: 0 0 var(--radius) 0; }
+    .big { font-family: 'Syne', sans-serif; font-weight: 800; font-size: clamp(44px, 7vw, 68px); line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; word-break: break-all; }
+    #meter.running .big { text-shadow: 0 0 24px rgba(200, 240, 75, .25); }
+    .clock { font-size: 13px; letter-spacing: .08em; color: var(--text); font-variant-numeric: tabular-nums; }
+    #meter.running .clock::before { content: '● '; color: var(--accent2); }
+    .mnote { font-size: 11px; color: var(--muted); margin: 12px 0 16px; min-height: 1.6em; line-height: 1.6; }
+    .mnote .over { color: var(--accent2); }
+    @media (max-width: 800px) {
+      .tool > .stack > .panel:first-child { border-radius: var(--radius) var(--radius) 0 0; }
+      .tool > .stack > .panel:last-child { border-radius: 0; }
+      .tool > .stack.side { position: static; margin-top: 2px; }
+      .tool > .stack.side > .panel:first-child { border-radius: 0; }
+      .tool > .stack.side > .panel:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+    }
+    @media (max-width: 600px) {
+      .rl { grid-template-columns: 1fr 1.3fr 1fr 26px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+      .rl input.d { grid-column: 1 / -1; }
+      .rl.head { border-bottom: none; padding-bottom: 0; margin-bottom: 4px; }
+      .rl.head span:first-child { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">work & money</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>meeting <span>cost</span></h1>
+    <p class="desc">Add up <strong>who is in the room and what they are paid</strong>, and see what the meeting costs per minute, per hour and per year if it happens every week. Then run the live meter during the next one.</p>
+  </section>
+
+  <main class="stage">
+    <div class="tool">
+      <div class="stack">
+        <div class="panel">
+          <h3>who's in the room<span class="spacer"></span><button class="btn small" id="ex">example</button></h3>
+          <div id="roles"></div>
+          <button class="btn small" id="add">+ role</button>
+        </div>
+        <div class="panel" id="opts">
+          <h3>meeting</h3>
+          <div class="fields">
+            <div class="field half"><label for="m-len">Meeting length</label><div class="combo"><input type="text" inputmode="decimal" id="m-len" data-k="len"><span class="suffix">min</span></div></div>
+            <div class="field half"><label for="m-on">On-costs (optional)</label><div class="combo"><input type="text" inputmode="decimal" id="m-on" data-k="on"><span class="suffix">%</span></div><div class="hint">Super alone adds 12%. 20–30% covers most of the real cost of staff.</div></div>
+            <div class="field half"><label for="m-hpw">Hours per week</label><div class="combo"><input type="text" inputmode="decimal" id="m-hpw" data-k="hpw"><span class="suffix">h</span></div><div class="hint">For turning salaries into hourly rates</div></div>
+            <div class="field half"><label for="m-wpy">Weeks per year</label><div class="combo"><input type="text" inputmode="decimal" id="m-wpy" data-k="wpy"><span class="suffix">wk</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="stack side">
+        <div class="panel" id="meter">
+          <h3>live meter<span class="spacer"></span><span id="clock" class="clock">0:00</span></h3>
+          <div id="big" class="big" aria-live="off">$0.00</div>
+          <p id="mnote" class="mnote"></p>
+          <div class="row"><button class="btn accent" id="go">start</button><button class="btn" id="mreset">reset</button></div>
+        </div>
+        <div class="panel"><h3>cost<span class="spacer"></span><button class="btn small" id="copy">copy</button></h3><div id="res" aria-live="polite"></div></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const KEY = 'tk.meeting-cost';
+    const COFFEE = 5.5;
+    const sample = () => ({
+      roles: [
+        { n: 'Manager', c: '1', pay: '150000', per: 'year' },
+        { n: 'Developers', c: '4', pay: '110000', per: 'year' },
+        { n: 'Contractors', c: '2', pay: '60', per: 'hour' },
+      ],
+      len: '60', hpw: '38', wpy: '52', on: '0',
+      meter: { acc: 0, t0: null },
+    });
+    let st = TK.load(KEY, null);
+    if (!st || !Array.isArray(st.roles)) st = sample();
+    if (!st.meter) st.meter = { acc: 0, t0: null };
+
+    const $ = s => document.querySelector(s);
+    const n0 = v => { const n = TK.num(v); return TK.ok(n) && n > 0 ? n : 0; };
+    const save = () => TK.save(KEY, st);
+
+    // ── roles ──
+    const box = $('#roles');
+    function draw() {
+      box.innerHTML = `<div class="rl head"><span>role</span><span>people</span><span>pay</span><span>per</span><span></span></div>` +
+        st.roles.map((r, i) => `<div class="rl" data-i="${i}">
+          <input type="text" class="d" data-k="n" placeholder="role" aria-label="role" value="${TK.esc(r.n)}">
+          <input type="text" inputmode="numeric" data-k="c" placeholder="people" aria-label="people" value="${TK.esc(r.c)}">
+          <input type="text" inputmode="decimal" data-k="pay" placeholder="pay" aria-label="pay" value="${TK.esc(r.pay)}">
+          <select data-k="per" aria-label="paid per"><option value="hour">hour</option><option value="year">year</option></select>
+          <button type="button" class="x" data-del title="remove" aria-label="remove role">×</button>
+          <div class="each muted" data-each></div>
+        </div>`).join('');
+      box.querySelectorAll('.rl[data-i]').forEach(row => row.querySelector('select').value = st.roles[row.dataset.i].per);
+    }
+    box.addEventListener('input', e => {
+      const row = e.target.closest('.rl[data-i]'); if (!row) return;
+      st.roles[row.dataset.i][e.target.dataset.k] = e.target.value; calc();
+    });
+    box.addEventListener('click', e => {
+      if (!e.target.closest('[data-del]')) return;
+      st.roles.splice(+e.target.closest('.rl').dataset.i, 1);
+      if (!st.roles.length) st.roles.push({ n: '', c: '1', pay: '', per: 'year' });
+      draw(); calc();
+    });
+    $('#add').onclick = () => {
+      st.roles.push({ n: '', c: '1', pay: '', per: 'year' }); draw(); calc();
+      const rows = box.querySelectorAll('.rl[data-i]'); rows[rows.length - 1].querySelector('input').focus();
+    };
+    $('#ex').onclick = () => { const m = st.meter; st = sample(); st.meter = m; draw(); fillOpts(); calc(); };
+
+    const opts = $('#opts');
+    function fillOpts() { opts.querySelectorAll('[data-k]').forEach(inp => inp.value = st[inp.dataset.k] ?? ''); }
+    opts.addEventListener('input', e => { const k = e.target.dataset.k; if (k) { st[k] = e.target.value; calc(); } });
+
+    // ── sums ──
+    let perHour = 0;
+    function rates() {
+      const hrsYear = n0(st.hpw) * n0(st.wpy);
+      const on = 1 + n0(st.on) / 100;
+      let total = 0, people = 0;
+      const each = st.roles.map(r => {
+        const pay = n0(r.pay), c = n0(r.c);
+        const h = r.per === 'hour' ? pay : (hrsYear ? pay / hrsYear : 0);
+        total += h * c * on; people += c;
+        return { h, c, group: h * c * on };
+      });
+      return { each, total, people, on, hrsYear };
+    }
+    const coffees = c => { const k = Math.floor(c / COFFEE); return k === 1 ? 'one flat white' : `${TK.fmt(k, 0)} flat whites`; };
+
+    let lastText = '';
+    function calc() {
+      save();
+      const R = rates();
+      perHour = R.total;
+      box.querySelectorAll('.rl[data-i]').forEach(row => {
+        const e = R.each[row.dataset.i], r = st.roles[row.dataset.i];
+        row.querySelector('[data-each]').textContent = e.h ? `${r.per === 'year' ? TK.money(e.h) + '/h each · ' : ''}${TK.money(e.group)}/h for the group` : '';
+      });
+      const res = $('#res');
+      const len = n0(st.len);
+      if (!(R.total > 0)) { res.innerHTML = '<p class="empty">Add people and what they are paid.</p>'; lastText = ''; tick(); return; }
+      if (!R.hrsYear && st.roles.some(r => r.per === 'year' && n0(r.pay))) { res.innerHTML = '<p class="err">Hours per week and weeks per year are needed to turn salaries into hourly rates.</p>'; lastText = ''; perHour = 0; tick(); return; }
+      const cost = R.total * len / 60;
+      const wpy = n0(st.wpy) || 52;
+      const half = Math.max(5, Math.round(len / 2 / 5) * 5);
+      const out = {
+        tiles: [
+          { label: `this meeting (${TK.fmt(len, 0)} min)`, value: TK.money(cost), sub: len ? `about ${coffees(cost)}` : 'set a meeting length' },
+          { label: 'per minute', value: TK.money(R.total / 60), alt: true },
+          { label: 'per hour', value: TK.money(R.total), alt: true },
+        ],
+        rows: [
+          ['People in the room', TK.fmt(R.people, 0)],
+          ['Person-hours used', TK.fmt(R.people * len / 60, 2)],
+          [`Weekly, for ${TK.fmt(wpy, 0)} weeks a year`, TK.money(cost * wpy), true],
+          ['Fortnightly, for a year', TK.money(cost * wpy / 2)],
+          ['Daily stand-up this size (15 min, 5 days a week)', TK.money(R.total * 0.25 * 5 * wpy)],
+        ],
+        notes: [
+          `A recurring weekly meeting like this costs <b style="color:var(--text)">${TK.money(cost * wpy)} a year</b>.${len >= 15 ? ` Cutting it to ${TK.fmt(half, 0)} minutes saves ${TK.money(R.total * (len - half) / 60 * wpy)} a year.` : ''}`,
+          `Salaries become hourly rates at ${TK.fmt(n0(st.hpw), 2)} h × ${TK.fmt(n0(st.wpy), 2)} weeks = ${TK.fmt(R.hrsYear, 0)} h a year. ${R.on > 1 ? `On-costs add ${TK.fmt((R.on - 1) * 100, 2)}% to everyone.` : 'Pay only. Super, payroll tax and desk costs would push it higher.'}`,
+          'Does not count the time it takes everyone to get back into what they were doing.',
+        ],
+      };
+      res.innerHTML = TK.renderOut(out);
+      lastText = [document.title.split('|')[0].trim(),
+        ...st.roles.map((r, i) => R.each[i].c && R.each[i].h ? `${r.n || 'People'}: ${TK.fmt(R.each[i].c, 0)} × ${TK.money(R.each[i].h)}/h` : '').filter(Boolean),
+        `Per minute: ${TK.money(R.total / 60)}`, `Per hour: ${TK.money(R.total)}`, `This meeting (${TK.fmt(len, 0)} min): ${TK.money(cost)}`,
+        `Weekly for a year: ${TK.money(cost * wpy)}`].join('\n');
+      tick();
+    }
+
+    // ── live meter ──
+    const M = () => st.meter;
+    const elapsed = () => M().acc + (M().t0 ? Date.now() - M().t0 : 0);
+    const clock = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+    let timer = null;
+    function tick() {
+      const ms = elapsed();
+      const c = perHour * ms / 3600000;
+      $('#big').textContent = TK.money(c);
+      $('#clock').textContent = clock(ms);
+      const len = n0(st.len) * 60000;
+      const over = len && ms > len;
+      $('#mnote').innerHTML = !perHour ? 'Add people to start the meter.'
+        : over ? `<span class="over">${clock(ms - len)} over time.</span> ${c >= COFFEE ? 'That is ' + coffees(c) + ' so far.' : ''}`
+        : ms ? (c >= COFFEE ? `${coffees(c)} so far.` : 'Not yet a coffee\'s worth.') : `Ticks up at ${TK.money(perHour / 60)} a minute.`;
+      $('#go').textContent = M().t0 ? 'pause' : ms ? 'resume' : 'start';
+      $('#go').classList.toggle('accent', !M().t0);
+      $('#meter').classList.toggle('running', !!M().t0);
+    }
+    function run() { clearInterval(timer); if (M().t0) timer = setInterval(tick, 100); tick(); }
+    $('#go').onclick = () => {
+      if (M().t0) { M().acc += Date.now() - M().t0; M().t0 = null; } else M().t0 = Date.now();
+      save(); run();
+    };
+    $('#mreset').onclick = () => { st.meter = { acc: 0, t0: null }; save(); run(); };
+    $('#copy').onclick = () => { if (lastText) TK.copy(lastText, 'Meeting cost copied'); };
+
+    draw(); fillOpts(); calc(); run();
+  </script>
+</body>
+</html>

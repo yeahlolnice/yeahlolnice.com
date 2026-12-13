@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roof Pitch Calculator | yeahlolnice</title>
+  <meta name="description" content="Convert roof pitch between degrees, 1:x ratio, x in 12 and percent grade. Work out rise, rafter length with eaves, and roof area for gable, hip and skillion roofs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">build & yard</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>roof pitch <span>calculator</span></h1>
+    <p class="desc">Convert a roof pitch between <strong>degrees, 1&nbsp;:&nbsp;x, x in 12 and % grade</strong>. Or give it a span and a pitch and get the rise, rafter length with eaves, and the <strong>roof area</strong> for a gable, hip or skillion roof.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const D = Math.PI / 180;
+    const fmtRatio = t => t > 0 ? '1 : ' + TK.fmt(1 / t, 2) : '–';
+    function suits(deg) {
+      if (deg < 1) return 'flatter than most metal roofing allows';
+      if (deg < 2) return 'concealed-fix metal deck only (e.g. Klip-Lok, 1° min)';
+      if (deg < 5) return 'metal deck profiles (e.g. Trimdek 2°, Spandek 3°)';
+      if (deg < 15) return 'most metal roofing, incl. corrugated (5° min)';
+      if (deg < 20) return 'metal, and some concrete tiles (often 15° min)';
+      if (deg <= 45) return 'metal, concrete and terracotta tiles';
+      return 'steep: tiles need extra fixing, walking on it is out';
+    }
+
+    TK.calc({
+      id: 'roof-pitch', el: '#app',
+      fields: [
+        { k: 'mode', type: 'seg', label: 'What do you need?', value: 'convert', choices: [['convert', 'convert a pitch'], ['roof', 'rafters & roof area']] },
+        { k: 'pf', type: 'seg', label: 'Pitch given as', value: 'deg', choices: [['deg', 'degrees'], ['ratio', '1 : x'], ['in12', 'x in 12'], ['pct', '% grade'], ['rr', 'rise & run']] },
+        { k: 'deg', label: 'Pitch', suffix: '°', value: '22.5', show: v => v.pf === 'deg', hint: 'Common Aussie pitches: 5°, 15°, 22.5°, 25°' },
+        { k: 'ratio', label: 'Ratio, 1 : x', suffix: 'run per 1 up', value: '4', show: v => v.pf === 'ratio', hint: '4 means 1 up for every 4 along (1:4 ≈ 14°)' },
+        { k: 'in12', label: 'Rise per 12 of run', suffix: 'in 12', value: '6', show: v => v.pf === 'in12', hint: 'The US way: 6 in 12 = 6 inches up per foot along' },
+        { k: 'pct', label: 'Grade', suffix: '%', value: '40', show: v => v.pf === 'pct', hint: 'Rise ÷ run × 100' },
+        { k: 'rrise', label: 'Rise', units: 'length', u: 'mm', only: ['mm', 'm', 'in', 'ft'], value: '1000', half: true, show: v => v.pf === 'rr' },
+        { k: 'rrun', label: 'Run (measured flat)', units: 'length', u: 'mm', only: ['mm', 'm', 'in', 'ft'], value: '2400', half: true, show: v => v.pf === 'rr' },
+
+        { type: 'head', k: 'h1', label: 'the roof', show: v => v.mode === 'roof' },
+        { k: 'type', type: 'seg', label: 'Roof shape', value: 'gable', show: v => v.mode === 'roof', choices: [['gable', 'gable'], ['hip', 'hip'], ['skillion', 'skillion']] },
+        { k: 'span', label: 'Span', units: 'length', u: 'm', only: ['m', 'mm', 'ft'], value: '8', half: true, show: v => v.mode === 'roof',
+          hint: 'Building width, outside of the wall frames' },
+        { k: 'spanIs', type: 'seg', label: 'That is the', value: 'full', half: true, show: v => v.mode === 'roof' && v.type !== 'skillion',
+          choices: [['full', 'full span'], ['half', 'half span']] },
+        { k: 'len', label: 'Building length', units: 'length', u: 'm', only: ['m', 'mm', 'ft'], value: '12', half: true, show: v => v.mode === 'roof',
+          hint: 'Along the ridge (or along the low edge for a skillion)' },
+        { k: 'eave', label: 'Eave overhang (flat)', units: 'length', u: 'mm', only: ['mm', 'm', 'in', 'ft'], value: '450', half: true, show: v => v.mode === 'roof',
+          hint: 'Past the wall line, measured flat. 450–600 mm is common.' },
+        { k: 'barge', label: 'Gable / barge overhang', units: 'length', u: 'mm', only: ['mm', 'm', 'in', 'ft'], value: '300', half: true, show: v => v.mode === 'roof' && v.type !== 'hip',
+          hint: 'Past each gable end wall' },
+        { k: 'cover', label: 'Roof sheet cover width', units: 'length', u: 'mm', only: ['mm', 'in'], value: '762', half: true, show: v => v.mode === 'roof',
+          hint: 'Corrugated and Trimdek ≈ 762 mm, Klip-Lok 700 ≈ 700 mm' },
+      ],
+      compute(v) {
+        let t; // tan of the pitch = rise / run
+        if (v.pf === 'deg') { if (!(v.deg > 0 && v.deg < 90)) return v.deg >= 90 ? 'Pitch has to be under 90°.' : null; t = Math.tan(v.deg * D); }
+        else if (v.pf === 'ratio') { if (!(v.ratio > 0)) return null; t = 1 / v.ratio; }
+        else if (v.pf === 'in12') { if (!(v.in12 > 0)) return null; t = v.in12 / 12; }
+        else if (v.pf === 'pct') { if (!(v.pct > 0)) return null; t = v.pct / 100; }
+        else { if (!(v.rrise > 0 && v.rrun > 0)) return null; t = v.rrise / v.rrun; }
+        const deg = Math.atan(t) / D;
+        const cos = Math.cos(deg * D);
+        const rf = 1 / cos;                      // slope length per unit of run
+        const hf = Math.sqrt(2 + t * t);         // hip/valley length per unit of common run (equal pitches)
+        const pitchSub = `${fmtRatio(t)} · ${TK.fmt(12 * t, 2)} in 12 · ${TK.fmt(t * 100, 1)}%`;
+
+        if (v.mode === 'convert') {
+          return {
+            tiles: [
+              { label: 'degrees', value: TK.fmt(deg, 2), unit: '°' },
+              { label: 'ratio', value: fmtRatio(t), sub: 'rise : run' },
+              { label: 'US pitch', value: TK.fmt(12 * t, 2), unit: 'in 12' },
+              { label: 'grade', value: TK.fmt(t * 100, 1), unit: '%', alt: true },
+            ],
+            rows: [
+              ['Rise per metre of run', TK.fmt(t * 1000, 0) + ' mm'],
+              ['Rise per foot of run', TK.fmt(t * 12, 2) + ' in'],
+              ['Rafter / area factor', '× ' + TK.fmt(rf, 4)],
+              ['Hip / valley factor', '× ' + TK.fmt(hf, 4)],
+              ['Roughly suits', suits(deg)],
+            ],
+            notes: [
+              'Rafter factor: slope length (and roof area) per 1 of flat run or plan area. Hip factor: hip or valley length per 1 of common rafter run, when both roof faces have the same pitch.',
+              'Minimum pitches are the usual manufacturer figures and vary by profile, length and brand. Check the product literature before you settle on a flat roof.',
+            ],
+          };
+        }
+
+        // ── rafters & area ──
+        if (!(v.span > 0 && v.len > 0)) return null;
+        const e = v.eave > 0 ? v.eave : 0;
+        const g = v.barge > 0 ? v.barge : 0;
+        const W = v.type !== 'skillion' && v.spanIs === 'half' ? v.span * 2 : v.span;
+        const Lb = v.len;
+        const rows = [], notes = [];
+        let run, area, plan, rafter, rafterWall, sheetsTxt = null, sheetsUnit = '';
+        if (v.type === 'skillion') {
+          run = W;
+          rafterWall = run * rf;
+          rafter = (run + 2 * e) * rf;
+          plan = (W + 2 * e) * (Lb + 2 * g);
+        } else if (v.type === 'gable') {
+          run = W / 2;
+          rafterWall = run * rf;
+          rafter = (run + e) * rf;
+          plan = (W + 2 * e) * (Lb + 2 * g);
+        } else {
+          run = Math.min(W, Lb) / 2;
+          rafterWall = run * rf;
+          rafter = (run + e) * rf;
+          plan = (W + 2 * e) * (Lb + 2 * e);
+        }
+        area = plan * rf;
+        const rise = run * t;
+        const cover = v.cover > 0 ? v.cover : 0;
+
+        rows.push(['Pitch', `${TK.fmt(deg, 2)}° · ${pitchSub}`]);
+        rows.push([v.type === 'skillion' ? 'Run (full span)' : 'Run (half span)', TK.fmt(run, 3) + ' m']);
+        rows.push([v.type === 'skillion' ? 'Rise (low wall to high wall)' : 'Rise (wall plate to ridge)', TK.fmt(rise * 1000, 0) + ' mm']);
+        rows.push(['Rafter, wall line to ' + (v.type === 'skillion' ? 'wall line' : 'ridge'), TK.fmt(rafterWall, 3) + ' m']);
+        rows.push(['Rafter incl. eave' + (v.type === 'skillion' ? 's both ends' : ''), TK.fmt(rafter, 3) + ' m', true]);
+        if (v.type === 'hip') {
+          rows.push(['Hip rafter incl. eave (× 4)', TK.fmt((run + e) * hf, 3) + ' m']);
+          rows.push(['Ridge length', TK.fmt(Math.abs(Lb - W), 3) + ' m']);
+          if (Lb < W) notes.push('The building is wider than it is long, so the ridge runs the other way. Run is taken from the shorter side.');
+        } else if (v.type === 'gable') {
+          rows.push(['Ridge length incl. barges', TK.fmt(Lb + 2 * g, 3) + ' m']);
+        }
+        rows.push(['Plan area incl. overhangs', TK.fmt(plan, 2) + ' m²']);
+        rows.push(['—', 'roofing']);
+        const sheetM = cover ? area / cover : 0;
+        if (cover && v.type !== 'hip') {
+          const faces = v.type === 'gable' ? 2 : 1;
+          const per = Math.ceil((Lb + 2 * g) / cover - 1e-9);
+          sheetsTxt = TK.fmt(per * faces, 0); sheetsUnit = 'sheets';
+          rows.push(['Sheets', faces > 1 ? `${per} per side × 2 = ${per * 2} at ${TK.fmt(rafter, 2)} m long` : `${per} at ${TK.fmt(rafter, 2)} m long`]);
+          rows.push(['Sheet total', TK.fmt(per * faces * rafter, 1) + ' lineal m']);
+        } else if (cover) {
+          sheetsTxt = TK.fmt(sheetM * 1.1, 0); sheetsUnit = 'lin. m';
+          rows.push(['Sheet total (rough)', `${TK.fmt(sheetM, 1)} lineal m + 10% for hip cuts ≈ ${TK.fmt(sheetM * 1.1, 0)} m`]);
+        }
+        rows.push(['Concrete tiles (rough)', `≈ ${TK.fmt(Math.ceil(area * 10.5 * 1.05), 0)} at ~10.5 per m² + 5%`]);
+        notes.push('Area assumes every roof face has the same pitch, so roof area = plan area × rafter factor. Valleys, dormers and odd shapes need splitting into simple bits.');
+        notes.push('Sheet lengths run to the end of the eave. Most installers add about 50 mm to overhang into the gutter. Tile counts vary by profile, so check the brand.');
+        notes.push('Rafter sizes and spans come from span tables (AS 1684) or truss design, not from here.');
+        return {
+          tiles: [
+            { label: 'rise', value: TK.fmt(rise * 1000, 0), unit: 'mm', sub: `${TK.fmt(rise / 0.3048, 2)} ft` },
+            { label: 'common rafter', value: TK.fmt(rafter, 2), unit: 'm', sub: 'incl. eave overhang' },
+            { label: 'roof area', value: TK.fmt(area, 1), unit: 'm²', sub: `${TK.fmt(area / 0.09290304, 0)} ft²` },
+            { label: 'roof sheets', value: sheetsTxt || '–', unit: sheetsUnit, alt: true, sub: cover ? `${TK.fmt(cover * 1000, 0)} mm cover` : 'add a cover width' },
+          ],
+          rows, notes,
+        };
+      },
+    });
+  </script>
+</body>
+</html>

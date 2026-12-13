@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stair Calculator | yeahlolnice</title>
+  <meta name="description" content="Work out risers, treads, going, total run, stair angle and stringer length from your floor-to-floor height, checked against the Australian NCC 2R+G rule." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <style>
+    .verdict { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; padding: 12px 14px; margin: 4px 0 10px; border: 1px solid var(--border); background: var(--surface2); }
+    .verdict.pass { color: var(--accent); border-left: 3px solid var(--accent); }
+    .verdict.fail { color: var(--accent2); border-left: 3px solid var(--accent2); }
+    .pass { color: var(--accent); }
+    .fail { color: var(--accent2); }
+    table.out td.pass, table.out td.fail { text-transform: uppercase; font-size: 10px; letter-spacing: .14em; }
+    table.out.checks, table.out.opts { margin-top: 6px; }
+    table.out.opts { margin-top: 16px; }
+    .stair-svg { display: block; width: 100%; max-height: 300px; margin: 18px 0 4px; background: var(--input); border: 1px solid var(--border); }
+    .stair-svg .steps { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+    .stair-svg .pitch { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 5 4; }
+    .stair-svg .dim { stroke: var(--muted); stroke-width: 1; }
+    .stair-svg text { fill: var(--muted); font-family: 'DM Mono', monospace; }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">build & yard</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>stairs <span>calculator</span></h1>
+    <p class="desc">Type in the <strong>floor-to-floor height</strong> and get the number of risers and treads, the going, total run, angle and stringer length. Then it checks the lot against the usual <strong>NCC rules</strong>.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    // NCC (Housing Provisions / Vol 1) riser and going limits, in mm
+    const RULES = {
+      private: { name: 'private stair (houses)', rMin: 115, rMax: 190, gMin: 240, gMax: 355, sMin: 550, sMax: 700 },
+      public: { name: 'public / common stair', rMin: 130, rMax: 180, gMin: 250, gMax: 355, sMin: 550, sMax: 700 },
+    };
+    const mm = n => TK.fmt(n, 1) + ' mm';
+    const inch = n => TK.fmt(n / 25.4, 2) + ' in';
+
+    function checksFor(R, G, n, L) {
+      const s = 2 * R + G;
+      return [
+        ['Riser height', `${L.rMin}–${L.rMax} mm`, mm(R), R >= L.rMin - 1e-9 && R <= L.rMax + 1e-9],
+        ['Going', `${L.gMin}–${L.gMax} mm`, mm(G), G >= L.gMin - 1e-9 && G <= L.gMax + 1e-9],
+        ['2R + G', `${L.sMin}–${L.sMax} mm`, mm(s), s >= L.sMin - 1e-9 && s <= L.sMax + 1e-9],
+        ['Risers in the flight', '2–18', String(n), n >= 2 && n <= 18],
+      ];
+    }
+
+    function svgFor(n, T, R, G, H, topFloor) {
+      if (n > 40) return '';
+      const run = T * G;
+      const ext = Math.max(G * 1.5, run * 0.15);
+      const x0 = -ext, x1 = run + ext;
+      const w = x1 - x0, pad = Math.max(w, H) * 0.08;
+      const fs = Math.max(w, H) * 0.035;
+      const Y = y => H - y; // flip so up is up
+      let d = `M ${x0} ${Y(0)} L 0 ${Y(0)}`;
+      let x = 0, y = 0;
+      for (let i = 1; i <= n; i++) {
+        y += R; d += ` L ${x} ${Y(y)}`;
+        if (i < n || !topFloor) { x += G; d += ` L ${x} ${Y(y)}`; }
+      }
+      d += ` L ${x1} ${Y(H)}`;
+      const vb = `${x0 - pad} ${-pad - fs * 1.5} ${w + pad * 2} ${H + pad * 2 + fs * 3}`;
+      return `<svg class="stair-svg" viewBox="${vb}" role="img" aria-label="Side view of the stair">
+        <line x1="0" y1="${Y(0)}" x2="${run}" y2="${Y(H)}" class="pitch" vector-effect="non-scaling-stroke"/>
+        <path d="${d}" class="steps" vector-effect="non-scaling-stroke"/>
+        <line x1="${x0 + pad * 0.2}" y1="${Y(0)}" x2="${x0 + pad * 0.2}" y2="${Y(H)}" class="dim" vector-effect="non-scaling-stroke"/>
+        <text x="${x0 + pad * 0.2 + fs * 0.4}" y="${Y(H / 2)}" font-size="${fs}">rise ${TK.fmt(H, 0)}</text>
+        <line x1="0" y1="${Y(0) + fs * 1.2}" x2="${run}" y2="${Y(0) + fs * 1.2}" class="dim" vector-effect="non-scaling-stroke"/>
+        <text x="${run / 2}" y="${Y(0) + fs * 2.6}" font-size="${fs}" text-anchor="middle">run ${TK.fmt(run, 0)}</text>
+      </svg>`;
+    }
+
+    TK.calc({
+      id: 'stairs', el: '#app',
+      fields: [
+        { k: 'by', type: 'seg', label: 'Work it out by', value: 'riser', choices: [['riser', 'aim for a riser height'], ['run', 'fit a set run'], ['count', 'set number of risers']] },
+        { k: 'rise', label: 'Total rise (floor to floor)', units: 'length', u: 'mm', only: ['mm', 'cm', 'm', 'in', 'ft'], value: '2700',
+          hint: 'Finished floor to finished floor. Measure it on site, plans lie.' },
+        { k: 'target', label: 'Target riser height', units: 'length', u: 'mm', only: ['mm', 'cm', 'in'], value: '175', half: true, show: v => v.by === 'riser',
+          hint: '170–180 mm feels natural' },
+        { k: 'risers', label: 'Number of risers', value: '15', half: true, show: v => v.by === 'count' },
+        { k: 'run', label: 'Available run', units: 'length', u: 'm', only: ['m', 'mm', 'ft', 'in'], value: '3.5', half: true, show: v => v.by === 'run',
+          hint: 'Flat distance from the bottom riser to the top riser' },
+        { k: 'going', label: 'Going (tread depth)', units: 'length', u: 'mm', only: ['mm', 'cm', 'in'], value: '250', half: true, show: v => v.by !== 'run',
+          hint: 'Nosing to nosing, measured flat. Not counting the overhang.' },
+        { k: 'nosing', label: 'Nosing overhang', units: 'length', u: 'mm', only: ['mm', 'in'], value: '20', half: true,
+          hint: 'How far a tread sticks out past the riser. Optional.' },
+        { k: 'width', label: 'Stair width', units: 'length', u: 'mm', only: ['mm', 'm', 'in', 'ft'], value: '900', half: true,
+          hint: '900–1000 mm is comfy for a house' },
+        { k: 'code', type: 'select', label: 'Check against', value: 'private', choices: [['private', 'Private stair (house, deck)'], ['public', 'Public / common area stair']] },
+        { k: 'topFloor', type: 'check', label: 'Top step is the upper floor (one fewer tread than risers)', value: true,
+          hint: 'Normal for a flight up to a floor or deck. Untick if the stair has its own top tread.' },
+      ],
+      compute(v) {
+        const H = v.rise * 1000;
+        if (!(H > 0)) return null;
+        const L = RULES[v.code] || RULES.private;
+        const treadsFor = n => v.topFloor ? n - 1 : n;
+        let n, G;
+        if (v.by === 'riser') {
+          const t = v.target * 1000;
+          if (!(t > 0)) return null;
+          n = Math.max(2, Math.round(H / t));
+          G = v.going * 1000;
+        } else if (v.by === 'count') {
+          n = Math.round(v.risers);
+          if (!(n >= 1)) return null;
+          G = v.going * 1000;
+        } else {
+          const run = v.run * 1000;
+          if (!(run > 0)) return null;
+          // try every riser count, keep the passing one closest to a comfy 2R+G of 620
+          let best = null;
+          for (let k = 2; k <= 60; k++) {
+            const T = treadsFor(k); if (T < 1) continue;
+            const g = run / T, r = H / k;
+            const pass = checksFor(r, g, k, L).every(c => c[3]);
+            const score = (pass ? 0 : 1e6) + Math.abs(2 * r + g - 620);
+            if (!best || score < best.score) best = { k, g, score };
+          }
+          n = best.k; G = best.g;
+        }
+        if (!(G > 0)) return null;
+        const T = treadsFor(n);
+        if (T < 1) return 'That gives no treads. Use at least 2 risers.';
+        const R = H / n;
+        const run = T * G;
+        const angle = Math.atan2(R, G) * 180 / Math.PI;
+        const pitch = Math.hypot(H, run);
+        const stock = Math.ceil((pitch + Math.hypot(R, G)) / 300 - 1e-9) * 0.3;
+        const nos = v.nosing > 0 ? v.nosing * 1000 : 0;
+        const checks = checksFor(R, G, n, L);
+        const allOk = checks.every(c => c[3]);
+        // in run mode, if nothing passes, say how much run a passing stair needs
+        let fitNote = '';
+        if (v.by === 'run' && !allOk) {
+          let need = Infinity;
+          for (let k = 2; k <= 18; k++) {
+            const r = H / k, t = treadsFor(k);
+            if (t < 1 || r < L.rMin || r > L.rMax) continue;
+            const g = Math.max(L.gMin, L.sMin - 2 * r);
+            if (g <= L.gMax && 2 * r + g <= L.sMax) need = Math.min(need, t * g);
+          }
+          fitNote = isFinite(need) ? `<p class="err">Nothing passes in that run. A stair that passes needs at least about ${TK.fmt(need, 0)} mm of run.</p>`
+            : '<p class="err">Nothing passes in that run. The rise is too much for one flight, so add a landing.</p>';
+        }
+
+        // nearby riser counts with the same going (or same run, in run mode)
+        const opts = [];
+        for (let k = Math.max(2, n - 2); k <= n + 2; k++) {
+          const t = treadsFor(k); if (t < 1) continue;
+          const r = H / k, g = v.by === 'run' ? v.run * 1000 / t : G;
+          const ok = checksFor(r, g, k, L).every(c => c[3]);
+          opts.push(`<tr${k === n ? ' class="hl"' : ''}><td>${k}</td><td class="r">${TK.fmt(r, 1)}</td><td class="r">${TK.fmt(g, 0)}</td><td class="r">${TK.fmt(2 * r + g, 0)}</td><td class="r">${TK.fmt(t * g, 0)}</td><td class="r ${ok ? 'pass' : 'fail'}">${ok ? 'pass' : 'fail'}</td></tr>`);
+        }
+
+        const html = `${fitNote}
+          <div class="verdict ${allOk ? 'pass' : 'fail'}">${allOk ? 'Passes' : 'Fails'} the ${L.name} rules</div>
+          <table class="out checks"><tr><th>check</th><th class="r">allowed</th><th class="r">yours</th><th class="r"></th></tr>
+          ${checks.map(c => `<tr><td>${c[0]}</td><td class="r">${c[1]}</td><td class="r"><b>${c[2]}</b></td><td class="r ${c[3] ? 'pass' : 'fail'}">${c[3] ? 'pass' : 'fail'}</td></tr>`).join('')}
+          </table>
+          ${svgFor(n, T, R, G, H, v.topFloor)}
+          <table class="out opts"><tr><th>risers</th><th class="r">riser</th><th class="r">going</th><th class="r">2R+G</th><th class="r">run</th><th class="r"></th></tr>${opts.join('')}</table>`;
+
+        return {
+          tiles: [
+            { label: 'risers', value: TK.fmt(n, 0), sub: `${mm(R)} each · ${inch(R)}` },
+            { label: 'treads', value: TK.fmt(T, 0), sub: `${TK.fmt(G, 1)} mm going` },
+            { label: 'total run', value: TK.fmt(run, 0), unit: 'mm', sub: `${TK.fmt(run / 304.8, 2)} ft` },
+            { label: 'angle', value: TK.fmt(angle, 1), unit: '°', alt: true, sub: allOk ? 'passes NCC limits' : '<span class="fail">check fails, see below</span>' },
+          ],
+          rows: [
+            ['Riser height', `${mm(R)} (${inch(R)})`],
+            ['Going', `${mm(G)} (${inch(G)})`],
+            ['Tread board depth', nos ? `${mm(G + nos)} incl. ${TK.fmt(nos, 0)} mm nosing` : mm(G)],
+            ['Tread length (stair width)', TK.fmt(v.width * 1000, 0) + ' mm'],
+            ['Total run', `${TK.fmt(run, 0)} mm (${T} × ${TK.fmt(G, 1)})`],
+            ['2R + G', mm(2 * R + G)],
+            ['Pitch line (floor to top)', TK.fmt(pitch, 0) + ' mm'],
+            ['Stringer stock, at least', TK.fmt(stock, 1) + ' m', true],
+          ],
+          html,
+          notes: [
+            'Checks use the usual NCC figures: riser 115–190 mm and going 240–355 mm for private stairs (130–180 and 250–355 for public), 2R+G 550–700 mm, 2 to 18 risers per flight. All risers and goings in a flight should match within 5 mm.',
+            'Also in the NCC: about 2 m headroom over the nosing line, a handrail once the stair rises more than 1 m, and open risers must not let a 125 mm sphere through. Rules change and states vary, so check the current NCC and your certifier. Stringer sizes and spans need span tables or an engineer.',
+            'Stringer stock is the pitch line plus one step diagonal for the top and bottom cuts, rounded up to the next 0.3 m timber length. A rule of thumb, so measure before you cut.',
+          ],
+        };
+      },
+    });
+  </script>
+</body>
+</html>

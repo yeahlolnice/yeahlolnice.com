@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Decking Calculator | yeahlolnice</title>
+  <meta name="description" content="How many decking boards, linear metres, joists, bearers, stumps, screws and footing concrete for a rectangular timber or composite deck." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">build & yard</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>decking <span>calculator</span></h1>
+    <p class="desc">Give it the deck size and your boards and get a <strong>materials list</strong>: decking boards and linear metres, joists, bearers, stumps, screws and footing concrete. For a plain rectangular deck.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const BAG_YIELD = 0.000463; // m³ of concrete per kg of premix (about 108 × 20 kg bags per m³)
+    const cnt = (len, space) => Math.ceil(len / space - 1e-9) + 1; // members at both ends plus every space
+
+    TK.calc({
+      id: 'decking', el: '#app',
+      fields: [
+        { k: 'len', label: 'Deck length (the way the boards run)', units: 'length', u: 'm', only: ['m', 'mm', 'ft'], value: '5.4', half: true },
+        { k: 'wid', label: 'Deck width (across the boards)', units: 'length', u: 'm', only: ['m', 'mm', 'ft'], value: '3.6', half: true },
+        { type: 'head', label: 'decking boards' },
+        { k: 'bw', label: 'Board width', units: 'length', u: 'mm', only: ['mm', 'in'], value: '90', half: true, hint: 'Common: 86, 90, 135, 140 mm' },
+        { k: 'gap', label: 'Gap between boards', units: 'length', u: 'mm', only: ['mm', 'in'], value: '5', half: true, hint: '3–6 mm. Check the board maker.' },
+        { k: 'blen', label: 'Board length you can buy', units: 'length', u: 'm', only: ['m', 'ft'], value: '5.4', half: true, hint: 'Hardwood often comes in random lengths. Use an average.' },
+        { k: 'waste', label: 'Waste allowance', suffix: '%', value: '10', half: true, hint: '10% for straight decks, 15% with lots of cuts' },
+        { type: 'head', label: 'frame' },
+        { k: 'js', label: 'Joist spacing', units: 'length', u: 'mm', only: ['mm', 'in'], value: '450', half: true,
+          hint: '450 mm suits 19 mm hardwood. Composite often needs 400 or less.' },
+        { k: 'bs', label: 'Bearer spacing (joist span)', units: 'length', u: 'mm', only: ['mm', 'm', 'ft'], value: '1800', half: true,
+          hint: 'From the span tables for your joist size' },
+        { k: 'ss', label: 'Stump / post spacing (bearer span)', units: 'length', u: 'mm', only: ['mm', 'm', 'ft'], value: '1800', half: true,
+          hint: 'From the span tables for your bearer size' },
+        { k: 'ledger', type: 'check', label: 'One long side is fixed to the house (ledger instead of a bearer)', value: false },
+        { k: 'foot', type: 'check', label: 'Work out footing concrete', value: true },
+        { k: 'fdia', label: 'Footing hole diameter', units: 'length', u: 'mm', only: ['mm', 'in'], value: '300', half: true, show: v => v.foot },
+        { k: 'fdep', label: 'Footing hole depth', units: 'length', u: 'mm', only: ['mm', 'm', 'in'], value: '600', half: true, show: v => v.foot },
+      ],
+      compute(v) {
+        const L = v.len, W = v.wid;
+        if (!(L > 0 && W > 0 && v.bw > 0 && v.blen > 0 && v.js > 0 && v.bs > 0 && v.ss > 0)) return null;
+        const gap = v.gap > 0 ? v.gap : 0;
+        const waste = v.waste > 0 ? v.waste / 100 : 0;
+        if (v.js > 1.2) return 'Joist spacing over 1.2 m? That is probably a bearer spacing. Joists are usually 400–600 mm apart.';
+
+        // boards
+        const rows_ = Math.ceil((W + gap) / (v.bw + gap) - 1e-9);
+        const lm = rows_ * L;
+        const lastRip = W - (rows_ - 1) * (v.bw + gap);
+        let boards, howBoards;
+        if (L <= v.blen + 1e-9) {
+          const per = Math.floor(v.blen / L + 1e-9);
+          boards = Math.ceil(rows_ / per * (1 + waste) - 1e-9);
+          howBoards = per > 1 ? `${per} rows cut from each board, no joins` : 'one board per row, no joins';
+        } else {
+          boards = Math.ceil(lm * (1 + waste) / v.blen - 1e-9);
+          howBoards = 'rows need joins, staggered over joists';
+        }
+
+        // frame: joists run across the boards, bearers run with them
+        const joists = cnt(L, v.js);
+        let bearers = cnt(W, v.bs);
+        if (v.ledger) bearers -= 1;
+        const perBearer = cnt(L, v.ss);
+        const stumps = bearers * perBearer;
+        const screws = rows_ * joists * 2;
+
+        const rows = [
+          ['Deck area', TK.fmt(L * W, 2) + ' m²'],
+          ['—', 'decking'],
+          ['Rows of boards', `${rows_} at ${TK.fmt(v.bw * 1000, 0)} mm + ${TK.fmt(gap * 1000, 1)} mm gaps`],
+          ['Last row', lastRip < v.bw - 1e-6 ? `rip to ${TK.fmt(lastRip * 1000, 0)} mm wide` : 'full width board'],
+          ['Linear metres (exact)', TK.fmt(lm, 1) + ' m'],
+          ['Linear metres + waste', TK.fmt(lm * (1 + waste), 1) + ' m'],
+          ['Boards at ' + TK.fmt(v.blen, 1) + ' m', `${boards} (${howBoards})`, true],
+          ['—', 'frame'],
+          ['Joists', `${joists} at ${TK.fmt(W, 2)} m = ${TK.fmt(joists * W, 1)} m`],
+          ['Bearers', `${bearers} at ${TK.fmt(L, 2)} m = ${TK.fmt(bearers * L, 1)} m`],
+        ];
+        if (v.ledger) rows.push(['Ledger (on the house)', `1 at ${TK.fmt(L, 2)} m`]);
+        rows.push(['Stumps / posts', `${perBearer} per bearer × ${bearers} = ${stumps}`]);
+        rows.push(['Deck screws', `${TK.fmt(screws, 0)} (2 per board per joist) · buy ~${TK.fmt(Math.ceil(screws * 1.05 / 100) * 100, 0)}`]);
+
+        const tiles = [
+          { label: 'decking boards', value: TK.fmt(boards, 0), sub: `${TK.fmt(v.blen, 1)} m lengths · ${TK.fmt(lm * (1 + waste), 0)} lin. m incl. waste` },
+          { label: 'joists', value: TK.fmt(joists, 0), sub: `${TK.fmt(W, 2)} m long, ${TK.fmt(v.js * 1000, 0)} mm apart` },
+          { label: 'bearers', value: TK.fmt(bearers, 0), sub: `${TK.fmt(L, 2)} m long${v.ledger ? ' + ledger' : ''}` },
+          { label: 'stumps', value: TK.fmt(stumps, 0), alt: true, sub: `${perBearer} per bearer, ${TK.fmt(v.ss * 1000, 0)} mm apart` },
+        ];
+
+        if (v.foot && v.fdia > 0 && v.fdep > 0) {
+          const each = Math.PI * (v.fdia / 2) ** 2 * v.fdep;
+          const bags = Math.ceil(stumps * each / (20 * BAG_YIELD) - 1e-9);
+          rows.push(['Footing concrete', `${TK.fmt(stumps * each, 2)} m³ → ${bags} × 20 kg bags (${TK.fmt(each / (20 * BAG_YIELD), 1)} per hole)`]);
+        }
+
+        const notes = [
+          'Joist, bearer and stump sizes and spacings must come from the span tables (AS 1684 or your timber supplier\'s tables) for your timber, height and loads. Decks over 1 m off the ground need a balustrade, and many decks need council approval.',
+          'Framing assumes joists sit on bearers, with a joist at each end and a bearer along each edge. Timber comes in 0.3 m steps, and members longer than about 6 m will need joining over a support.',
+          'Footing concrete treats each hole as solid, so it errs a little high. If the ledger is ticked, the house side is taken as the side the boards run along.',
+        ];
+        if (L > v.blen + 1e-9) notes.unshift('Rows are longer than your boards. Butt joins must land on a joist (often doubled up) and be staggered across rows.');
+        return { tiles, rows, notes };
+      },
+    });
+  </script>
+</body>
+</html>

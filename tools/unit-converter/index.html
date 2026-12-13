@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit Converter | yeahlolnice</title>
+  <meta name="description" content="Convert length, area, volume, weight, temperature, speed, tyre pressure, energy, power, data sizes, time, fuel economy and angles. See every unit at once." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <style>
+    .notes a { color: var(--accent); }
+    #pane .tool > .panel:first-child { border-radius: 0 0 0 var(--radius); }
+    #pane .tool > .panel:last-child { border-radius: 0 0 var(--radius) 0; }
+    @media (max-width: 800px) {
+      #pane .tool > .panel:first-child { border-radius: 0; }
+      #pane .tool > .panel:last-child { border-radius: 0 0 var(--radius) var(--radius); }
+    }
+    @media (max-width: 600px) { .tabs button { padding: 9px 10px; font-size: 10px; } }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">everyday</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>unit <span>converter</span></h1>
+    <p class="desc">Type a number, pick a unit, and see it in <strong>every other unit</strong> of the same kind at once. Exact factors, metric first, and the awkward ones too: fuel economy, tyre pressure, kilojoules, and why your 1 TB drive says 931 GB.</p>
+  </section>
+
+  <main class="stage">
+    <div id="tabs"></div>
+    <div id="pane"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    // Each unit: [key, label, factor to the category base] or [key, label, toBase(x), fromBase(b)] for non-linear ones.
+    const PI = Math.PI;
+    const CATS = {
+      length: { name: 'length', def: ['1', 'mi'], main: [['mm', 'cm', 'm', 'km'], ['in', 'ft', 'mi']], units: [
+        ['um', 'micrometres µm', 1e-6], ['mm', 'millimetres mm', 0.001], ['cm', 'centimetres cm', 0.01], ['m', 'metres m', 1], ['km', 'kilometres km', 1000],
+        ['in', 'inches in', 0.0254], ['ft', 'feet ft', 0.3048], ['yd', 'yards yd', 0.9144], ['mi', 'miles mi', 1609.344], ['nmi', 'nautical miles', 1852]],
+        notes: ['An inch is exactly 25.4 mm and a mile exactly 1,609.344 m, by international agreement since 1959.'] },
+      area: { name: 'area', def: ['1', 'acre'], main: [['m2', 'ha'], ['ft2', 'acre']], units: [
+        ['mm2', 'square millimetres mm²', 1e-6], ['cm2', 'square centimetres cm²', 1e-4], ['m2', 'square metres m²', 1], ['ha', 'hectares ha', 1e4], ['km2', 'square kilometres km²', 1e6],
+        ['in2', 'square inches in²', 0.00064516], ['ft2', 'square feet ft²', 0.09290304], ['yd2', 'square yards yd²', 0.83612736],
+        ['sq', 'squares (100 ft², house size)', 9.290304], ['acre', 'acres', 4046.8564224], ['mi2', 'square miles mi²', 2589988.110336]],
+        notes: ['A "square" is 100 ft² (9.29 m²). Older Australian house ads still use it: a 25 square house is about 232 m².', 'A hectare is 100 m × 100 m, about 2.47 acres.'] },
+      volume: { name: 'volume', def: ['1', 'galus'], main: [['ml', 'l'], ['flozus', 'cupus', 'galus']], units: [
+        ['ml', 'millilitres ml (cm³)', 0.001], ['l', 'litres L', 1], ['m3', 'cubic metres m³', 1000],
+        ['tsp', 'teaspoons (5 ml)', 0.005], ['tbsp', 'tablespoons AU (20 ml)', 0.02], ['cup', 'cups AU (250 ml)', 0.25],
+        ['flozus', 'fl oz US', 0.0295735295625], ['cupus', 'cups US', 0.2365882365], ['ptus', 'pints US', 0.473176473], ['qtus', 'quarts US', 0.946352946], ['galus', 'gallons US', 3.785411784],
+        ['flozuk', 'fl oz UK', 0.0284130625], ['ptuk', 'pints UK', 0.56826125], ['galuk', 'gallons UK', 4.54609],
+        ['in3', 'cubic inches in³', 0.016387064], ['ft3', 'cubic feet ft³', 28.316846592]],
+        notes: ['US and UK gallons, pints and fluid ounces are different sizes. A UK pint is 568 ml, a US pint 473 ml.', 'For cups and spoons of a particular ingredient, use the <a href="/tools/kitchen-converter/">kitchen converter</a>.'] },
+      weight: { name: 'weight', def: ['10', 'st'], main: [['g', 'kg', 't'], ['oz', 'lb', 'st']], units: [
+        ['mg', 'milligrams mg', 1e-6], ['g', 'grams g', 0.001], ['kg', 'kilograms kg', 1], ['t', 'tonnes t', 1000],
+        ['ct', 'carats', 0.0002], ['oz', 'ounces oz', 0.028349523125], ['lb', 'pounds lb', 0.45359237], ['st', 'stone st', 6.35029318],
+        ['tonus', 'short tons (US)', 907.18474], ['tonuk', 'long tons (UK)', 1016.0469088]],
+        notes: ['A pound is exactly 0.45359237 kg. A stone is 14 pounds.', 'A tonne (1,000 kg) is not quite a US ton (907 kg) or a UK ton (1,016 kg).'] },
+      temp: { name: 'temp', def: ['180', 'c'], main: [['c'], ['f']], units: [
+        ['c', 'Celsius °C', x => x, b => b], ['f', 'Fahrenheit °F', x => (x - 32) * 5 / 9, b => b * 9 / 5 + 32],
+        ['k', 'Kelvin K', x => x - 273.15, b => b + 273.15], ['r', 'Rankine °R', x => (x - 491.67) * 5 / 9, b => (b + 273.15) * 9 / 5]],
+        notes: ['°F = °C × 9/5 + 32. Quick mental version: double it and add 30.', 'For a temperature difference (not a reading), 1 °C of change = 1.8 °F of change.'] },
+      speed: { name: 'speed', def: ['100', 'kmh'], main: [['kmh'], ['mph']], units: [
+        ['kmh', 'km/h', 1 / 3.6], ['ms', 'm/s', 1], ['mph', 'mph', 0.44704], ['kn', 'knots', 1852 / 3600], ['fts', 'ft/s', 0.3048],
+        ['pkm', 'pace min/km', x => x > 0 ? 1000 / (x * 60) : NaN, b => b > 0 ? 1000 / b / 60 : NaN, 'pace'],
+        ['pmi', 'pace min/mile', x => x > 0 ? 1609.344 / (x * 60) : NaN, b => b > 0 ? 1609.344 / b / 60 : NaN, 'pace']],
+        notes: ['Pace is minutes per km or mile. Type it as 5:30.', 'A knot is one nautical mile (1,852 m) per hour.'] },
+      pressure: { name: 'pressure', def: ['32', 'psi'], main: [['kpa'], ['psi']], units: [
+        ['pa', 'pascals Pa', 0.001], ['hpa', 'hectopascals hPa (= mbar)', 0.1], ['kpa', 'kilopascals kPa', 1], ['mpa', 'megapascals MPa', 1000],
+        ['bar', 'bar', 100], ['psi', 'psi (lb/in²)', 6.894757293168361], ['atm', 'atmospheres atm', 101.325],
+        ['mmhg', 'mmHg', 0.133322387415], ['inhg', 'inches of mercury inHg', 3.386389]],
+        notes: ['Tyre pressures are gauge pressure (above the air around you). Car tyres usually sit around 30–36 psi, which is 205–250 kPa or 2.1–2.5 bar. The placard is inside the driver\'s door.',
+          'Weather maps use hPa. Normal sea-level pressure is 1013.25 hPa.'] },
+      energy: { name: 'energy', def: ['2000', 'kcal'], main: [['kj'], ['kcal']], units: [
+        ['j', 'joules J', 1], ['kj', 'kilojoules kJ', 1000], ['mj', 'megajoules MJ', 1e6],
+        ['cal', 'calories cal', 4.184], ['kcal', 'kilocalories kcal (food Calories)', 4184],
+        ['wh', 'watt-hours Wh', 3600], ['kwh', 'kilowatt-hours kWh', 3.6e6], ['btu', 'BTU', 1055.05585262]],
+        notes: ['Australian food labels use kJ. 1 food Calorie (kcal) = 4.184 kJ, so 8,700 kJ (the label reference day) is about 2,080 kcal.', 'Your power bill counts kWh: 1 kWh is a 1,000 W heater running for an hour.'] },
+      power: { name: 'power', def: ['150', 'kw'], main: [['kw'], ['hp']], units: [
+        ['w', 'watts W', 1], ['kw', 'kilowatts kW', 1000], ['mw', 'megawatts MW', 1e6],
+        ['hp', 'horsepower hp (mechanical)', 745.69987158227022], ['ps', 'metric horsepower PS', 735.49875], ['btuh', 'BTU per hour', 0.29307107017]],
+        notes: ['Australian car specs quote kW. European ones often say PS, US ones hp. 1 kW ≈ 1.34 hp ≈ 1.36 PS.', 'Air conditioners are often sold in kW of cooling, US ones in BTU/h.'] },
+      data: { name: 'data', def: ['1', 'tb'], main: [['kb', 'mb', 'gb', 'tb'], ['kib', 'mib', 'gib', 'tib']], units: [
+        ['bit', 'bits', 1 / 8], ['b', 'bytes B', 1],
+        ['kb', 'kilobytes KB (1000)', 1e3], ['mb', 'megabytes MB', 1e6], ['gb', 'gigabytes GB', 1e9], ['tb', 'terabytes TB', 1e12], ['pb', 'petabytes PB', 1e15],
+        ['kib', 'kibibytes KiB (1024)', 1024], ['mib', 'mebibytes MiB', 1024 ** 2], ['gib', 'gibibytes GiB', 1024 ** 3], ['tib', 'tebibytes TiB', 1024 ** 4],
+        ['kbit', 'kilobits kbit', 125], ['mbit', 'megabits Mbit', 125000], ['gbit', 'gigabits Gbit', 1.25e8]],
+        notes: ['KB, MB, GB and TB go up in thousands. KiB, MiB, GiB and TiB go up in 1,024s. Drive makers use the first, Windows uses the second but labels it "GB", which is why a 1 TB drive shows up as 931 GB.',
+          'Internet speeds are in megabits per second. Divide by 8 for megabytes: a 100 Mbps plan downloads at most 12.5 MB a second.'] },
+      time: { name: 'time', def: ['1', 'y'], main: [['s', 'min', 'h', 'd'], ['wk', 'mo', 'y']], units: [
+        ['ms', 'milliseconds', 0.001], ['s', 'seconds', 1], ['min', 'minutes', 60], ['h', 'hours', 3600], ['d', 'days', 86400],
+        ['wk', 'weeks', 604800], ['fn', 'fortnights', 1209600], ['mo', 'months (average)', 2629746], ['y', 'years (average)', 31556952]],
+        notes: ['Months and years are averages over the 400-year calendar cycle: a year is 365.2425 days, a month 30.436875 days. For actual dates, use the <a href="/tools/date-calculator/">date calculator</a>.'] },
+      fuel: { name: 'fuel', def: ['7.5', 'l100'], main: [['l100'], ['mpguk', 'mpgus']], units: [
+        ['l100', 'litres per 100 km', x => x > 0 ? 100 / x : NaN, b => b > 0 ? 100 / b : NaN], ['kml', 'km per litre', 1],
+        ['mpgus', 'miles per gallon (US)', 1.609344 / 3.785411784], ['mpguk', 'miles per gallon (UK)', 1.609344 / 4.54609]],
+        notes: ['L/100 km is upside down compared with the others: lower is better. That is why it isn\'t a simple multiply. Use 235.21 ÷ mpg (US) or 282.48 ÷ mpg (UK) to get L/100 km.',
+          'To cost a drive, try the <a href="/tools/trip-fuel/">trip fuel calculator</a>.'] },
+      angle: { name: 'angle', def: ['5', 'pct'], main: [['deg'], ['pct', 'ratio']], units: [
+        ['deg', 'degrees °', 1], ['rad', 'radians', 180 / PI], ['grad', 'gradians', 0.9], ['amin', 'arcminutes', 1 / 60], ['asec', 'arcseconds', 1 / 3600], ['turn', 'turns', 360],
+        ['pct', 'slope %', x => Math.atan(x / 100) * 180 / PI, b => Math.abs(b) < 90 ? Math.tan(b * PI / 180) * 100 : NaN],
+        ['ratio', 'slope 1 in …', x => x ? Math.atan(1 / x) * 180 / PI : NaN, b => b && Math.abs(b) < 90 ? 1 / Math.tan(b * PI / 180) : NaN]],
+        notes: ['Slope % is rise ÷ run × 100, so 100% is 45°, not 90°. A wheelchair ramp at 1 in 14 is about 7.1% or 4.1°.', '"1 in 20" means one unit up for every 20 along.'] },
+    };
+    const TABS = [['length', 'length'], ['area', 'area'], ['volume', 'volume'], ['weight', 'weight'], ['temp', 'temp'], ['speed', 'speed'], ['pressure', 'pressure'],
+      ['energy', 'energy'], ['power', 'power'], ['data', 'data'], ['time', 'time'], ['fuel', 'fuel'], ['angle', 'angle']];
+
+    const isFn = u => typeof u[2] === 'function';
+    const toBase = (u, x) => isFn(u) ? u[2](x) : x * u[2];
+    const fromBase = (u, b) => isFn(u) ? u[3](b) : b / u[2];
+    const isPace = u => u[4] === 'pace';
+
+    /** Readable number: 7 significant figures, commas, scientific for very big or small. */
+    function sig(n) {
+      if (!TK.ok(n)) return '–';
+      if (n === 0) return '0';
+      const a = Math.abs(n);
+      if (a >= 1e15 || a < 1e-6) {
+        const [m, e] = n.toExponential(5).split('e');
+        return `${String(+m)} × 10${String(+e).replace(/-/g, '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d])}`;
+      }
+      if (a >= 1e6) return n.toLocaleString('en-AU', { maximumFractionDigits: 0 });
+      return n.toLocaleString('en-AU', { maximumSignificantDigits: 7 });
+    }
+    function paceFmt(mins) {
+      if (!TK.ok(mins) || mins <= 0) return '–';
+      let s = Math.round(mins * 60);
+      const h = Math.floor(s / 3600); s -= h * 3600;
+      const m = Math.floor(s / 60); s -= m * 60;
+      return (h ? `${h}:${String(m).padStart(2, '0')}` : String(m)) + ':' + String(s).padStart(2, '0');
+    }
+    const show = (u, val) => isPace(u) ? paceFmt(val) : sig(val);
+    function parse(raw, pace) {
+      const s = String(raw ?? '').trim();
+      if (pace) {
+        const m = /^(?:(\d+):)?(\d+):(\d{1,2}(?:\.\d+)?)$/.exec(s);
+        if (m) return (+(m[1] || 0)) * 60 + +m[2] + m[3] / 60;
+      }
+      let m;
+      if ((m = s.match(/^(-?\d+)\s+(\d+)\/(\d+)$/))) return +m[1] + Math.sign(+m[1] || 1) * m[2] / m[3];
+      if ((m = s.match(/^(-?\d+)\/(\d+)$/))) return m[1] / m[2];
+      return TK.num(s);
+    }
+
+    function render(cat) {
+      const C = CATS[cat];
+      TK.calc({
+        id: 'unit-' + cat, el: '#pane', inputsTitle: C.name, resultsTitle: 'equals',
+        fields: [
+          { k: 'x', type: 'text', label: 'Value', value: C.def[0], half: true, placeholder: 'type a number' },
+          { k: 'from', type: 'select', label: 'Unit', value: C.def[1], half: true, choices: C.units.map(u => [u[0], u[1]]) },
+        ],
+        compute(v) {
+          const u = C.units.find(x => x[0] === v.from);
+          const x = parse(v.x, isPace(u));
+          if (!TK.ok(x)) return String(v.x).trim() ? (isPace(u) ? 'Type a pace like 5:30 or 5.5.' : 'That doesn\'t look like a number.') : null;
+          const b = toBase(u, x);
+          if (!TK.ok(b)) return 'That value has no equivalent here (try a number above zero).';
+          if (cat === 'temp' && b < -273.15 - 1e-9) return 'That is colder than absolute zero (−273.15 °C).';
+          const val = w => fromBase(w, b);
+          // headline tiles: from each group (small → big), the biggest unit that still reads 1 or more, skipping the one typed in
+          const main = C.main.map(g => {
+            let list = g.map(k => C.units.find(w => w[0] === k));
+            if (list.length > 1) list = list.filter(w => w !== u);
+            return list.filter(w => Math.abs(val(w)) >= 1).pop() || list[0];
+          });
+          const tiles = main.map((w, i) => ({ label: w[1], value: show(w, val(w)), alt: i > 0 }));
+          const rows = C.units.map(w => [w[1], show(w, val(w)), w[0] === u[0]]);
+          return {
+            tiles, rows, notes: C.notes,
+            text: [`${show(u, x)} ${u[1]} =`, ...C.units.filter(w => w !== u).map(w => `${show(w, val(w))} ${w[1]}`)].join('\n'),
+          };
+        },
+      });
+      // pace is typed as 5:30, so allow a full keyboard on phones
+      const inp = document.querySelector('#pane #f-x');
+      if (inp) inp.setAttribute('inputmode', cat === 'speed' ? 'text' : 'decimal');
+    }
+    TK.tabs('#tabs', TABS, 'units', render);
+  </script>
+</body>
+</html>

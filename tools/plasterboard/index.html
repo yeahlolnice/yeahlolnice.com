@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plasterboard Calculator | yeahlolnice</title>
+  <meta name="description" content="How many plasterboard sheets for the walls and ceiling of a room, less doors and windows. Plus screws, jointing compound, paper tape and cornice." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">build & yard</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>plasterboard <span>calculator</span></h1>
+    <p class="desc">How many <strong>plasterboard sheets</strong> for the walls and ceiling of a room, less the doors and windows. Plus screws, jointing compound, paper tape and cornice.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const LENGTHS = [2400, 2700, 3000, 3600, 4200, 4800, 5400, 6000];
+    // rules of thumb, per m² of board
+    const SCREWS = { glue: 5, screw: 10 }; // adhesive + screws, or screws only
+    const COMPOUND = 0.7;                   // kg of jointing compound per m² (tape, base and top coats)
+    const TAPE = 1.2;                       // m of paper tape per m²
+
+    TK.calc({
+      id: 'plasterboard', el: '#app',
+      fields: [
+        { k: 'len', label: 'Room length', units: 'length', u: 'm', only: ['m', 'mm', 'ft'], value: '4', half: true },
+        { k: 'wid', label: 'Room width', units: 'length', u: 'm', only: ['m', 'mm', 'ft'], value: '3.5', half: true },
+        { k: 'ht', label: 'Wall height', units: 'length', u: 'm', only: ['m', 'mm', 'ft'], value: '2.4', half: true },
+        { k: 'ceil', type: 'check', label: 'Line the ceiling too', value: true, half: true },
+        { k: 'doors', label: 'Doors', value: '1', half: true },
+        { k: 'windows', label: 'Windows', value: '1', half: true },
+        { k: 'doorA', label: 'Area per door', units: 'area', u: 'm²', only: ['m²', 'ft²'], value: '1.7', half: true, hint: 'A standard door is about 0.82 × 2.04 m' },
+        { k: 'winA', label: 'Area per window', units: 'area', u: 'm²', only: ['m²', 'ft²'], value: '1.5', half: true },
+        { type: 'head', label: 'sheets' },
+        { k: 'sw', type: 'seg', label: 'Sheet width', value: '1200', half: true, choices: [['1200', '1200 mm'], ['1350', '1350 mm']] },
+        { k: 'waste', label: 'Waste allowance', suffix: '%', value: '10', half: true, hint: '10% is usual, 15% for lots of openings or angles' },
+        { k: 'wl', type: 'select', label: 'Wall sheet length', value: '2400', half: true, choices: LENGTHS.map(n => [String(n), n + ' mm']) },
+        { k: 'cl', type: 'select', label: 'Ceiling sheet length', value: '3600', half: true, show: v => v.ceil, choices: LENGTHS.map(n => [String(n), n + ' mm']) },
+        { k: 'fix', type: 'seg', label: 'Fixing', value: 'glue', choices: [['glue', 'adhesive + screws'], ['screw', 'screws only']] },
+        { k: 'cornice', type: 'check', label: 'Work out cornice too', value: true, half: true },
+        { k: 'corl', type: 'select', label: 'Cornice length', value: '4800', half: true, show: v => v.cornice, choices: [['3600', '3600 mm'], ['4200', '4200 mm'], ['4800', '4800 mm'], ['6000', '6000 mm']] },
+      ],
+      compute(v) {
+        if (!(v.len > 0 && v.wid > 0 && v.ht > 0)) return null;
+        const perim = 2 * (v.len + v.wid);
+        const gross = perim * v.ht;
+        const gaps = (Math.max(0, v.doors) || 0) * (v.doorA || 0) + (Math.max(0, v.windows) || 0) * (v.winA || 0);
+        const walls = gross - gaps;
+        if (walls <= 0) return 'The doors and windows take up the whole wall.';
+        const ceiling = v.ceil ? v.len * v.wid : 0;
+        const waste = v.waste > 0 ? v.waste / 100 : 0;
+        const sw = Number(v.sw) / 1000;
+        const wSheet = sw * Number(v.wl) / 1000;
+        const cSheet = sw * Number(v.cl) / 1000;
+        const wN = Math.ceil(walls * (1 + waste) / wSheet - 1e-9);
+        const cN = ceiling ? Math.ceil(ceiling * (1 + waste) / cSheet - 1e-9) : 0;
+        const net = walls + ceiling;
+        const bought = wN * wSheet + cN * cSheet;
+        const size = l => `${v.sw} × ${l} mm`;
+
+        const tiles = [{ label: 'wall sheets', value: TK.fmt(wN, 0), sub: size(v.wl) }];
+        if (ceiling) tiles.push({ label: 'ceiling sheets', value: TK.fmt(cN, 0), sub: size(v.cl) });
+        tiles.push({ label: 'board area', value: TK.fmt(net, 1), unit: 'm²', alt: true, sub: `${TK.fmt(bought, 1)} m² in the sheets you buy` });
+
+        const screws = Math.ceil(net * SCREWS[v.fix] / 10 - 1e-9) * 10;
+        const kg = net * COMPOUND;
+        const tape = net * TAPE;
+        const rows = [
+          ['Walls', `${TK.fmt(gross, 2)} m² − ${TK.fmt(gaps, 2)} m² openings = ${TK.fmt(walls, 2)} m²`],
+        ];
+        if (ceiling) rows.push(['Ceiling', TK.fmt(ceiling, 2) + ' m²']);
+        rows.push(['Waste', `${TK.fmt(waste * 100, 0)}% → ${TK.fmt(net * (1 + waste), 1)} m²`]);
+        rows.push(['—', 'fixing and finishing (rules of thumb)']);
+        rows.push(['Screws', `~${TK.fmt(screws, 0)} (about ${TK.fmt(SCREWS[v.fix] * wSheet, 0)} per ${size(v.wl)} sheet)`]);
+        rows.push(['Jointing compound', `~${TK.fmt(kg, 1)} kg · ${TK.fmt(Math.ceil(kg / 20 - 1e-9), 0)} × 20 kg`]);
+        rows.push(['Paper tape', `~${TK.fmt(tape, 0)} m · ${TK.fmt(Math.ceil(tape / 75 - 1e-9), 0)} × 75 m roll${Math.ceil(tape / 75 - 1e-9) === 1 ? '' : 's'}`]);
+        if (v.cornice) {
+          const cm = perim * 1.1;
+          const pieces = Math.ceil(cm / (Number(v.corl) / 1000) - 1e-9);
+          rows.push(['Cornice', `${TK.fmt(perim, 2)} m + 10% = ${TK.fmt(cm, 1)} m · ${pieces} × ${TK.fmt(Number(v.corl) / 1000, 1)} m lengths`]);
+          tiles.push({ label: 'cornice', value: TK.fmt(cm, 1), unit: 'm', alt: true, sub: `room perimeter ${TK.fmt(perim, 2)} m + 10%` });
+        }
+
+        const notes = [];
+        const rowsHigh = v.ht / sw;
+        if (Math.abs(rowsHigh - Math.round(rowsHigh)) < 0.02) notes.push(`${Math.round(rowsHigh)} sheets of ${v.sw} mm laid on their side cover this wall height with no ripping. Long sheets laid horizontally mean fewer joints.`);
+        notes.push('This is an area count. How you hang the sheets changes the waste: a 4 m wall with 3.6 m sheets leaves offcuts you may not be able to use. Sketch each wall if it matters.');
+        notes.push(`Rules of thumb used: ${SCREWS.glue} screws per m² with stud adhesive, ${SCREWS.screw} with screws only, ${COMPOUND} kg of compound and ${TAPE} m of tape per m² of board. Fixing must follow the board maker\'s guide and AS/NZS 2589. Wet areas need wet-area board.`);
+        return { tiles, rows, notes };
+      },
+    });
+  </script>
+</body>
+</html>

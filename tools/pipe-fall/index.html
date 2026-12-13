@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pipe Fall & Gradient Calculator | yeahlolnice</title>
+  <meta name="description" content="Drainage pipe fall and gradient. Fall over a run, gradient from a measured fall, and conversions between 1:N, percent, mm per metre and degrees. Typical AU minimum grades." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <style>
+    .verdict { margin: 4px 0 18px; padding: 12px 14px; font-size: 12px; line-height: 1.6; border: 1px solid var(--border); border-left: 3px solid var(--accent); background: var(--surface2); }
+    .verdict b { font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+    .verdict.fail { border-left-color: var(--accent2); }
+    .verdict.fail b { color: var(--accent2); }
+    .ref { margin-top: 18px; overflow-x: auto; }
+    .ref .label { display: block; margin-bottom: 6px; }
+    .ref table.out { font-size: 11px; }
+    .ref table.out td.r { color: var(--text); white-space: nowrap; }
+    .ref table.out tr.hl td { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">build & yard</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>pipe <span>fall</span></h1>
+    <p class="desc">Fall and gradient for a <strong>drain, sewer or stormwater pipe</strong>. Work out the drop over a run, the gradient from a drop you measured, or convert between 1:N, %, mm per metre and degrees. Then check it against a typical minimum.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    // typical minimum grades in %, as commonly quoted from AS/NZS 3500. Check the standard and your local rules.
+    const PIPES = {
+      none: ['No check', 0],
+      fix40: ['DN40 / DN50 fixture discharge pipe', 2.5],
+      sew65: ['DN65 sanitary drain', 2.5],
+      sew80: ['DN80 sanitary drain', 1.65],
+      sew100: ['DN100 sanitary (sewer) drain', 1.65],
+      sew125: ['DN125 sanitary drain', 1.25],
+      sew150: ['DN150 sanitary drain', 1.0],
+      sw90: ['DN90 stormwater drain', 1.0],
+      sw100: ['DN100 stormwater drain', 1.0],
+      sw150: ['DN150 stormwater drain', 0.5],
+      ag: ['Subsoil / ag drain', 0.5],
+      gutter: ['Eaves gutter', 0.2],
+    };
+    // code tables quote 1.65% for 1:60, so name the ratios rather than work them out
+    const N = { 2.5: 40, 1.65: 60, 1.25: 80, 1: 100, 0.5: 200, 0.2: 500 };
+    const ratio = pct => '1:' + (N[pct] || TK.fmt(100 / pct, 0));
+    const deg = g => Math.atan(g) * 180 / Math.PI;
+
+    // read the gradient (rise ÷ run) from whichever form is picked
+    function grade(v) {
+      if (v.form === 'ratio') return v.gN > 0 ? 1 / v.gN : NaN;
+      if (v.form === 'pct') return v.gP > 0 ? v.gP / 100 : NaN;
+      if (v.form === 'mm') return v.gM > 0 ? v.gM / 1000 : NaN;
+      return v.gD > 0 && v.gD < 90 ? Math.tan(v.gD * Math.PI / 180) : NaN;
+    }
+
+    function refTable(sel, len) {
+      const head = `<tr><th>pipe (typical minimum)</th><th class="r">1:N</th><th class="r">%</th><th class="r">mm/m</th><th class="r">${len ? 'fall over ' + TK.fmt(len, 2) + ' m' : 'per 10 m'}</th></tr>`;
+      const body = Object.entries(PIPES).filter(([k]) => k !== 'none').map(([k, [name, p]]) =>
+        `<tr${k === sel ? ' class="hl"' : ''}><td>${name}</td><td class="r">${ratio(p)}</td><td class="r">${TK.fmt(p, 2)}</td><td class="r">${TK.fmt(p * 10, 1)}</td><td class="r">${TK.fmt((len || 10) * p * 10, 0)} mm</td></tr>`).join('');
+      return `<div class="ref"><div class="label">typical minimum gradients (AU)</div><table class="out">${head}${body}</table></div>`;
+    }
+
+    function check(v, g) {
+      if (v.pipe === 'none' || !TK.ok(g)) return '';
+      const [name, min] = PIPES[v.pipe];
+      const pass = g * 100 >= min - 1e-9;
+      return `<p class="verdict ${pass ? 'pass' : 'fail'}"><b>${pass ? 'Pass' : 'Too flat'}</b> · ${TK.esc(name)} wants at least ${ratio(min)} (${TK.fmt(min, 2)}%). ${pass ? 'This is ' + TK.fmt(g * 100, 2) + '%.' : 'This is only ' + TK.fmt(g * 100, 2) + '%.'}</p>`;
+    }
+
+    function forms(g) {
+      return [
+        ['Ratio', '1:' + TK.fmt(1 / g, 1)],
+        ['Percent', TK.fmt(g * 100, 3) + '%'],
+        ['mm per metre', TK.fmt(g * 1000, 2) + ' mm/m'],
+        ['Degrees', TK.fmt(deg(g), 3) + '°'],
+      ];
+    }
+
+    TK.calc({
+      id: 'pipe-fall', el: '#app',
+      fields: [
+        { k: 'mode', type: 'seg', label: 'I want', value: 'fall', choices: [['fall', 'the fall (I know the grade)'], ['grade', 'the grade (I know the fall)'], ['conv', 'to convert a grade']] },
+        { k: 'len', label: 'Pipe run', units: 'length', u: 'm', only: ['m', 'mm', 'ft'], value: '12', half: true, show: v => v.mode !== 'conv', hint: 'Horizontal length. At drain slopes the pipe length is the same.' },
+        { k: 'fall', label: 'Fall (drop)', units: 'length', u: 'mm', only: ['mm', 'cm', 'm', 'in'], value: '150', half: true, show: v => v.mode === 'grade', hint: 'Difference in invert level, end to end' },
+        { k: 'form', type: 'seg', label: 'Grade given as', value: 'ratio', show: v => v.mode !== 'grade', choices: [['ratio', '1 : N'], ['pct', '%'], ['mm', 'mm per m'], ['deg', 'degrees']] },
+        { k: 'gN', label: 'Gradient 1 :', value: '60', half: true, show: v => v.mode !== 'grade' && v.form === 'ratio', hint: '1:60 means 1 down for every 60 along' },
+        { k: 'gP', label: 'Gradient', suffix: '%', value: '1.65', half: true, show: v => v.mode !== 'grade' && v.form === 'pct' },
+        { k: 'gM', label: 'Gradient', suffix: 'mm/m', value: '16.5', half: true, show: v => v.mode !== 'grade' && v.form === 'mm' },
+        { k: 'gD', label: 'Gradient', suffix: '°', value: '1', half: true, show: v => v.mode !== 'grade' && v.form === 'deg' },
+        { k: 'depth', label: 'Trench depth at the high end (optional)', units: 'length', u: 'mm', only: ['mm', 'm', 'in'], value: '', half: true, show: v => v.mode === 'fall', hint: 'To the pipe invert. Gives the depth at the low end.' },
+        { type: 'head', label: 'check' },
+        { k: 'pipe', type: 'select', label: 'Check against', value: 'sew100', choices: Object.entries(PIPES).map(([k, [n, p]]) => [k, p ? `${n}: ${ratio(p)} (${TK.fmt(p, 2)}%)` : n]) },
+      ],
+      compute(v) {
+        const notes = ['Minimums shown are typical figures quoted from AS/NZS 3500 (parts 2 and 3). They change with pipe size, what the drain serves and your water authority. Check the standard and local rules before you dig.'];
+        if (v.mode === 'conv') {
+          const g = grade(v);
+          if (!TK.ok(g)) return null;
+          return {
+            tiles: [
+              { label: 'ratio', value: '1:' + TK.fmt(1 / g, 1) },
+              { label: 'percent', value: TK.fmt(g * 100, 2), unit: '%' },
+              { label: 'mm per metre', value: TK.fmt(g * 1000, 1), unit: 'mm/m', alt: true },
+              { label: 'degrees', value: TK.fmt(deg(g), 2), unit: '°', alt: true },
+            ],
+            rows: [['Inches per foot', TK.fmt(g * 12, 3) + ' in/ft'], ['Fall per 10 m', TK.fmt(g * 10000, 0) + ' mm']],
+            html: check(v, g) + refTable(v.pipe, 0),
+            notes,
+          };
+        }
+        if (!(v.len > 0)) return null;
+        if (v.mode === 'fall') {
+          const g = grade(v);
+          if (!TK.ok(g)) return null;
+          const f = v.len * g;
+          const tiles = [
+            { label: 'total fall', value: TK.fmt(f * 1000, 0), unit: 'mm', sub: `${TK.fmt(f / 0.0254, 2)} in · ${TK.fmt(f, 3)} m` },
+            { label: 'grade', value: '1:' + TK.fmt(1 / g, 1), alt: true, sub: `${TK.fmt(g * 100, 2)}% · ${TK.fmt(g * 1000, 1)} mm/m · ${TK.fmt(deg(g), 2)}°` },
+          ];
+          const rows = [['Pipe run', TK.fmt(v.len, 2) + ' m'], ...forms(g)];
+          if (v.depth > 0) {
+            tiles.push({ label: 'depth at low end', value: TK.fmt((v.depth + f) * 1000, 0), unit: 'mm', alt: true, sub: `${TK.fmt(v.depth * 1000, 0)} mm + ${TK.fmt(f * 1000, 0)} mm fall` });
+          }
+          if (v.pipe !== 'none') {
+            const min = PIPES[v.pipe][1];
+            rows.push(['Minimum fall for this run', `${TK.fmt(v.len * min * 10, 0)} mm at ${TK.fmt(min, 2)}% (${ratio(min)})`]);
+          }
+          return { tiles, rows, html: check(v, g) + refTable(v.pipe, v.len), notes };
+        }
+        // grade from a measured fall
+        if (!(v.fall > 0)) return null;
+        const g = v.fall / v.len;
+        if (g >= 1e3) return 'That fall is far more than the run. Check the units.';
+        const rows = [['Pipe run', TK.fmt(v.len, 2) + ' m'], ['Fall', TK.fmt(v.fall * 1000, 0) + ' mm'], ...forms(g)];
+        if (v.pipe !== 'none') {
+          const min = PIPES[v.pipe][1];
+          rows.push(['Minimum fall for this run', `${TK.fmt(v.len * min * 10, 0)} mm at ${TK.fmt(min, 2)}% (${ratio(min)})`]);
+        }
+        return {
+          tiles: [
+            { label: 'grade', value: '1:' + TK.fmt(1 / g, 1), sub: `${TK.fmt(g * 1000, 1)} mm per metre` },
+            { label: 'percent', value: TK.fmt(g * 100, 2), unit: '%', alt: true },
+            { label: 'degrees', value: TK.fmt(deg(g), 2), unit: '°', alt: true },
+          ],
+          rows, html: check(v, g) + refTable(v.pipe, v.len), notes,
+        };
+      },
+    });
+  </script>
+</body>
+</html>

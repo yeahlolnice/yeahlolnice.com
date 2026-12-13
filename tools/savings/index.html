@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Savings & Compound Interest Calculator | yeahlolnice</title>
+  <meta name="description" content="Compound interest calculator. See what regular savings grow to, how much to save each week or month to hit a goal, and how long a goal will take. With inflation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <style>
+    .res .tiles { grid-template-columns: 1fr 1fr; }
+    .res .tile:first-child { grid-column: 1 / -1; }
+    .res .tile:first-child .v { font-size: 38px; }
+    .chart { margin: 18px 0 4px; }
+    .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .chart svg text { font-family: 'DM Mono', monospace; font-size: 10px; fill: #777; }
+    .chart figcaption { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 10px; color: var(--muted); margin-top: 8px; }
+    .chart figcaption span { display: inline-flex; align-items: center; gap: 6px; }
+    .chart figcaption i { display: inline-block; width: 10px; height: 10px; }
+    .chart figcaption i.dash { height: 0; width: 14px; border-top: 2px dashed #e8e8e0; }
+    .chart figcaption .muted { margin-left: auto; }
+    .yby { margin-top: 14px; }
+    .yby summary { cursor: pointer; }
+    .yby table { margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">work & money</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>savings <span>&amp; interest</span></h1>
+    <p class="desc">See what <strong>regular savings grow to</strong> with compound interest, how much you need to put away to hit a goal by a date, or how long a goal will take at the rate you are saving now.</p>
+  </section>
+
+  <main class="stage">
+    <div id="app"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const FREQ = { week: [52, 'week', 'weekly'], fortnight: [26, 'fortnight', 'fortnightly'], month: [12, 'month', 'monthly'], year: [1, 'year', 'yearly'] };
+    const COMP = { daily: 365, monthly: 12, yearly: 1 };
+    // interest rate per deposit period, equivalent to the annual rate compounded m times a year
+    const perRate = (rate, comp, p) => Math.pow(1 + rate / 100 / COMP[comp], COMP[comp] / p) - 1;
+    // balance after n periods, deposits at the end of each period
+    const fv = (P0, D, i, n) => i === 0 ? P0 + D * n : P0 * Math.pow(1 + i, n) + D * (Math.pow(1 + i, n) - 1) / i;
+    const money0 = n => '$' + TK.fmt(Math.round(n), 0);
+    const short = n => n >= 1e6 ? '$' + TK.fmt(n / 1e6, 2) + 'M' : n >= 1e3 ? '$' + TK.fmt(n / 1e3, 1) + 'k' : '$' + TK.fmt(n, 0);
+    const ylen = (periods, p) => { let y = Math.floor(periods / p + 1e-9), m = Math.round((periods / p - y) * 12); if (m === 12) { y++; m = 0; } return [y ? `${y} yr${y === 1 ? '' : 's'}` : '', m ? `${m} mth${m === 1 ? '' : 's'}` : ''].filter(Boolean).join(' ') || '0 mths'; };
+
+    // one row per year (the last one may be part of a year)
+    function schedule(P0, D, i, p, n) {
+      const out = [];
+      for (let y = 1; (y - 1) * p < n; y++) {
+        const k = Math.min(y * p, n);
+        const bal = fv(P0, D, i, k), dep = P0 + D * k;
+        out.push({ t: k / p, bal, dep, int: bal - dep });
+      }
+      return out;
+    }
+
+    function nice(max) {
+      const e = Math.pow(10, Math.floor(Math.log10(max))), f = max / e;
+      return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e;
+    }
+    function chart(rows, infl) {
+      if (!rows.length) return '';
+      const W = 420, H = 210, L = 44, R = 6, T = 10, B = 22;
+      const top = nice(Math.max(...rows.map(r => r.bal)) || 1);
+      const n = rows.length, slot = (W - L - R) / n, bw = Math.max(1, slot * (n > 40 ? 0.85 : 0.7));
+      const y = v => T + (H - T - B) * (1 - v / top);
+      let g = '';
+      for (let k = 0; k <= 4; k++) {
+        const v = top * k / 4, yy = y(v).toFixed(1);
+        g += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="#2a2a2a" stroke-width="1"/><text x="${L - 6}" y="${(+yy + 3.5).toFixed(1)}" text-anchor="end">${short(v)}</text>`;
+      }
+      const step = Math.ceil(n / 8);
+      let bars = '', line = '';
+      rows.forEach((r, k) => {
+        const x = L + slot * k + (slot - bw) / 2, dep = Math.min(r.dep, r.bal);
+        bars += `<rect x="${x.toFixed(1)}" y="${y(dep).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(0) - y(dep)).toFixed(1)}" fill="#4a4a46"/>`;
+        if (r.bal > dep) bars += `<rect x="${x.toFixed(1)}" y="${y(r.bal).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y(dep) - y(r.bal)).toFixed(1)}" fill="#c8f04b"/>`;
+        bars += `<title>year ${TK.fmt(r.t, 2)}: ${money0(r.bal)}</title>`;
+        if ((k + 1) % step === 0 || k === n - 1 && n <= 8) bars += `<text x="${(x + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${TK.fmt(r.t, 1)}</text>`;
+        if (infl > 0) line += `${k ? 'L' : 'M'}${(x + bw / 2).toFixed(1)},${y(r.bal / Math.pow(1 + infl, r.t)).toFixed(1)}`;
+      });
+      const real = line ? `<path d="${line}" fill="none" stroke="#e8e8e0" stroke-width="1.5" stroke-dasharray="4 3"/>` : '';
+      return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="balance by year">${g}${bars}${real}</svg>
+        <figcaption><span><i style="background:#4a4a46"></i>what you put in</span><span><i style="background:#c8f04b"></i>interest</span>${real ? '<span><i class="dash"></i>balance in today\'s dollars</span>' : ''}<span class="muted">years →</span></figcaption></figure>`;
+    }
+    function table(rows, infl) {
+      return `<details class="yby"><summary class="label">year by year</summary><table class="out"><tr><th>year</th><th class="r">put in</th><th class="r">interest</th><th class="r">balance</th>${infl > 0 ? '<th class="r">today\'s $</th>' : ''}</tr>${
+        rows.map(r => `<tr><td>${TK.fmt(r.t, 2)}</td><td class="r">${money0(r.dep)}</td><td class="r">${money0(r.int)}</td><td class="r"><b>${money0(r.bal)}</b></td>${infl > 0 ? `<td class="r">${money0(r.bal / Math.pow(1 + infl, r.t))}</td>` : ''}</tr>`).join('')}</table></details>`;
+    }
+
+    TK.calc({
+      id: 'savings', el: '#app',
+      fields: [
+        { k: 'mode', type: 'seg', label: 'Work out', value: 'grow', choices: [['grow', 'what it grows to'], ['goal', 'deposit to hit a goal'], ['time', 'time to a goal']] },
+        { k: 'target', label: 'Savings goal', value: '50000', show: v => v.mode !== 'grow' },
+        { k: 'start', label: 'Starting amount', value: '10000', half: true },
+        { k: 'dep', label: 'Regular deposit', value: '200', half: true, show: v => v.mode !== 'goal' },
+        { k: 'freq', type: 'select', label: 'Deposit every', value: 'month', half: true, choices: [['week', 'week'], ['fortnight', 'fortnight'], ['month', 'month'], ['year', 'year']] },
+        { k: 'years', label: 'For', suffix: 'years', value: '10', half: true, show: v => v.mode !== 'time' },
+        { k: 'rate', label: 'Interest rate', suffix: '% p.a.', value: '5', half: true },
+        { k: 'comp', type: 'seg', label: 'Interest compounds', value: 'monthly', half: true, choices: [['daily', 'daily'], ['monthly', 'monthly'], ['yearly', 'yearly']] },
+        { k: 'infl', label: 'Inflation (optional)', suffix: '% p.a.', value: '', placeholder: 'e.g. 3', half: true, hint: 'Shows what the money is worth in today\'s dollars' },
+      ],
+      compute(v) {
+        const [p, per, ly] = FREQ[v.freq];
+        const P0 = TK.ok(v.start) && v.start > 0 ? v.start : 0;
+        if (!(v.rate >= 0) || v.rate > 100) return v.rate > 100 ? 'That interest rate looks a bit optimistic. Try something under 100%.' : null;
+        const i = perRate(v.rate, v.comp, p);
+        const infl = TK.ok(v.infl) && v.infl > 0 ? v.infl / 100 : 0;
+        const today = (amt, yrs) => infl ? ` · ${money0(amt / Math.pow(1 + infl, yrs))} in today's dollars` : '';
+        const notes = [
+          `Deposits go in at the end of each ${per}. When deposits and compounding don't line up, interest is worked out at the equivalent rate per ${per} (${TK.fmt(i * 100, 4)}%). That rate stays the same the whole time.`,
+          'No tax, fees or bonus-interest conditions. Interest on savings counts as taxable income in Australia, so the real number is a bit lower.',
+        ];
+        let n, D, rows = [], tiles = [], extra = [];
+        if (v.mode === 'grow') {
+          D = TK.ok(v.dep) && v.dep > 0 ? v.dep : 0;
+          if (!(v.years > 0)) return null;
+          if (v.years > 100) return 'Keep it to 100 years or less.';
+          n = Math.round(v.years * p);
+          if (!n) return null;
+          const bal = fv(P0, D, i, n), dep = P0 + D * n;
+          tiles = [
+            { label: `balance after ${TK.fmt(n / p, 2)} yrs`, value: money0(bal), sub: infl ? `${money0(bal / Math.pow(1 + infl, n / p))} in today's dollars` : `${TK.money(bal)}` },
+            { label: 'you put in', value: money0(dep), alt: true, sub: `${money0(P0)} start + ${TK.fmt(n, 0)} × ${TK.money(D)}` },
+            { label: 'interest earned', value: money0(bal - dep), sub: dep > 0 ? `${TK.fmt((bal - dep) / bal * 100, 1)}% of the final balance` : '' },
+          ];
+        } else {
+          const Tg = v.target;
+          if (!(Tg > 0)) return null;
+          if (P0 >= Tg) return 'Your starting amount is already at or past the goal. Nice.';
+          if (v.mode === 'goal') {
+            if (!(v.years > 0)) return null;
+            if (v.years > 100) return 'Keep it to 100 years or less.';
+            n = Math.round(v.years * p);
+            if (!n) return null;
+            const g = Math.pow(1 + i, n);
+            D = i === 0 ? (Tg - P0) / n : (Tg - P0 * g) * i / (g - 1);
+            if (D <= 0) {
+              D = 0;
+              const k = Math.ceil(Math.log(Tg / P0) / Math.log(1 + i) - 1e-9);
+              tiles = [{ label: 'deposit needed', value: '$0', sub: `your ${money0(P0)} gets there on interest alone in about ${ylen(k, p)}` }];
+            } else {
+              tiles = [
+                { label: `deposit each ${per}`, value: TK.money(D), sub: `${n} deposits over ${TK.fmt(n / p, 2)} yrs` },
+                { label: 'you put in', value: money0(P0 + D * n), alt: true, sub: `${money0(P0)} start + ${TK.fmt(n, 0)} × ${TK.money(D)}` },
+                { label: 'interest does the rest', value: money0(Tg - P0 - D * n) },
+              ];
+            }
+            if (infl) extra.push(['Your goal in today\'s dollars', money0(Tg / Math.pow(1 + infl, n / p))]);
+            if (D > 0) extra.push([`Same goal, deposits per week / fortnight / month`, ['week', 'fortnight', 'month'].map(f => {
+              const q = FREQ[f][0], j = perRate(v.rate, v.comp, q), m = Math.round(v.years * q), gg = Math.pow(1 + j, m);
+              const d = j === 0 ? (Tg - P0) / m : (Tg - P0 * gg) * j / (gg - 1);
+              return m ? TK.money(Math.max(0, d)) : '–';
+            }).join(' / ')]);
+          } else {
+            D = TK.ok(v.dep) && v.dep > 0 ? v.dep : 0;
+            let nn;
+            if (i === 0) nn = D > 0 ? (Tg - P0) / D : Infinity;
+            else if (D === 0 && P0 === 0) nn = Infinity;
+            else nn = Math.log((Tg + D / i) / (P0 + D / i)) / Math.log(1 + i);
+            if (!isFinite(nn)) return 'With nothing going in and nothing to earn interest on, you will never get there. Add a deposit or a starting amount.';
+            n = Math.max(1, Math.ceil(nn - 1e-9));
+            if (n > 100 * p) return `At that rate it takes more than 100 years. Try a bigger deposit.`;
+            const bal = fv(P0, D, i, n);
+            tiles = [
+              { label: 'time to the goal', value: ylen(n, p), sub: `${n} ${ly} deposit${n === 1 ? '' : 's'}` },
+              { label: 'you put in', value: money0(P0 + D * n), alt: true, sub: `${money0(P0)} start + ${TK.fmt(n, 0)} × ${TK.money(D)}` },
+              { label: 'interest earned', value: money0(bal - P0 - D * n), sub: `balance then ${money0(bal)}` },
+            ];
+            if (infl) extra.push(['Your goal in today\'s dollars by then', money0(Tg / Math.pow(1 + infl, n / p))]);
+          }
+        }
+        rows = schedule(P0, D, i, p, n);
+        const last = rows[rows.length - 1];
+        const summary = [
+          ['Interest rate', `${TK.fmt(v.rate, 3)}% a year, compounded ${v.comp}`],
+          ['Effective annual rate', `${TK.fmt((Math.pow(1 + i, p) - 1) * 100, 3)}%`],
+          ...extra,
+        ];
+        if (infl) summary.push(['Real growth after inflation', `${TK.fmt(((Math.pow(1 + i, p)) / (1 + infl) - 1) * 100, 2)}% a year`]);
+        const text = [document.title.split('|')[0].trim(), ...tiles.map(t => `${t.label}: ${t.value}${t.sub ? ' (' + t.sub + ')' : ''}`), ...summary.map(r => `${r[0]}: ${r[1]}`), '',
+          ['Year', 'Put in', 'Interest', 'Balance'].join('\t'), ...rows.map(r => [TK.fmt(r.t, 2), r.dep.toFixed(2), r.int.toFixed(2), r.bal.toFixed(2)].join('\t'))].join('\n');
+        return { tiles, rows: summary, html: chart(rows, infl) + table(rows, infl), notes, text };
+      },
+    });
+  </script>
+</body>
+</html>

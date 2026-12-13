@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bill Splitter | yeahlolnice</title>
+  <meta name="description" content="Split a restaurant bill evenly or by what each person ordered. Shared dishes, service charges, tips and discounts handled, and the amounts add up to the cent." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <style>
+    #even .tool > .panel:first-child, #itemised .stack > .panel:first-child { border-top-left-radius: 0; }
+    .pp { display: flex; gap: 6px; margin-bottom: 6px; }
+    .pp input { flex: 1; }
+    .scrollx { overflow-x: auto; }
+    .bi td, .bi th { padding: 5px 3px; vertical-align: middle; }
+    .bi th { white-space: nowrap; }
+    .bi td input[type=text] { padding: 7px 7px; font-size: 13px; min-width: 110px; }
+    .bi td input.pr { width: 80px; min-width: 70px; text-align: right; }
+    .bi .c { text-align: center; }
+    .bi th.c { max-width: 70px; overflow: hidden; text-overflow: ellipsis; }
+    .bi input[type=checkbox] { accent-color: var(--accent); width: 17px; height: 17px; cursor: pointer; }
+    .who .li { font-size: 10px; margin-top: 3px; line-height: 1.5; }
+    .who b.owe { color: var(--accent); font-size: 14px; }
+    .who { margin-top: 18px; }
+    .dm { flex-wrap: nowrap; margin-left: 2px; }
+    .dm button { padding: 8px 9px; }
+    .tool > .stack > .panel:first-child { border-radius: 0 0 0 0; }
+    .tool > .stack > .panel:last-child { border-radius: 0 0 0 var(--radius); }
+    @media (max-width: 800px) {
+      .tool > .stack > .panel:last-child { border-radius: 0; }
+    }
+    @media (max-width: 600px) {
+      .bi td input[type=text] { min-width: 96px; padding: 7px 5px; }
+      .bi td input.pr { width: 62px; min-width: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">work & money</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>bill <span>splitter</span></h1>
+    <p class="desc">Split it <strong>evenly</strong>, or <strong>by who had what</strong> with shared dishes, surcharges and discounts spread fairly. Every share adds up to the bill, to the cent.</p>
+  </section>
+
+  <main class="stage">
+    <div id="tabs"></div>
+    <div id="even"></div>
+    <div id="itemised">
+      <div class="tool">
+        <div class="stack">
+          <div class="panel">
+            <h3>people<span class="spacer"></span><button class="btn small" id="addp">+ person</button></h3>
+            <div id="people"></div>
+          </div>
+          <div class="panel">
+            <h3>items<span class="spacer"></span><button class="btn small" id="addi">+ item</button></h3>
+            <div id="items" class="scrollx"></div>
+            <p class="notes">Tick everyone who shared each item. Shared items are split evenly between them.</p>
+          </div>
+          <div class="panel" id="extras">
+            <h3>extras<span class="spacer"></span><button class="btn small" id="demo">example</button><button class="btn small" id="clear">clear</button></h3>
+            <div class="fields">
+              <div class="field half"><label for="b-svc">Service / surcharge</label><div class="combo"><input id="b-svc" type="text" inputmode="decimal" data-k="svc" placeholder="0"><span class="suffix">%</span></div>
+                <div class="hint">Sunday and public holiday surcharges are often 10–15%.</div></div>
+              <div class="field half"><label for="b-tip">Tip</label><div class="combo"><input id="b-tip" type="text" inputmode="decimal" data-k="tip" placeholder="0"><span class="suffix">%</span></div>
+                <div class="hint">Worked out on the bill after any discount.</div></div>
+              <div class="field"><label for="b-disc">Discount</label><div class="combo"><input id="b-disc" type="text" inputmode="decimal" data-k="disc" placeholder="0">
+                <div class="seg dm"><button type="button" data-dm="$">$ off</button><button type="button" data-dm="%">% off</button></div></div>
+                <div class="hint">Voucher, happy hour or Entertainment card. Taken off before the surcharge and tip.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel"><h3>who owes what<span class="spacer"></span><button class="btn small" id="icopy">copy</button></h3><div id="ires" aria-live="polite"></div></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    const $ = s => document.querySelector(s);
+    const esc = TK.esc;
+    const C = n => Math.round(n * 100);          // dollars → cents
+    const M = c => TK.money(c / 100);            // cents → $x.xx
+
+    /** Split `total` cents in proportion to `weights` so the parts add up exactly.
+     *  Largest remainder: everyone gets the whole cents they are owed, leftover cents go to the
+     *  biggest fractions first, ties to whoever is earlier in the list. */
+    function allocate(total, weights) {
+      const W = weights.reduce((a, b) => a + b, 0);
+      if (!(W > 0)) return weights.map(() => 0);
+      const exact = weights.map(w => total * w / W);
+      const base = exact.map(x => Math.floor(x + 1e-9));
+      let left = total - base.reduce((a, b) => a + b, 0);
+      const order = exact.map((x, i) => [x - base[i], i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+      for (let j = 0; left > 0; j = (j + 1) % order.length, left--) base[order[j][1]]++;
+      for (let j = order.length - 1; left < 0; j = (j + order.length - 1) % order.length, left++) base[order[j][1]]--; // float safety
+      return base;
+    }
+
+    // ── even split ──
+    TK.calc({
+      id: 'bill-even', el: '#even', inputsTitle: 'the bill', resultsTitle: 'each person pays',
+      fields: [
+        { k: 'total', label: 'Bill total', suffix: '$', value: '187.40', half: true },
+        { k: 'n', label: 'People', value: '4', half: true },
+        { k: 'tipq', type: 'seg', label: 'Tip', value: '0', choices: [['0', 'none'], ['10', '10%'], ['15', '15%'], ['20', '20%'], ['c', 'other']],
+          hint: 'Tipping is optional in Australia. 10% is generous for good service. In the US 15–20% is expected.' },
+        { k: 'tipc', label: 'Custom tip', suffix: '%', value: '12.5', half: true, show: v => v.tipq === 'c' },
+        { k: 'round', type: 'seg', label: 'Round each share', value: 'cent', choices: [['cent', 'to the cent'], ['1', 'up to $1'], ['5', 'up to $5']] },
+      ],
+      compute(v) {
+        const n = Math.round(v.n);
+        if (!(v.total > 0) || !(n >= 1)) return null;
+        if (n > 1000) return 'That is a lot of people. Try fewer than 1,000.';
+        const tipPct = v.tipq === 'c' ? v.tipc : Number(v.tipq);
+        if (!(tipPct >= 0)) return 'Tip has to be zero or more.';
+        const bill = C(v.total), tip = C(v.total * tipPct / 100), all = bill + tip;
+        const rows = [['Bill', M(bill)]];
+        if (tip) rows.push([`Tip (${TK.fmt(tipPct, 2)}%)`, M(tip)]);
+        rows.push(['Total to pay', M(all), true]);
+        const notes = [];
+        let tiles;
+        if (v.round === 'cent') {
+          const each = Math.floor(all / n), extra = all - each * n;
+          tiles = [{ label: 'per person', value: M(extra ? each + 1 : each), sub: extra ? `${extra} ${extra === 1 ? 'person pays' : 'people pay'} ${M(each + 1)}, ${n - extra} pay ${M(each)}` : `${n} × ${M(each)} = ${M(all)}` }];
+          if (extra) notes.push(`${M(all)} doesn't divide evenly by ${n}, so the odd ${extra === 1 ? 'cent goes' : 'cents go'} to the first ${extra === 1 ? 'person' : extra + ' people'}. Shares add up to exactly ${M(all)}.`);
+        } else {
+          const step = Number(v.round) * 100;
+          const each = Math.ceil(all / n / step - 1e-9) * step, got = each * n;
+          tiles = [{ label: 'per person', value: M(each), sub: `rounded up from ${M(all / n)}` }];
+          rows.push(['Collected', M(got)], ['Over the bill', M(got - all)]);
+          notes.push(`${n} × ${M(each)} = ${M(got)}. The extra ${M(got - all)} can go on the tip or back to whoever pays the card.`);
+        }
+        tiles.push({ label: 'total to pay', value: M(all), alt: true, sub: tip ? `includes ${M(tip)} tip` : 'no tip' });
+        return { tiles, rows, notes };
+      },
+    });
+
+    // ── itemised ──
+    const KEY = 'tk.bill';
+    let uid = 1;
+    const nid = () => 'x' + (uid++);
+    function demo() {
+      const p = ['Alex', 'Sam', 'Jo'].map(name => ({ id: nid(), name }));
+      const all = p.map(x => x.id);
+      return {
+        people: p,
+        items: [
+          { id: nid(), name: 'Garlic bread', price: '12', who: all },
+          { id: nid(), name: 'Margherita pizza', price: '26', who: all },
+          { id: nid(), name: 'Steak frites', price: '42', who: [p[0].id] },
+          { id: nid(), name: 'Mushroom risotto', price: '31', who: [p[1].id] },
+          { id: nid(), name: 'Caesar salad', price: '24', who: [p[2].id] },
+          { id: nid(), name: 'Bottle of shiraz', price: '58', who: [p[0].id, p[1].id] },
+        ],
+        svc: '', tip: '', disc: '', discMode: '$',
+      };
+    }
+    let st = TK.load(KEY, null);
+    if (!st || !Array.isArray(st.people) || !Array.isArray(st.items)) st = demo();
+    // keep new ids clear of saved ones
+    [...st.people, ...st.items].forEach(x => { const m = /^x(\d+)$/.exec(x.id); if (m) uid = Math.max(uid, +m[1] + 1); });
+
+    const pname = (p, i) => (p.name || '').trim() || `Person ${i + 1}`;
+
+    function draw() {
+      $('#people').innerHTML = st.people.map((p, i) => `<div class="pp" data-p="${p.id}">
+          <input type="text" data-k="name" value="${esc(p.name)}" placeholder="Person ${i + 1}" aria-label="Name">
+          <button class="btn small" data-del-p title="remove" aria-label="remove person">×</button></div>`).join('');
+      const heads = st.people.map((p, i) => `<th class="c" data-ph="${p.id}">${esc(pname(p, i))}</th>`).join('');
+      $('#items').innerHTML = `<table class="out bi"><tr><th>item</th><th class="r">price</th>${heads}<th></th></tr>
+        ${st.items.map(it => `<tr data-i="${it.id}">
+          <td><input type="text" data-k="name" value="${esc(it.name)}" placeholder="Item"></td>
+          <td><input type="text" inputmode="decimal" data-k="price" value="${esc(it.price)}" placeholder="0.00" class="pr"></td>
+          ${st.people.map((p, i) => `<td class="c"><input type="checkbox" data-who="${p.id}" ${it.who.includes(p.id) ? 'checked' : ''} aria-label="${esc(pname(p, i))} shared this"></td>`).join('')}
+          <td class="c"><button class="btn small" data-del-i aria-label="remove item">×</button></td></tr>`).join('')}
+      </table>`;
+      const ex = $('#extras');
+      ex.querySelectorAll('input[data-k]').forEach(inp => inp.value = st[inp.dataset.k] ?? '');
+      ex.querySelectorAll('[data-dm]').forEach(b => b.classList.toggle('on', b.dataset.dm === st.discMode));
+      calc();
+    }
+
+    function calc() {
+      TK.save(KEY, st);
+      // live header names
+      st.people.forEach((p, i) => { const th = document.querySelector(`[data-ph="${p.id}"]`); if (th) th.textContent = pname(p, i); });
+      const out = $('#ires');
+      const n = st.people.length;
+      if (!n) { out.innerHTML = '<p class="empty">Add at least one person.</p>'; out.dataset.text = ''; return; }
+      const ids = st.people.map(p => p.id);
+      const share = Object.fromEntries(ids.map(id => [id, 0]));
+      const lines = Object.fromEntries(ids.map(id => [id, []]));
+      let sub = 0, orphan = 0, bad = 0;
+      st.items.forEach(it => {
+        const price = TK.num(it.price);
+        if (!TK.ok(price) || price === 0) { if (String(it.price).trim()) bad++; return; }
+        let who = it.who.filter(id => ids.includes(id));
+        if (!who.length) { who = ids; orphan++; }
+        sub += price;
+        who.forEach(id => { share[id] += price / who.length; lines[id].push((it.name || 'item').trim() + (who.length > 1 ? ` (1/${who.length})` : '')); });
+      });
+      if (!(sub > 0)) { out.innerHTML = '<p class="empty">Add some items with prices.</p>'; out.dataset.text = ''; return; }
+      const d = Math.max(0, TK.num(st.disc) || 0);
+      const disc = Math.min(sub, st.discMode === '%' ? sub * Math.min(d, 100) / 100 : d);
+      const after = sub - disc;
+      const svcPct = Math.max(0, TK.num(st.svc) || 0), tipPct = Math.max(0, TK.num(st.tip) || 0);
+      const svc = after * svcPct / 100, tip = after * tipPct / 100;
+      // round the bill parts to cents first, then the people's shares to match
+      const cSub = C(sub), cDisc = C(disc), cSvc = C(svc), cTip = C(tip);
+      const total = cSub - cDisc + cSvc + cTip;
+      const owe = allocate(total, ids.map(id => share[id]));
+
+      const hasX = !!(cDisc || cSvc || cTip);
+      const rowsHtml = st.people.map((p, i) => {
+        const s = share[p.id];
+        const extra = owe[i] - C(s);
+        return `<tr><td style="color:var(--text)">${esc(pname(p, i))}<div class="muted li">${esc(lines[p.id].join(', ') || 'nothing')}</div></td>
+          <td class="r">${M(C(s))}</td>${hasX ? `<td class="r muted">${extra ? (extra > 0 ? '+' : '−') + M(Math.abs(extra)) : '–'}</td>` : ''}
+          <td class="r"><b class="owe">${M(owe[i])}</b></td></tr>`;
+      }).join('');
+      const sumRows = [['Items', M(cSub)]];
+      if (cDisc) sumRows.push([`Discount${st.discMode === '%' ? ` (${TK.fmt(Math.min(d, 100), 2)}%)` : ''}`, '−' + M(cDisc)]);
+      if (cSvc) sumRows.push([`Service / surcharge (${TK.fmt(svcPct, 2)}%)`, M(cSvc)]);
+      if (cTip) sumRows.push([`Tip (${TK.fmt(tipPct, 2)}%)`, M(cTip)]);
+      sumRows.push(['Total', M(total), true]);
+      const check = owe.reduce((a, b) => a + b, 0);
+      const notes = [];
+      if (orphan) notes.push(`${orphan} item${orphan > 1 ? 's have' : ' has'} nobody ticked, so ${orphan > 1 ? 'they are' : 'it is'} split between everyone.`);
+      if (bad) notes.push(`${bad} price${bad > 1 ? 's' : ''} couldn't be read and ${bad > 1 ? 'are' : 'is'} left out.`);
+      if (cDisc || cSvc || cTip) notes.push('Discounts, surcharges and tips are shared in proportion to what each person ordered, so the big spender pays the big share of the tip.');
+      notes.push(`Shares add up to ${M(check)}. Any odd cents from rounding go to the largest fractions, then to whoever is higher in the list.`);
+
+      out.innerHTML = TK.renderOut({
+        tiles: [
+          { label: 'total bill', value: M(total), sub: `${n} ${n === 1 ? 'person' : 'people'} · ${st.items.length} item${st.items.length === 1 ? '' : 's'}` },
+          { label: 'even split would be', value: M(Math.ceil(total / n)), alt: true, sub: 'per person, for comparison' },
+        ],
+        rows: sumRows,
+        html: `<table class="out who"><tr><th>person</th><th class="r">items</th>${hasX ? '<th class="r">extras</th>' : ''}<th class="r">owes</th></tr>${rowsHtml}</table>`,
+        notes,
+      });
+      const text = ['Bill split', ...sumRows.map(r => `${r[0]}: ${r[1]}`), '',
+        ...st.people.map((p, i) => `${pname(p, i)}: ${M(owe[i])}  (${lines[p.id].join(', ') || 'nothing'})`)].join('\n');
+      out.dataset.text = text;
+    }
+
+    // events
+    $('#people').addEventListener('input', e => {
+      const p = st.people.find(x => x.id === e.target.closest('[data-p]').dataset.p);
+      p.name = e.target.value; calc();
+    });
+    $('#people').addEventListener('click', e => {
+      if (!e.target.closest('[data-del-p]')) return;
+      const id = e.target.closest('[data-p]').dataset.p;
+      st.people = st.people.filter(x => x.id !== id);
+      st.items.forEach(it => it.who = it.who.filter(w => w !== id));
+      draw();
+    });
+    $('#items').addEventListener('input', e => {
+      const it = st.items.find(x => x.id === e.target.closest('[data-i]').dataset.i);
+      if (e.target.dataset.who) {
+        const w = e.target.dataset.who;
+        it.who = e.target.checked ? [...new Set([...it.who, w])] : it.who.filter(x => x !== w);
+      } else it[e.target.dataset.k] = e.target.value;
+      calc();
+    });
+    $('#items').addEventListener('click', e => {
+      if (!e.target.closest('[data-del-i]')) return;
+      const id = e.target.closest('[data-i]').dataset.i;
+      st.items = st.items.filter(x => x.id !== id); draw();
+    });
+    $('#addp').onclick = () => {
+      const p = { id: nid(), name: '' };
+      st.people.push(p);
+      draw();
+      document.querySelector(`[data-p="${p.id}"] input`).focus();
+    };
+    $('#addi').onclick = () => {
+      const it = { id: nid(), name: '', price: '', who: st.people.map(p => p.id) };
+      st.items.push(it);
+      draw();
+      document.querySelector(`[data-i="${it.id}"] input`).focus();
+    };
+    $('#extras').addEventListener('input', e => { if (e.target.dataset.k) { st[e.target.dataset.k] = e.target.value; calc(); } });
+    $('#extras').addEventListener('click', e => { const b = e.target.closest('[data-dm]'); if (b) { st.discMode = b.dataset.dm; draw(); } });
+    $('#clear').onclick = () => { st = { people: [{ id: nid(), name: '' }, { id: nid(), name: '' }], items: [], svc: '', tip: '', disc: '', discMode: '$' }; draw(); };
+    $('#demo').onclick = () => { st = demo(); draw(); };
+    $('#icopy').onclick = () => { if ($('#ires').dataset.text) TK.copy($('#ires').dataset.text, 'Split copied'); };
+
+    draw();
+    TK.tabs('#tabs', [['even', 'even split'], ['items', 'itemised']], 'bill', k => {
+      $('#even').style.display = k === 'even' ? '' : 'none';
+      $('#itemised').style.display = k === 'items' ? '' : 'none';
+    });
+  </script>
+</body>
+</html>
