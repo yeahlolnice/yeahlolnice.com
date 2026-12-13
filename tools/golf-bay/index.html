@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Golf Simulator Bay Fit Planner | yeahlolnice</title>
+  <meta name="description" content="Will a golf simulator fit in your shed or garage? Enter the room, roof beams and golfers to check driver swing clearance, where to put the ball and launch monitor, and the biggest impact screen that fits under a gable roof." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <link rel="stylesheet" href="/tools/shared/theme.css?v=1" />
+  <script src="/tools/shared/theme.js?v=1"></script>
+  <style>
+    .views { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 22px; }
+    .views figure { margin: 0; min-width: 0; }
+    .views figure.wide { grid-column: 1 / -1; }
+    .views figcaption { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .views svg { width: 100%; height: auto; display: block; max-height: 60vh; }
+    .views svg text { font-family: 'DM Mono', monospace; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 11px; color: var(--muted); margin-top: 14px; }
+    .legend i { display: inline-block; width: 14px; height: 10px; vertical-align: middle; margin-right: 6px; }
+    #warn { margin-top: 14px; display: grid; gap: 6px; }
+    #warn div { border-left: 3px solid var(--accent2); background: var(--surface2); padding: 9px 12px; font-size: 12px; line-height: 1.6; }
+    #warn div.ok { border-left-color: var(--accent); }
+    #warn div.meh { border-left-color: var(--gold); }
+    .sample { font-size: 11px; color: var(--muted); margin-top: 10px; }
+    .mt { margin-top: 2px; }
+    @media (max-width: 700px) { .views { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">golf sim shed</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>golf bay <span>fit</span></h1>
+    <p class="desc">Will a <strong>golf simulator fit in your shed</strong>? Put in the room, its roof beams and the tallest golfer. It checks a full driver swing against the ceiling and every beam, finds the best spot for the ball and launch monitor, and sizes the biggest screen that fits under the roof.</p>
+  </section>
+
+  <main class="stage">
+    <section id="stage">
+      <div class="panel">
+        <div class="views">
+          <figure><figcaption>from above · screen at the top</figcaption><svg id="plan" role="img" aria-label="Floor plan of the golf bay"></svg></figure>
+          <figure><figcaption>standing behind the golfer, looking at the screen</figcaption><svg id="endv" role="img" aria-label="End view of the room and screen"></svg></figure>
+          <figure class="wide"><figcaption>side on, through the golfer · screen on the left</figcaption><svg id="side" role="img" aria-label="Side view of the swing under the roof beams"></svg></figure>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--accent);opacity:.35"></i>swing space</span>
+          <span><i style="background:var(--cyan)"></i>screen</span>
+          <span><i style="background:var(--gold)"></i>launch monitor</span>
+          <span><i style="background:var(--muted)"></i>posts &amp; roof beams</span>
+          <span><i style="background:var(--accent2)"></i>too tight</span>
+        </div>
+        <div id="warn"></div>
+        <p class="sample" id="samplenote">The numbers loaded first are an example 6 × 9 m steel shed. Change them to yours.</p>
+      </div>
+    </section>
+
+    <div class="mt" id="calc"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=2"></script>
+  <script>
+{
+const $ = s => document.querySelector(s);
+const { fmt, ok, esc } = TK;
+const mm = n => ok(n) ? fmt(Math.round(n), 0) : '–';
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const PHI = { flat: 48, normal: 55, upright: 62 };       // how high the club climbs at the top / finish
+const CLUBS = [['3 wood', 43], ['Hybrid', 40.5], ['5 iron', 38], ['7 iron', 37], ['Wedge', 35.5]];
+const AR = { '4:3': 4 / 3, '16:10': 1.6, '16:9': 16 / 9 };
+const IDEAL_D = 3300;                                     // sweet spot for ball to screen
+const before = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i]; return false; };
+
+if (localStorage.getItem('tk.golf-bay')) $('#samplenote').hidden = true;
+
+/* ---------- the model ---------- */
+function build(v) {
+  const n = (x, d) => ok(x) ? x : d;
+  const W = v.W, L = v.L, eave = v.eave;
+  if (!(W >= 1500 && L >= 1500 && eave >= 1500)) return null;
+  const apex = Math.max(n(v.apex, eave), eave);
+  const wl = Math.max(0, n(v.wl, 0)), Wi = W - 2 * wl, Li = L - 2 * wl;
+  if (Wi < 1000 || Li < 1000) return 'The lining eats the whole room. Check the wall lining depth.';
+  const ct = v.ceil === 'none' ? 0 : Math.max(0, n(v.ct, 0));
+  const raf = Math.max(0, n(v.raf, 0)), col = Math.max(0, n(v.col, 0));
+  // x runs across the room from the left lining face (looking at the screen), y from the screen-end lining face
+  const purl = x => eave + (apex - eave) * Math.max(0, 1 - Math.abs(x + wl - W / 2) / (W / 2));
+  const ceilAt = x => { let c = purl(x) - ct; if (v.ceil === 'flat' && ok(v.flat)) c = Math.min(c, v.flat); return c; };
+  const beamAt = x => Math.min(ceilAt(x), purl(x) - raf);
+  const low = (f, a, b) => { a = clamp(a, 0, Wi); b = clamp(b, 0, Wi); let m = Infinity; for (let i = 0; i <= 24; i++) m = Math.min(m, f(a + (b - a) * i / 24)); return m; };
+  const inner = String(v.raw.frames || '').split(/[,;\s]+/).map(parseFloat).filter(f => isFinite(f) && f > wl && f < L - wl).map(f => f - wl);
+  const frames = [...new Set([0, ...inner.map(Math.round), Li])].sort((a, b) => a - b);
+
+  const H = clamp(n(v.H, 1800), 1000, 2300), club = clamp(n(v.club, 45.5), 30, 50) * 25.4;
+  const phi = PHI[v.swing] * Math.PI / 180, margin = Math.max(0, n(v.margin, 0));
+  const sh = 0.818 * H;                                    // shoulder height
+  const R = c => 0.40 * H + c;                             // shoulder to clubhead
+  const peak = c => sh + R(c) * Math.sin(phi);
+  // highest the club gets at distance d along the target line from the golfer
+  const env = (c, d) => { d = Math.abs(d); const r = R(c); if (d >= r) return -Infinity; return d <= r * Math.cos(phi) ? sh + d * Math.tan(phi) : sh + Math.sqrt(r * r - d * d); };
+  const off = 0.22 * H + 0.47 * club;                      // ball line to the golfer's middle at address
+  const G = off + 0.5 * R(club);                           // ball to the wall on the golfer's side
+  const F = Math.max(0, n(v.far, 900));
+
+  // across the room: the range the ball may sit in
+  const need = v.hand === 'both' ? 2 * G : G + F;
+  let bxLo, bxHi;
+  if (v.hand === 'both') bxLo = bxHi = Wi / 2;
+  else if (need > Wi) bxLo = bxHi = v.hand === 'left' ? Wi * F / need : Wi * G / need;
+  else if (v.hand === 'left') { bxLo = F; bxHi = Wi - G; }
+  else { bxLo = G; bxHi = Wi - F; }
+  const golfers = x => v.hand === 'both' ? [x - off, x + off] : v.hand === 'left' ? [x + off] : [x - off];
+
+  function clear(c, y, x = bx) {
+    let best = { v: Infinity, what: 'ceiling' };
+    for (const g of golfers(x)) {
+      const cz = low(ceilAt, g - 400, g + 400) - peak(c);
+      if (cz < best.v) best = { v: cz, what: 'ceiling' };
+      for (const f of frames) {
+        const e = env(c, f - y); if (e === -Infinity) continue;
+        const bz = low(beamAt, g - 400, g + 400) - e;
+        if (bz < best.v) best = { v: bz, what: 'beam', at: f };
+      }
+    }
+    return best;
+  }
+
+  // along the room
+  const gap = Math.max(0, n(v.gap, 300)), extra = Math.max(0, n(v.extra, 0));
+  const lmd = v.lm === 'radar' ? Math.max(0, n(v.lmd, 2400)) : 0;
+  const swingBack = 0.85 * R(club);
+  const behindNeed = Math.max(swingBack, lmd ? lmd + 200 : 0) + extra;
+  const minD = Math.max(500, n(v.minD, 2500));
+  const Dmax = Li - gap - behindNeed;
+  const auto = !ok(v.D);
+  let Ds;
+  if (!auto) Ds = [clamp(v.D, 300, Li - gap - 300)];
+  else if (Dmax < minD) Ds = [clamp(minD, 300, Li - gap - 300)];
+  else { Ds = []; for (let d = minD; d <= Math.min(Dmax, 5000) + 0.1; d += 50) Ds.push(d); }
+  const xs = []; for (let x = bxLo; x <= bxHi + 0.1; x += 50) xs.push(x);
+  if (xs[xs.length - 1] < bxHi) xs.push(bxHi);
+  // best spot: clears the margin if it can, else the most head-room; then ball near the screen centre, then the ideal distance
+  let best = null, bx = xs[0];
+  for (const x of xs) for (const d of Ds) {
+    const c = clear(club, gap + d, x).v;
+    const sc = c >= margin ? [0, 0, Math.round(Math.abs(x - Wi / 2) / 50), Math.abs(d - IDEAL_D)] : [1, Math.round(-c / 5), Math.round(Math.abs(x - Wi / 2) / 50), Math.abs(d - IDEAL_D)];
+    if (!best || before(sc, best.sc)) best = { x, d, sc };
+  }
+  bx = best.x;
+  const D = best.d, gx = golfers(bx);
+  const by = gap + D, behind = Li - by;
+  const drv = clear(club, by);
+
+  // screen
+  const xc = Wi / 2, side = 100, top = 50, sb = Math.max(0, n(v.sb, 150));
+  function biggest(ar) {
+    let lo = 0, hi = Wi - 2 * side;
+    if (ok(v.maxSW) && v.maxSW > 0) hi = Math.min(hi, v.maxSW);
+    if (hi <= 0) return null;
+    const fits = w => sb + w / ar + top <= low(ceilAt, xc - w / 2, xc + w / 2);
+    if (!fits(10)) return null;
+    if (!fits(hi)) { for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; fits(m) ? lo = m : hi = m; } hi = lo; }
+    const w = Math.floor(hi / 10) * 10;
+    return { w, h: Math.floor(w / ar / 10) * 10 };
+  }
+  const screens = Object.fromEntries(Object.entries(AR).map(([k, a]) => [k, biggest(a)]));
+  const scr = screens[v.ar] || screens['4:3'];
+
+  // posts near the swing
+  const nearPosts = frames.filter(f => Math.abs(f - by) < 0.7 * R(club));
+
+  return { v, W, L, wl, Wi, Li, apex, eave, ct, raf, col, purl, ceilAt, beamAt, low, frames, H, club, phi, margin, sh, R, peak, env,
+    off, G, F, bx, need, gx, clear, gap, lmd, swingBack, behindNeed, minD, Dmax, auto, D, by, behind, drv, xc, sb, screens, scr, nearPosts };
+}
+
+/* ---------- words ---------- */
+function verdict(m) {
+  const out = [], v = m.v, hand = { right: 'right-handed', left: 'left-handed', both: 'right and left-handed' }[v.hand];
+  const where = c => c.what === 'beam' ? `the roof beam ${mm(c.at + m.wl)} from the screen wall` : 'the ceiling';
+  // overhead
+  if (m.drv.v >= m.margin) out.push(['ok', `A full driver swing clears ${where(m.drv)} by ${mm(m.drv.v)} mm.`]);
+  else if (m.drv.v >= 0) out.push(['meh', `Driver is tight: only ${mm(m.drv.v)} mm under ${where(m.drv)}, less than your ${mm(m.margin)} mm margin.`]);
+  else {
+    const fit = CLUBS.find(([, l]) => m.clear(l * 25.4, m.by).v >= 0);
+    out.push(['bad', `A full driver swing would hit ${where(m.drv)} by about ${mm(-m.drv.v)} mm. ${fit ? `Longest club that clears it here: ${fit[0]}.` : 'Even a wedge is tight here.'} A flatter swing, a lower golfer or lifting the ceiling line (no lining, or line between the purlins) would help.`]);
+  }
+  // width
+  const spare = m.Wi - m.need;
+  if (spare >= 0) out.push(['ok', `Width works for ${hand} golfers with ${mm(spare)} mm to spare.`]);
+  else out.push(['bad', `Too narrow for ${hand} golfers: needs about ${mm(m.need)} mm between the linings, you have ${mm(m.Wi)}. ${v.hand === 'both' ? 'Setting up for right-handers only needs much less.' : 'Thinner wall lining or less room on the far side would help.'}`]);
+  if (m.nearPosts.length && m.col > 0) {
+    const gs = v.hand === 'left' ? m.Wi - m.bx : m.bx, fs = v.hand === 'left' ? m.bx : m.Wi - m.bx;
+    if (gs - m.col < m.G || (v.hand === 'both' ? fs - m.col < m.G : fs - m.col < m.F))
+      out.push(['meh', `A portal post sits beside the swing (${m.nearPosts.map(f => mm(f + m.wl)).join(', ')} from the screen wall). It takes ${mm(m.col)} mm of the side room there, so pad it.`]);
+  }
+  // depth
+  if (m.Dmax < m.minD) out.push(['bad', `Not enough length: the swing${m.lmd ? ' and the radar' : ''} need ${mm(m.behindNeed)} mm behind the ball, plus ${mm(m.minD)} to the screen and ${mm(m.gap)} behind it. That's ${mm(m.minD + m.gap + m.behindNeed - m.Li)} mm more than you have.`]);
+  else if (!m.auto && m.D > m.Dmax) out.push(['bad', `With the ball ${mm(m.D)} mm from the screen, there's only ${mm(m.behind)} mm behind it; you need ${mm(m.behindNeed)}.`]);
+  else if (!m.auto && m.D < m.minD) out.push(['meh', `${mm(m.D)} mm from the screen is shorter than your ${mm(m.minD)} mm minimum.`]);
+  else if (m.D < 3000) out.push(['meh', `Ball sits ${mm(m.D)} mm from the screen. That works, but 3.0–3.6 m is kinder on bounce-backs.`]);
+  else out.push(['ok', `Ball sits ${mm(m.D)} mm from the screen with ${mm(m.behind)} mm behind it.`]);
+  // screen
+  if (!m.scr) out.push(['bad', 'No screen fits under the ceiling at that height.']);
+  else {
+    const offc = Math.abs(m.bx - m.xc);
+    if (offc > 150) out.push(['meh', `The ball sits ${mm(offc)} mm ${m.bx > m.xc ? 'right' : 'left'} of the screen's middle to give the golfer room and head-room. That's normal for a one-handed setup; most sim software lets you set the offset.`]);
+  }
+  if (m.gap < 150 && m.raf > 0) out.push(['meh', 'The screen is close to the end wall; check the end roof beam does not sit over the top of it.']);
+  return out;
+}
+
+/* ---------- drawings ---------- */
+const tx = (x, y, t, fs, o = {}) => `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" font-size="${fs.toFixed(0)}" text-anchor="${o.a || 'middle'}" dominant-baseline="middle" fill="${o.c || 'var(--muted)'}"${o.r ? ` transform="rotate(-90 ${x.toFixed(0)} ${y.toFixed(0)})"` : ''}${o.w ? ' font-weight="700"' : ''}>${esc(t)}</text>`;
+const pts = a => a.map(([x, y]) => `${x.toFixed(0)},${y.toFixed(0)}`).join(' ');
+const bad = m => m.drv.v < 0;
+
+function drawPlan(m) {
+  const { W, L, wl, Wi, Li, frames, bx, by, gx, G, R, club, col, gap, v, scr } = m;
+  const pad = Math.max(W, L) * 0.09, fs = Math.max(W, L) / 34, sw = Math.max(W, L) / 700;
+  let s = `<rect x="${-wl}" y="${-wl}" width="${W}" height="${L}" fill="none" stroke="var(--muted)" stroke-width="${sw}"/>`;
+  s += `<rect x="0" y="0" width="${Wi}" height="${Li}" fill="var(--surface2)" stroke="var(--text)" stroke-width="${sw * 2}"/>`;
+  for (const f of frames) {
+    const inside = f > 0 && f < Li;
+    if (inside) s += `<line x1="0" x2="${Wi}" y1="${f}" y2="${f}" stroke="var(--muted)" stroke-width="${sw * 2}" stroke-dasharray="${fs * .6} ${fs * .4}"/>` + tx(Wi - fs * .3, f - fs * .55, 'roof beam ' + mm(f + wl), fs * .7, { a: 'end' });
+    const py = clamp(f - 75, 0, Li - 150);
+    s += `<rect x="0" y="${py}" width="${col}" height="150" fill="var(--muted)"/><rect x="${Wi - col}" y="${py}" width="${col}" height="150" fill="var(--muted)"/>`;
+  }
+  // swing space
+  const r = R(club), x0 = v.hand === 'left' ? bx - 150 : bx - G, x1 = v.hand === 'right' ? bx + 150 : bx + G;
+  const tight = bad(m) || m.Wi < m.need;
+  s += `<rect x="${x0}" y="${by - r}" width="${x1 - x0}" height="${2 * r}" rx="${r * .35}" fill="var(--${tight ? 'accent2' : 'accent'})" fill-opacity=".14" stroke="var(--${tight ? 'accent2' : 'accent'})" stroke-width="${sw * 2}" stroke-dasharray="${fs * .5} ${fs * .3}"/>`;
+  // screen
+  if (scr) s += `<rect x="${m.xc - scr.w / 2}" y="${gap - 40}" width="${scr.w}" height="80" fill="var(--cyan)"/>`;
+  // launch monitor
+  if (v.lm === 'radar') s += `<rect x="${bx - 110}" y="${by + m.lmd - 80}" width="220" height="160" fill="var(--gold)"/>`;
+  if (v.lm === 'side') { const sx = v.hand === 'left' ? bx - 650 : bx + 450; s += `<rect x="${sx}" y="${by - 120}" width="200" height="240" fill="var(--gold)"/>`; }
+  if (v.lm === 'over') s += `<rect x="${bx - 300}" y="${by - 300}" width="600" height="600" fill="none" stroke="var(--gold)" stroke-width="${sw * 3}" stroke-dasharray="${fs * .4} ${fs * .3}"/>`;
+  // golfer(s) and ball
+  for (const g of gx) s += `<ellipse cx="${g}" cy="${by}" rx="170" ry="260" fill="none" stroke="var(--text)" stroke-width="${sw * 3}"/>`;
+  s += `<circle cx="${bx}" cy="${by}" r="${Math.max(45, fs * .3)}" fill="var(--text)"/>`;
+  // dimensions
+  s += tx(Wi / 2, -wl - pad * .45, mm(Wi) + ' inside', fs);
+  s += tx(-wl - pad * .45, Li / 2, mm(Li) + ' inside', fs, { r: 1 });
+  s += `<line x1="${bx}" x2="${bx}" y1="${gap}" y2="${by - fs * .6}" stroke="var(--muted)" stroke-width="${sw}" stroke-dasharray="${fs * .3} ${fs * .3}"/>`;
+  s += tx(bx + fs * .4, (gap + by) / 2, mm(m.D), fs * .8, { a: 'start', c: 'var(--text)' });
+  s += tx(bx + fs * .4, by + fs * 1.1, 'ball', fs * .75, { a: 'start' });
+  const svg = $('#plan');
+  svg.setAttribute('viewBox', `${-wl - pad} ${-wl - pad} ${W + 2 * pad} ${L + 2 * pad}`);
+  svg.innerHTML = s;
+}
+
+function drawEnd(m) {
+  const { Wi, wl, ceilAt, purl, raf, col, gx, bx, H, sh, peak, club, scr, xc, sb, margin, drv } = m;
+  const top = Math.max(m.apex, peak(club) + margin) + 200, pad = Wi * 0.1, fs = Wi / 30, sw = Wi / 600;
+  const Y = z => top - z;
+  const ceil = []; for (let i = 0; i <= 60; i++) { const x = Wi * i / 60; ceil.push([x, Y(ceilAt(x))]); }
+  let s = `<polygon points="${pts([[0, Y(0)], ...ceil, [Wi, Y(0)]])}" fill="var(--surface2)" stroke="var(--text)" stroke-width="${sw * 2}"/>`;
+  if (raf > 0) {
+    const beam = []; for (let i = 0; i <= 60; i++) { const x = Wi * i / 60; beam.push([x, Y(Math.min(ceilAt(x), purl(x) - raf))]); }
+    s += `<polyline points="${pts(beam)}" fill="none" stroke="var(--muted)" stroke-width="${sw * 2}" stroke-dasharray="${fs * .5} ${fs * .35}"/>`;
+  }
+  if (col > 0) s += `<rect x="0" y="${Y(ceilAt(0))}" width="${col}" height="${ceilAt(0)}" fill="var(--muted)" opacity=".7"/><rect x="${Wi - col}" y="${Y(ceilAt(Wi))}" width="${col}" height="${ceilAt(Wi)}" fill="var(--muted)" opacity=".7"/>`;
+  if (scr) s += `<rect x="${xc - scr.w / 2}" y="${Y(sb + scr.h)}" width="${scr.w}" height="${scr.h}" fill="var(--cyan)" fill-opacity=".28" stroke="var(--cyan)" stroke-width="${sw * 2}"/>` + tx(xc - scr.w / 2 + fs * .4, Y(sb + scr.h) + fs * .9, `screen ${mm(scr.w)} × ${mm(scr.h)}`, fs * .8, { a: 'start', c: 'var(--text)' });
+  const pk = peak(club), hit = drv.v < 0;
+  for (const g of gx) {
+    s += `<line x1="${g}" x2="${g}" y1="${Y(0)}" y2="${Y(H - 230)}" stroke="var(--text)" stroke-width="${sw * 5}"/><circle cx="${g}" cy="${Y(H - 115)}" r="115" fill="var(--text)"/>`;
+    s += `<line x1="${g}" x2="${g}" y1="${Y(sh)}" y2="${Y(pk)}" stroke="var(--${hit ? 'accent2' : 'accent'})" stroke-width="${sw * 3}" stroke-dasharray="${fs * .3} ${fs * .25}"/><circle cx="${g}" cy="${Y(pk)}" r="${fs * .35}" fill="var(--${hit ? 'accent2' : 'accent'})"/>`;
+  }
+  s += tx(gx[0] + fs * .6, Y(pk) + fs * 1.2, 'club top ' + mm(pk), fs * .8, { a: 'start', c: `var(--${hit ? 'accent2' : 'accent'})` });
+  s += `<circle cx="${bx}" cy="${Y(45)}" r="45" fill="var(--text)"/>`;
+  s += tx(Wi / 2, Y(ceilAt(Wi / 2)) - fs * .8, mm(ceilAt(Wi / 2)) + ' at centre', fs * .85);
+  s += tx(fs * .4, Y(ceilAt(0)) - fs * .8, mm(ceilAt(0)), fs * .85, { a: 'start' });
+  s += tx(Wi / 2, Y(0) + pad * .45, mm(Wi) + ' between linings', fs);
+  const svg = $('#endv');
+  svg.setAttribute('viewBox', `${-pad * .4} ${-pad * .2} ${Wi + pad * .8} ${top + pad * .9}`);
+  svg.innerHTML = s;
+}
+
+function drawSide(m) {
+  const { Li, frames, gx, low, ceilAt, beamAt, purl, by, H, sh, env, club, R, peak, margin, gap, scr, sb, lmd, v, drv, behind } = m;
+  const g = gx[0], cz = low(ceilAt, g - 400, g + 400), bz = low(beamAt, g - 400, g + 400), pz = low(purl, g - 400, g + 400);
+  const top = Math.max(pz, peak(club) + margin) + 250, pad = Li * 0.05, fs = Math.max(Li / 62, top / 20), sw = Li / 900;
+  const Y = z => top - z;
+  let s = `<rect x="0" y="${Y(cz)}" width="${Li}" height="${cz}" fill="var(--surface2)" stroke="var(--text)" stroke-width="${sw * 2}"/>`;
+  for (const f of frames) if (bz < cz) s += `<rect x="${clamp(f - 50, 0, Li - 100)}" y="${Y(cz)}" width="100" height="${cz - bz}" fill="var(--muted)"/>`;
+  if (scr) s += `<rect x="${gap - 30}" y="${Y(sb + scr.h)}" width="60" height="${scr.h}" fill="var(--cyan)"/>`;
+  // swing envelope
+  const r = R(club), path = [];
+  for (let i = 0; i <= 80; i++) { const d = -r + 2 * r * i / 80, z = env(club, d); if (z > 0) path.push([by + d, Y(z)]); }
+  const hit = drv.v < 0;
+  s += `<polygon points="${pts([[by - r, Y(sh)], ...path, [by + r, Y(sh)]])}" fill="var(--${hit ? 'accent2' : 'accent'})" fill-opacity=".16" stroke="var(--${hit ? 'accent2' : 'accent'})" stroke-width="${sw * 2.5}"/>`;
+  s += tx(by - r * .62, Y(sh) + fs * .9, 'finish', fs * .8) + tx(by + r * .62, Y(sh) + fs * .9, 'backswing', fs * .8);
+  s += `<line x1="${by}" x2="${by}" y1="${Y(0)}" y2="${Y(H - 230)}" stroke="var(--text)" stroke-width="${sw * 6}"/><circle cx="${by}" cy="${Y(H - 115)}" r="115" fill="var(--text)"/>`;
+  s += `<circle cx="${by}" cy="${Y(45)}" r="45" fill="var(--text)"/>`;
+  if (v.lm === 'radar') s += `<rect x="${by + lmd - 110}" y="${Y(300)}" width="220" height="300" fill="var(--gold)"/>`;
+  if (v.lm === 'over') s += `<rect x="${by - 150}" y="${Y(cz)}" width="300" height="120" fill="var(--gold)"/>`;
+  s += tx(Li - fs * .4, Y(cz) + fs * .9, mm(cz) + ' ceiling here', fs * .8, { a: 'end' });
+  if (bz < cz) s += tx(Li - fs * .4, Y(cz) + fs * 2.0, mm(bz) + ' under beams', fs * .8, { a: 'end' });
+  s += tx((gap + by) / 2, Y(0) + fs * 1.1, mm(m.D) + ' to screen', fs * .85, { c: 'var(--text)' });
+  s += tx((by + Li) / 2, Y(0) + fs * 1.1, mm(behind) + ' behind', fs * .85);
+  const svg = $('#side');
+  svg.setAttribute('viewBox', `${-pad} ${-pad * .3} ${Li + 2 * pad} ${top + fs * 2.4}`);
+  svg.innerHTML = s;
+}
+
+/* ---------- calculator ---------- */
+TK.calc({
+  id: 'golf-bay', el: '#calc', inputsTitle: 'your shed', resultsTitle: 'fit check',
+  empty: 'Put in the shed width, length and eave height to see the fit.',
+  fields: [
+    { type: 'head', label: 'shed, inside the cladding', hint: 'Heights are to the underside of the roof purlins, the lowest steel between the big frames.' },
+    { k: 'W', label: 'Width (gable end)', suffix: 'mm', value: '6000', half: true },
+    { k: 'L', label: 'Length', suffix: 'mm', value: '9000', half: true },
+    { k: 'eave', label: 'Eave height', suffix: 'mm', value: '2700', half: true, hint: 'At the side walls.' },
+    { k: 'apex', label: 'Apex height', suffix: 'mm', value: '3250', half: true, hint: 'In the middle, under the ridge.' },
+    { k: 'frames', type: 'text', label: 'Portal frames inside (mm from the screen wall)', value: '3000, 6000', placeholder: 'e.g. 3000, 6000', hint: 'The big posts with a roof beam across. Measure each one from the wall the screen goes on. Frames in the end walls are added for you.' },
+    { k: 'col', label: 'Post depth past the lining', suffix: 'mm', value: '100', half: true, hint: 'How far a portal post sticks out from the finished wall.' },
+    { k: 'raf', label: 'Roof beam depth', suffix: 'mm', value: '200', half: true, hint: 'How far a portal roof beam hangs below the purlins.' },
+    { type: 'head', label: 'lining' },
+    { k: 'wl', label: 'Wall lining depth', suffix: 'mm', value: '110', half: true, hint: 'Outside sheeting to the face of the new lining: girt depth plus the sheet.' },
+    { k: 'ceil', type: 'seg', label: 'Ceiling', choices: [['none', 'open to the roof'], ['raked', 'lined under the purlins'], ['flat', 'flat ceiling']], value: 'raked' },
+    { k: 'ct', label: 'Ceiling lining thickness', suffix: 'mm', value: '10', half: true, show: v => v.ceil !== 'none' },
+    { k: 'flat', label: 'Flat ceiling height', suffix: 'mm', value: '2700', half: true, show: v => v.ceil === 'flat' },
+    { type: 'head', label: 'golfers' },
+    { k: 'H', label: 'Tallest golfer', suffix: 'mm', value: '1800', half: true },
+    { k: 'club', label: 'Driver length', suffix: 'in', value: '45.5', half: true, hint: '45 to 46 in is standard.' },
+    { k: 'hand', type: 'seg', label: 'Who hits', choices: [['right', 'right-handed'], ['left', 'left-handed'], ['both', 'both']], value: 'right' },
+    { k: 'swing', type: 'seg', label: 'Swing', choices: [['flat', 'flat'], ['normal', 'normal'], ['upright', 'upright / big finish']], value: 'normal' },
+    { k: 'margin', label: 'Head-room margin', suffix: 'mm', value: '100', half: true },
+    { k: 'far', label: 'Room past the ball', suffix: 'mm', value: '900', half: true, hint: 'Ball to the wall on the side away from the golfer.' },
+    { type: 'head', label: 'launch monitor & screen' },
+    { k: 'lm', type: 'seg', label: 'Launch monitor', choices: [['radar', 'radar, behind you'], ['side', 'camera beside the ball'], ['over', 'overhead camera'], ['none', 'not sure yet']], value: 'radar' },
+    { k: 'lmd', label: 'Radar behind the ball', suffix: 'mm', placeholder: '2400', half: true, show: v => v.lm === 'radar', hint: 'Blank uses 2.4 m. Check your monitor\'s manual.' },
+    { k: 'minD', label: 'Shortest ball to screen', suffix: 'mm', value: '2500', half: true, hint: 'Under about 2.5 m bounce-backs get lively.' },
+    { k: 'D', label: 'Ball to screen', suffix: 'mm', placeholder: 'auto', half: true, hint: 'Blank finds the best spot between the beams.' },
+    { k: 'gap', label: 'Screen off the wall', suffix: 'mm', value: '300', half: true, hint: 'Impact screens need room to give.' },
+    { k: 'extra', label: 'Extra room behind', suffix: 'mm', value: '0', half: true, hint: 'A couch, bench or walkway.' },
+    { k: 'ar', type: 'seg', label: 'Screen shape', choices: [['4:3', '4:3'], ['16:10', '16:10'], ['16:9', '16:9']], value: '4:3' },
+    { k: 'sb', label: 'Screen bottom off the floor', suffix: 'mm', value: '150', half: true },
+    { k: 'maxSW', label: 'Screen width limit', suffix: 'mm', placeholder: 'none', half: true, hint: 'If you already have a screen in mind.' },
+  ],
+  compute(v) {
+    const m = build(v);
+    if (!m || typeof m === 'string') { $('#warn').innerHTML = ''; ['#plan', '#endv', '#side'].forEach(s => $(s).innerHTML = ''); return m; }
+    drawPlan(m); drawEnd(m); drawSide(m);
+    const ws = verdict(m);
+    $('#warn').innerHTML = ws.map(([k, t]) => `<div class="${k === 'bad' ? '' : k}">${esc(t)}</div>`).join('');
+    const pk = m.peak(m.club), hand = { right: 'right-handed', left: 'left-handed', both: 'both ways' }[v.hand];
+    const clubRows = [['Driver', v.club], ...CLUBS].map(([nm, len]) => {
+      const c = m.clear(len * 25.4, m.by).v;
+      return [`${nm} (${len} in)`, c >= m.margin ? `clear by ${mm(c)}` : c >= 0 ? `tight, ${mm(c)} spare` : `hits by ${mm(-c)}`, c < 0];
+    });
+    const golferFrom = m.gx.map(g => mm(g)).join(' or ');
+    return {
+      tiles: [
+        { label: 'driver head-room', value: (m.drv.v >= 0 ? '+' : '−') + mm(Math.abs(m.drv.v)), unit: 'mm', sub: `club tops out at ${mm(pk)}`, alt: m.drv.v < 0 },
+        { label: 'width', value: mm(m.Wi), unit: 'mm', sub: `needs ${mm(m.need)} (${hand})`, alt: m.Wi < m.need },
+        { label: 'ball to screen', value: mm(m.D), unit: 'mm', sub: `${mm(m.behind)} behind the ball`, alt: true },
+        { label: `biggest ${v.ar} screen`, value: m.scr ? `${fmt(m.scr.w / 1000, 2)} × ${fmt(m.scr.h / 1000, 2)}` : '–', unit: 'm', sub: m.scr ? `image ${fmt(Math.hypot(m.scr.w, m.scr.h) / 25.4, 0)}" diagonal` : 'does not fit', alt: true },
+      ],
+      rows: [
+        ['—', 'room after lining'],
+        ['Width between linings', mm(m.Wi) + ' mm'],
+        ['Length between linings', mm(m.Li) + ' mm'],
+        ['Ceiling at the centre', mm(m.ceilAt(m.Wi / 2)) + ' mm'],
+        ['Ceiling at the side walls', mm(m.ceilAt(0)) + ' mm'],
+        ...(m.raf > 0 ? [['Under a roof beam, centre', mm(m.beamAt(m.Wi / 2)) + ' mm']] : []),
+        ['—', 'where things go'],
+        ['Ball from the screen wall', mm(m.by) + ' mm', true],
+        ['Ball from the left wall', mm(m.bx) + ' mm', true],
+        ['Golfer stands (centre, from left)', golferFrom + ' mm'],
+        ['Screen face from the wall', mm(m.gap) + ' mm'],
+        ...(v.lm === 'radar' ? [['Radar from the screen wall', mm(m.by + m.lmd) + ' mm']] : []),
+        ...(v.lm === 'over' ? [['Ceiling above the ball', mm(m.ceilAt(m.bx)) + ' mm']] : []),
+        ['—', 'clubs at this spot'],
+        ...clubRows,
+        ['—', 'biggest screen that fits'],
+        ...Object.entries(m.screens).map(([k, s]) => [k, s ? `${mm(s.w)} × ${mm(s.h)} mm` : 'none', k === v.ar]),
+      ],
+      notes: [
+        'Swing height is worked out from the golfer\'s height and club length, so treat it as a good guide, not gospel. Before you lock in the ceiling, stand on the spot and make a few slow, full swings with the driver.',
+        'Not counted: knee and apex braces, lights, a projector mount or fans hanging below the ceiling. Keep anything that hangs down out of the swing space shown in the plan.',
+        'Screen sizes leave 100 mm each side and 50 mm on top for the enclosure frame. The projector tool next door sizes the image and where to mount it.',
+      ],
+    };
+  },
+});
+}
+  </script>
+</body>
+</html>
