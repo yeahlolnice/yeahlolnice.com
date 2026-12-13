@@ -75,6 +75,61 @@ const TK = (() => {
     toast(msg);
   }
 
+  // ── share links ──
+  // A share link carries a tool's saved data in the URL #fragment (browsers never send that part
+  // to the server), so what you set up on your phone opens the same on your computer.
+  const b64u = bytes => {
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const unb64u = str => {
+    const s = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+    const b = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i);
+    return b;
+  };
+  async function squeeze(bytes, Stream) {
+    const out = new Blob([bytes]).stream().pipeThrough(new Stream('deflate-raw'));
+    return new Uint8Array(await new Response(out).arrayBuffer());
+  }
+  async function packShare(obj) {
+    const raw = new TextEncoder().encode(JSON.stringify(obj));
+    if (typeof CompressionStream === 'function') {
+      try { return 'z' + b64u(await squeeze(raw, CompressionStream)); } catch { /* fall through to plain */ }
+    }
+    return 'j' + b64u(raw);
+  }
+  async function unpackShare(str) {
+    const bytes = unb64u(str.slice(1));
+    const raw = str[0] === 'z' ? await squeeze(bytes, DecompressionStream) : bytes;
+    return JSON.parse(new TextDecoder().decode(raw));
+  }
+  async function shareLink(key, data) {
+    return location.origin + location.pathname + '#share=' + await packShare({ k: key, d: data });
+  }
+  /** Share (phone share sheet) or copy a link that opens this tool with `data` loaded. */
+  async function share(key, data) {
+    let url;
+    try { url = await shareLink(key, data); } catch (e) { console.error(e); toast('Could not make a link'); return; }
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: document.title.split('|')[0].trim(), url }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    copy(url, 'Link copied. Open it on your other device');
+  }
+  let shared = null;
+  /** Promise of the data a share link brought for `key`, or null. Takes it out of the address bar. */
+  function takeShare(key) {
+    const m = location.hash.match(/share=([A-Za-z0-9_-]+)/);
+    if (!m && !shared) return Promise.resolve(null);
+    if (!shared) {
+      shared = unpackShare(m[1]).catch(() => null);
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    return shared.then(p => (p && p.k === key ? p.d : null));
+  }
+
   // ── field markup ──
   function fieldHtml(f) {
     const id = 'f-' + f.k;
@@ -127,15 +182,16 @@ const TK = (() => {
       if (f.units) defaults[f.k + '@u'] = f.u || (f.only || Object.keys(UNITS[f.units]))[0];
     });
     const state = { ...defaults };
-    Object.keys(defaults).forEach(k => {
-      if (!(k in saved)) return;
+    const adopt = src => Object.keys(defaults).forEach(k => {
+      if (!(k in src)) return;
       const f = fields.find(x => x.k === k);
-      if (f && (f.type === 'seg' || f.type === 'select') && !f.choices.some(c => String(c[0]) === String(saved[k]))) return;
-      state[k] = saved[k];
+      if (f && (f.type === 'seg' || f.type === 'select') && !f.choices.some(c => String(c[0]) === String(src[k]))) return;
+      state[k] = src[k];
     });
+    adopt(saved);
 
     root.innerHTML = `<div class="tool">
-      <div class="panel"><h3>${esc(inputsTitle)}<span class="spacer"></span><button class="btn small" data-reset>reset</button></h3><div class="fields"></div></div>
+      <div class="panel"><h3>${esc(inputsTitle)}<span class="spacer"></span><button class="btn small" data-share title="Copy a link that opens these inputs on another device">share</button><button class="btn small" data-reset>reset</button></h3><div class="fields"></div></div>
       <div class="panel"><h3>${esc(resultsTitle)}<span class="spacer"></span><button class="btn small" data-copy>copy</button></h3><div class="res" aria-live="polite"></div></div>
     </div>`;
     const box = root.querySelector('.fields');
@@ -206,7 +262,14 @@ const TK = (() => {
       copy(outText(last), 'Results copied');
     };
 
+    root.querySelector('[data-share]').onclick = () => share(KEY, state);
+
     fill(); update();
+    takeShare(KEY).then(d => {
+      if (!d || typeof d !== 'object') return;
+      adopt(d); fill(); update();
+      toast('Loaded the shared version');
+    });
     return { update, state, values };
   }
 
@@ -249,5 +312,5 @@ const TK = (() => {
     set(cur);
   }
 
-  return { UNITS, esc, load, save, num, ok, fmt, money, dur, toast, copy, calc, renderOut, tabs };
+  return { UNITS, esc, load, save, num, ok, fmt, money, dur, toast, copy, calc, renderOut, tabs, share, shareLink, takeShare };
 })();

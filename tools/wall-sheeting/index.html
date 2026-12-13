@@ -194,6 +194,7 @@
           <button class="btn accent" type="button" id="print">print cut list</button>
           <button class="btn" type="button" id="pdf">save pdf</button>
           <button class="btn" type="button" id="copy">copy as text</button>
+          <button class="btn" type="button" id="share" title="Copy a link that opens these walls on another device">share link</button>
         </div>
       </div>
       <div class="panel">
@@ -212,7 +213,7 @@
 
   <footer>made with too much coffee · yeahlolnice.com</footer>
 
-  <script src="/tools/shared/tools.js?v=1"></script>
+  <script src="/tools/shared/tools.js?v=2"></script>
   <script>
     new MutationObserver(()=>{for(const c of document.querySelectorAll('table.stk td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document.body,{childList:true,subtree:true});
   </script>
@@ -535,6 +536,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='undo'){if(hist.length){S=JSON.parse(hist.pop());prev=JSON.stringify(S);save();all()}}
  else if(b.id==='auto'||b.id==='autoall'){autoArrange(b.id==='autoall')}
  else if(b.id==='copy'){copyText()}
+ else if(b.id==='share'){commit();TK.share(KEY,S)}
  else if(b.id==='pdf'){makePDF()}
  else if(b.id==='print'){window.print()}
  else if(b.dataset.id&&!e.target.closest('input')){sel=sel===b.dataset.id?null:b.dataset.id;
@@ -637,6 +639,11 @@ async function makePDF(){
 }
 
 all();
+TK.takeShare(KEY).then(d=>{
+ if(!d||!Array.isArray(d.walls)||!d.walls.length)return;
+ S=Object.assign(JSON.parse(JSON.stringify(DEF)),d);S.cur=clamp(S.cur|0,0,S.walls.length-1);
+ hist=[];prev=JSON.stringify(S);save();$('#samplenote').hidden=true;all();TK.toast('Loaded the shared version');
+});
 }
 </script>
 </body>
