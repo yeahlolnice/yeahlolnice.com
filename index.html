@@ -15,29 +15,47 @@
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/content/style.css" />
   <style>
-    /* Cards 5 to 8 make the third and fourth rows. They fade in last and the bottom pair rounds the bottom corners */
-    .card:nth-child(5) { animation: fadeUp 0.5s 0.8s ease forwards; }
-    .card:nth-child(6) { animation: fadeUp 0.5s 0.9s ease forwards; }
-    .card:nth-child(7) { animation: fadeUp 0.5s 1.0s ease forwards; }
-    .card:nth-child(8) { animation: fadeUp 0.5s 1.1s ease forwards; }
-    .card:nth-child(5) .thumb-inner { background: linear-gradient(135deg, #12091a 0%, #24103a 50%, #120a1f 100%); }
-    .card:nth-child(6) .thumb-inner { background: linear-gradient(135deg, #1a0e0a 0%, #33190f 50%, #1a0f0a 100%); }
-    .card:nth-child(7) .thumb-inner { background: linear-gradient(135deg, #031a20 0%, #073d47 50%, #031a20 100%); }
-    .card:nth-child(8) .thumb-inner { background: linear-gradient(135deg, #1a170a 0%, #3a2e0c 50%, #1a140a 100%); }
+    /* Cards sit in three groups. Each group fades in after the one above
+       (--d on the grid), and the outer corners of every group are rounded
+       whatever its card count. These override the single-grid rules in style.css. */
+    .grid { margin: 32px auto 72px; }
+    .grid.grid-last { margin-bottom: 100px; }
+    .grid > .card {
+      border-radius: 0;
+      animation: fadeUp 0.5s calc(var(--d, 0.4s) + var(--i, 0) * 0.1s) ease forwards;
+    }
+    .grid > .card:nth-child(2) { --i: 1; }
+    .grid > .card:nth-child(3) { --i: 2; }
+    .grid > .card:nth-child(4) { --i: 3; }
+    .grid > .card:nth-child(5) { --i: 4; }
+    .grid > .card:nth-child(6) { --i: 5; }
+    .art-factory  { background: linear-gradient(135deg, #12091a 0%, #24103a 50%, #120a1f 100%) !important; }
+    .art-lingo    { background: linear-gradient(135deg, #1a0e0a 0%, #33190f 50%, #1a0f0a 100%) !important; }
+    .art-overload { background: linear-gradient(135deg, #031a20 0%, #073d47 50%, #031a20 100%) !important; }
+    .art-farm     { background: linear-gradient(135deg, #0a1a12 0%, #164a2a 50%, #0a1a10 100%) !important; }
+    .art-games    { background: linear-gradient(135deg, #1a160a 0%, #332d0f 50%, #1a1a0a 100%) !important; }
+    .art-tools    { background: linear-gradient(135deg, #1a170a 0%, #3a2e0c 50%, #1a140a 100%) !important; }
+    .art-paint    { background: linear-gradient(135deg, #0a0f1a 0%, #0f1f33 50%, #0a1220 100%) !important; }
+    .art-nahgpt   { background: linear-gradient(135deg, #0f1a0a 0%, #1a3310 50%, #0a1a0f 100%) !important; }
+    .art-folio    { background: linear-gradient(135deg, #1a0a0f 0%, #330f1f 50%, #1a0a14 100%) !important; }
     @media (min-width: 601px) {
-      .card:nth-child(3),
-      .card:nth-child(4),
-      .card:nth-child(5),
-      .card:nth-child(6) { border-radius: 0; }
-      .card:nth-child(7) { border-radius: 0 0 0 var(--radius); }
-      .card:nth-child(8) { border-radius: 0 0 var(--radius) 0; }
+      .grid > .card:first-child { border-top-left-radius: var(--radius); }
+      .grid > .card:nth-child(2) { border-top-right-radius: var(--radius); }
+      .grid > .card:nth-last-child(2):nth-child(odd) { border-bottom-left-radius: var(--radius); }
+      .grid > .card:last-child:nth-child(even) { border-bottom-right-radius: var(--radius); }
+      /* an odd card out spans the whole row, with a shorter banner */
+      .grid > .card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        border-bottom-left-radius: var(--radius);
+        border-bottom-right-radius: var(--radius);
+      }
+      .grid > .card:last-child:nth-child(odd) .thumb { aspect-ratio: 32 / 9; }
     }
     @media (max-width: 600px) {
-      .card:nth-child(4),
-      .card:nth-child(5),
-      .card:nth-child(6),
-      .card:nth-child(7) { border-radius: 0; }
-      .card:nth-child(8) { border-radius: 0 0 var(--radius) var(--radius); }
+      .grid { margin-bottom: 48px; }
+      .grid.grid-last { margin-bottom: 60px; }
+      .grid > .card:first-child { border-top-left-radius: var(--radius); border-top-right-radius: var(--radius); }
+      .grid > .card:last-child { border-bottom-left-radius: var(--radius); border-bottom-right-radius: var(--radius); }
     }
   </style>
 </head>
@@ -51,93 +69,21 @@
     <p class="eyebrow">// yeahlolnice.com</p>
     <h1>nothing <br><span>engineered</span></h1>
     <p class="desc">
-      A collection of <strong>single-page HTML &amp; JS experiments</strong> — 
-      weird ideas, quick tools, and little playgrounds. 
+      A collection of <strong>single-page HTML &amp; JS experiments</strong> —
+      weird ideas, quick tools, and little playgrounds.
       No frameworks. No build steps. Just vibes.
     </p>
   </header>
 
   <div class="divider">
-    <span>projects</span>
+    <span>subdomains</span>
   </div>
 
-  <div class="grid">
-
-    <a class="card" href="/nahgpt/">
-      <div class="thumb">
-        <div class="thumb-inner">
-          <div class="thumb-grid"></div>
-          <span class="thumb-icon">🤖</span>
-        </div>
-        <span class="tag">interactive</span>
-      </div>
-      <div class="card-body">
-        <div class="card-meta">
-          <span class="num">01 — 2026</span>
-          <span class="arrow">↗</span>
-        </div>
-        <h2 class="card-title">Nah-GPT</h2>
-        <p class="card-text">Most unhelpful chatbot around. Ai chat widget designed to look similar to chat-GPT, but will not provide useful responses.</p>
-      </div>
-    </a>
-
-    <a class="card" href="/first-portfolio/">
-      <div class="thumb">
-        <div class="thumb-inner">
-          <div class="thumb-grid"></div>
-          <span class="thumb-icon">🥸</span>
-        </div>
-        <span class="tag">History</span>
-      </div>
-      <div class="card-body">
-        <div class="card-meta">
-          <span class="num">02 — 2019</span>
-          <span class="arrow">↗</span>
-        </div>
-        <h2 class="card-title">First Portfolio</h2>
-        <p class="card-text">A portfolio website I built 7 years ago for my first programming assignment.</p>
-      </div>
-    </a>
-
-    <a class="card" href="/paint/">
-      <div class="thumb">
-        <div class="thumb-inner">
-          <div class="thumb-grid"></div>
-          <span class="thumb-icon">🎨</span>
-        </div>
-        <span class="tag">interactive</span>
-      </div>
-      <div class="card-body">
-        <div class="card-meta">
-          <span class="num">03 — 2020</span>
-          <span class="arrow">↗</span>
-        </div>
-        <h2 class="card-title">JS Paint</h2>
-        <p class="card-text">A whiteboard for drawing and explaining things. Pens, highlighter, arrows, boxes, text and a laser pointer.</p>
-      </div>
-    </a>
-
-    <a class="card" href="/games/">
-      <div class="thumb">
-        <div class="thumb-inner">
-          <div class="thumb-grid"></div>
-          <span class="thumb-icon">🎲</span>
-        </div>
-        <span class="tag">games</span>
-      </div>
-      <div class="card-body">
-        <div class="card-meta">
-          <span class="num">04 — 2026</span>
-          <span class="arrow">↗</span>
-        </div>
-        <h2 class="card-title">Games Night</h2>
-        <p class="card-text">Pass-the-mouse party games for one PC. Blackjack, roulette, trivia, a map pin drop and Conway's Game of Life.</p>
-      </div>
-    </a>
+  <div class="grid" style="--d: 0.4s">
 
     <a class="card" href="https://softwarefactory.yeahlolnice.com/">
       <div class="thumb">
-        <div class="thumb-inner">
+        <div class="thumb-inner art-factory">
           <div class="thumb-grid"></div>
           <span class="thumb-icon">🏭</span>
         </div>
@@ -145,7 +91,7 @@
       </div>
       <div class="card-body">
         <div class="card-meta">
-          <span class="num">05 — 2026</span>
+          <span class="num">01 — 2026</span>
           <span class="arrow">↗</span>
         </div>
         <h2 class="card-title">SoftwareFactory</h2>
@@ -155,7 +101,7 @@
 
     <a class="card" href="https://lingo.yeahlolnice.com/">
       <div class="thumb">
-        <div class="thumb-inner">
+        <div class="thumb-inner art-lingo">
           <div class="thumb-grid"></div>
           <span class="thumb-icon">🦎</span>
         </div>
@@ -163,7 +109,7 @@
       </div>
       <div class="card-body">
         <div class="card-meta">
-          <span class="num">06 — 2026</span>
+          <span class="num">02 — 2026</span>
           <span class="arrow">↗</span>
         </div>
         <h2 class="card-title">Lingo Loco</h2>
@@ -173,7 +119,7 @@
 
     <a class="card" href="https://stim-max.yeahlolnice.com/">
       <div class="thumb">
-        <div class="thumb-inner">
+        <div class="thumb-inner art-overload">
           <div class="thumb-grid"></div>
           <span class="thumb-icon">💥</span>
         </div>
@@ -181,7 +127,7 @@
       </div>
       <div class="card-body">
         <div class="card-meta">
-          <span class="num">07 — 2026</span>
+          <span class="num">03 — 2026</span>
           <span class="arrow">↗</span>
         </div>
         <h2 class="card-title">Overload</h2>
@@ -189,9 +135,53 @@
       </div>
     </a>
 
+    <a class="card" href="https://farm.yeahlolnice.com/">
+      <div class="thumb">
+        <div class="thumb-inner art-farm">
+          <div class="thumb-grid"></div>
+          <span class="thumb-icon">🌱</span>
+        </div>
+        <span class="tag">games</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="num">04 — 2026</span>
+          <span class="arrow">↗</span>
+        </div>
+        <h2 class="card-title">Sprout Rush</h2>
+        <p class="card-text">A cute pixel idle farm. Plant crops, hire little farmhands and buy upgrades, then sell the farm for perks and grow it all back faster. Keeps growing while you're away. Works on phones.</p>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="divider" style="animation-delay: 0.8s">
+    <span>games &amp; tools</span>
+  </div>
+
+  <div class="grid" style="--d: 0.9s">
+
+    <a class="card" href="/games/">
+      <div class="thumb">
+        <div class="thumb-inner art-games">
+          <div class="thumb-grid"></div>
+          <span class="thumb-icon">🎲</span>
+        </div>
+        <span class="tag">games</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="num">05 — 2026</span>
+          <span class="arrow">↗</span>
+        </div>
+        <h2 class="card-title">Games Night</h2>
+        <p class="card-text">Pass-the-mouse party games for one PC. Blackjack, roulette, trivia, a map pin drop and Conway's Game of Life.</p>
+      </div>
+    </a>
+
     <a class="card" href="/tools/">
       <div class="thumb">
-        <div class="thumb-inner">
+        <div class="thumb-inner art-tools">
           <div class="thumb-grid"></div>
           <span class="thumb-icon">🧰</span>
         </div>
@@ -199,11 +189,73 @@
       </div>
       <div class="card-body">
         <div class="card-meta">
-          <span class="num">08 — 2026</span>
+          <span class="num">06 — 2026</span>
           <span class="arrow">↗</span>
         </div>
         <h2 class="card-title">Toolbox</h2>
         <p class="card-text">40 calculators for everyday jobs. Golf sim shed planning, concrete, fencing, decking, wall sheeting, stairs, paint, recipes, fuel, pay, quotes and GST, plus an Excel formula builder, regex tester, time zones and dev tools.</p>
+      </div>
+    </a>
+
+    <a class="card" href="/paint/">
+      <div class="thumb">
+        <div class="thumb-inner art-paint">
+          <div class="thumb-grid"></div>
+          <span class="thumb-icon">🎨</span>
+        </div>
+        <span class="tag">tool</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="num">07 — 2020</span>
+          <span class="arrow">↗</span>
+        </div>
+        <h2 class="card-title">JS Paint</h2>
+        <p class="card-text">A whiteboard for drawing and explaining things. Pens, highlighter, arrows, boxes, text and a laser pointer.</p>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="divider" style="animation-delay: 1.2s">
+    <span>other projects</span>
+  </div>
+
+  <div class="grid grid-last" style="--d: 1.3s">
+
+    <a class="card" href="/nahgpt/">
+      <div class="thumb">
+        <div class="thumb-inner art-nahgpt">
+          <div class="thumb-grid"></div>
+          <span class="thumb-icon">🤖</span>
+        </div>
+        <span class="tag">interactive</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="num">08 — 2026</span>
+          <span class="arrow">↗</span>
+        </div>
+        <h2 class="card-title">Nah-GPT</h2>
+        <p class="card-text">Most unhelpful chatbot around. Ai chat widget designed to look similar to chat-GPT, but will not provide useful responses.</p>
+      </div>
+    </a>
+
+    <a class="card" href="/first-portfolio/">
+      <div class="thumb">
+        <div class="thumb-inner art-folio">
+          <div class="thumb-grid"></div>
+          <span class="thumb-icon">🥸</span>
+        </div>
+        <span class="tag">History</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="num">09 — 2019</span>
+          <span class="arrow">↗</span>
+        </div>
+        <h2 class="card-title">First Portfolio</h2>
+        <p class="card-text">A portfolio website I built 7 years ago for my first programming assignment.</p>
       </div>
     </a>
 
