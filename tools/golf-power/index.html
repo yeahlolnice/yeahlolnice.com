@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shed Power Planner for a Golf Simulator | yeahlolnice</title>
+  <meta name="description" content="Plan the power for a golf simulator shed before you call the electrician. List your gear, see the load and amps on each circuit, running costs per session, where the power points go, and copy a clean summary for a quote." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <link rel="stylesheet" href="/tools/shared/theme.css?v=2" />
+  <script src="/tools/shared/theme.js?v=2"></script>
+  <style>
+    .mt { margin-top: 2px; }
+    .callout { border-left: 3px solid var(--gold); font-size: 13px; line-height: 1.7; }
+    .callout b { color: var(--gold); font-weight: 700; }
+    .sample { font-size: 11px; color: var(--muted); margin-top: 12px; }
+    .tool > .panel:last-child { position: static; }
+
+    /* quick add */
+    .presets { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; }
+    .presets .label { width: 100%; margin-bottom: 4px; }
+    .presets .btn { text-transform: none; letter-spacing: .02em; }
+
+    /* device rows */
+    .devs, .gpos { display: grid; gap: 6px; }
+    .dev, .gpo { display: grid; gap: 8px; border: 1px solid var(--border); background: var(--surface2); padding: 10px; min-width: 0; }
+    .dev > *, .gpo > * { min-width: 0; }
+    .dev {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+      grid-template-areas: "nm nm dup del" "w q q q" "c u u u" "h tot tot tot";
+    }
+    .dev .nm { grid-area: nm; } .dev .w { grid-area: w; } .dev .q { grid-area: q; } .dev .c { grid-area: c; }
+    .dev .u { grid-area: u; } .dev .h { grid-area: h; } .dev .tot { grid-area: tot; } .dev .dup { grid-area: dup; } .dev .del { grid-area: del; }
+    .f { display: flex; flex-direction: column; gap: 4px; }
+    .f > span { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+    .dev input, .dev select, .gpo input { font-size: 13px; padding: 7px 8px; }
+    .dev select { padding-right: 4px; }
+    .h .na { font-size: 11px; color: var(--muted); padding: 8px 0; }
+    .tot { font-size: 12px; color: var(--muted); text-align: right; align-self: end; padding-bottom: 6px; line-height: 1.5; }
+    .tot b { color: var(--text); font-weight: 400; }
+    .xb { font-family: 'DM Mono', monospace; background: var(--surface); color: var(--muted); border: 1px solid var(--border); border-radius: 2px; min-width: 36px; min-height: 36px; cursor: pointer; font-size: 13px; }
+    .xb:hover { color: var(--accent); border-color: var(--accent); }
+    .xb.del:hover { color: var(--accent2); border-color: var(--accent2); }
+    .devhead { display: none; }
+    .livetot { margin-top: 14px; font-size: 12px; color: var(--muted); line-height: 1.7; }
+    .livetot b { color: var(--accent); font-weight: 400; }
+    .addrow { margin-top: 10px; }
+
+    /* circuits editor */
+    .circs { display: grid; gap: 6px; margin-bottom: 10px; }
+    .circ { display: grid; grid-template-columns: minmax(0, 1fr) 96px auto; gap: 6px; align-items: end; }
+    .circ input, .circ select { font-size: 13px; padding: 7px 8px; }
+    .setf { margin-top: 18px; }
+    .subh { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--text); margin: 22px 0 10px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .subh:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+
+    /* load check */
+    .bars { display: grid; gap: 14px; margin: 4px 0 6px; }
+    .bar .top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; flex-wrap: wrap; }
+    .bar .top b { font-weight: 400; color: var(--text); }
+    .bar .track { position: relative; height: 10px; background: var(--input); border: 1px solid var(--border); margin: 6px 0 4px; overflow: hidden; }
+    .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+    .bar .all { position: absolute; left: 0; top: 0; bottom: 0; background: var(--muted); opacity: .25; }
+    .bar .mark { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--muted); left: 80%; }
+    .bar .s { font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .bar.amber .fill { background: var(--gold); }
+    .bar.red .fill { background: var(--accent2); }
+    .lt { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); margin-right: 6px; vertical-align: 0; }
+    .lt.amber { background: var(--gold); } .lt.red { background: var(--accent2); } .lt.grey { background: var(--muted); }
+    .say { display: grid; gap: 6px; margin: 14px 0 6px; }
+    .say div { border-left: 3px solid var(--accent); background: var(--surface2); padding: 9px 12px; font-size: 12px; line-height: 1.6; }
+    .say div.amber { border-left-color: var(--gold); }
+    .say div.red { border-left-color: var(--accent2); }
+    .say div.grey { border-left-color: var(--muted); }
+    .reshead { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin: 22px 0 10px; }
+
+    /* power points */
+    .gpo {
+      grid-template-columns: auto minmax(0, 1fr) 64px auto;
+      grid-template-areas: "ck what q del" "where where where where" "notes notes notes notes";
+      align-items: end;
+    }
+    .gpo .ck { grid-area: ck; align-self: center; padding-top: 14px; } .gpo .what { grid-area: what; } .gpo .q { grid-area: q; }
+    .gpo .where { grid-area: where; } .gpo .notes { grid-area: notes; } .gpo .del { grid-area: del; }
+    .gpo .ck input { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; }
+    .gpo.done { opacity: .7; }
+
+    /* safety + actions */
+    .safe { font-size: 13px; line-height: 1.7; }
+    .safe ul { padding-left: 18px; display: grid; gap: 6px; }
+    .safe h4 { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--text); font-weight: 400; margin: 18px 0 8px; }
+    .safe h4:first-child { margin-top: 0; }
+    .act .row { gap: 6px; }
+    #preview { margin-top: 14px; font-family: 'DM Mono', monospace; font-size: 11px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; background: var(--input); border: 1px solid var(--border); padding: 12px; max-height: 320px; overflow: auto; color: var(--muted); }
+    #printsheet { display: none; }
+
+    @media (min-width: 900px) {
+      .devhead { display: grid; gap: 8px; padding: 0 11px 6px; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+      .devhead, .dev {
+        grid-template-columns: minmax(140px, 2fr) 84px 58px minmax(110px, 1.2fr) minmax(120px, 1.3fr) 76px 92px 36px 36px;
+        grid-template-areas: "nm w q c u h tot dup del";
+      }
+      .dev { align-items: center; }
+      .dev .f > span { display: none; }
+      .tot { padding-bottom: 0; align-self: center; }
+      .gpo { grid-template-columns: auto minmax(150px, 1.3fr) 60px minmax(130px, 1.2fr) minmax(180px, 2fr) 36px; grid-template-areas: "ck what q where notes del"; }
+    }
+
+    @media print {
+      :root, html[data-theme="clear"] { --bg: #fff; --surface: #fff; --surface2: #fff; --text: #000; --muted: #444; --border: #bbb; --accent: #000; --accent2: #b00; --gold: #000; --input: #fff; }
+      body { background: #fff !important; color: #000; }
+      body::before, .topbar, .tool-head .desc, footer, main.stage > *:not(#printsheet), .theme-toggle { display: none !important; }
+      #printsheet { display: block !important; font-size: 11px; line-height: 1.5; color: #000; }
+      .stage { margin: 0; padding: 0; max-width: none; }
+      .tool-head { padding: 0 0 8px; }
+      .tool-head h1 { font-size: 24px; }
+      #printsheet h2 { font-family: 'Syne', sans-serif; font-size: 14px; margin: 14px 0 4px; }
+      #printsheet p { margin: 4px 0; }
+      #printsheet table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+      #printsheet th, #printsheet td { text-align: left; padding: 4px; border-bottom: 1px solid #bbb; vertical-align: top; }
+      #printsheet th { font-size: 9px; text-transform: uppercase; letter-spacing: .1em; color: #444; font-weight: 400; }
+      #printsheet td.r, #printsheet th.r { text-align: right; }
+      #printsheet tr, #printsheet .box { break-inside: avoid; }
+      #printsheet .box { border: 1px solid #000; padding: 6px 8px; margin: 6px 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">golf sim shed</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>shed <span>power</span></h1>
+    <p class="desc">Plan the <strong>power for your golf sim shed</strong> before you ring the electrician. List the gear, see the load on each circuit and what a session costs to run, mark where the power points go, then copy a clean summary to get quotes.</p>
+  </section>
+
+  <main class="stage">
+    <div class="panel callout">
+      <b>Licensed electrician only.</b> In Australia, all fixed wiring, new circuits, sub-boards and the cable out to the shed must be done by a licensed electrician. This page helps you plan and get quotes. It does not design the installation. The electrician does that, and picks the cable and circuit sizes.
+    </div>
+
+    <section class="panel mt">
+      <h3>gear that needs power<span class="spacer"></span><button class="btn small" type="button" data-act="share" title="Copy a link that opens this plan on another device">share link</button></h3>
+      <div class="presets" id="presets"><span class="label">quick add (example watts, change them to suit your gear)</span></div>
+      <div class="devhead" aria-hidden="true"><span>device</span><span>watts each</span><span>qty</span><span>circuit</span><span>use</span><span>hours</span><span style="text-align:right">total</span><span></span><span></span></div>
+      <div class="devs" id="devs"></div>
+      <div class="row addrow"><button class="btn small" type="button" id="adddev">+ blank row</button></div>
+      <div class="livetot" id="livetot" aria-live="polite"></div>
+      <p class="sample" id="samplenote">The gear, watts and circuits loaded first are examples for a 6 × 9 m golf sim shed. Change them to yours. The label on the back of each device or its power pack shows its watts.</p>
+    </section>
+
+    <div class="tool mt">
+      <section class="panel">
+        <h3>circuits &amp; supply</h3>
+        <div class="subh">circuits you have in mind</div>
+        <div class="circs" id="circs"></div>
+        <button class="btn small" type="button" id="addcirc">+ add circuit</button>
+        <p class="sample">Typical ratings are 10 A for lighting and 16 A or 20 A for power. Air con often gets its own circuit. These are guesses for planning. The electrician picks the real ratings.</p>
+
+        <div class="subh">supply to the shed</div>
+        <div class="fields">
+          <div class="field half"><label for="s-supply">Supply capacity</label><div class="combo"><input type="text" inputmode="decimal" autocomplete="off" id="s-supply" data-s="supply" placeholder="unknown"><span class="suffix">A</span></div><div class="hint">Leave blank if you don't know yet. Ask the electrician.</div></div>
+          <div class="field half"><label for="s-dist">Shed to main switchboard</label><div class="combo"><input type="text" inputmode="decimal" autocomplete="off" id="s-dist" data-s="dist" placeholder="?"><span class="suffix">m</span></div><div class="hint">Roughly, along the likely cable route.</div></div>
+          <div class="field"><label for="s-notes">Notes for the electrician</label><textarea id="s-notes" data-s="notes" rows="3" style="min-height:80px" placeholder="Access, trench route, existing power in the shed..."></textarea></div>
+        </div>
+
+        <div class="subh">running costs</div>
+        <div class="fields">
+          <div class="field half"><label for="s-hrs">Hours per session</label><div class="combo"><input type="text" inputmode="decimal" autocomplete="off" id="s-hrs" data-s="hrs"><span class="suffix">h</span></div></div>
+          <div class="field half"><label for="s-wk">Sessions per week</label><div class="combo"><input type="text" inputmode="decimal" autocomplete="off" id="s-wk" data-s="wk"><span class="suffix">/wk</span></div></div>
+          <div class="field half"><label for="s-tariff">Electricity price</label><div class="combo"><input type="text" inputmode="decimal" autocomplete="off" id="s-tariff" data-s="tariff"><span class="suffix">c/kWh</span></div><div class="hint">From your power bill, incl. GST.</div></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>load check<span class="spacer"></span><button class="btn small" type="button" data-act="copy">copy summary</button></h3>
+        <div id="out" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="panel mt">
+      <h3>power points &amp; switches</h3>
+      <p class="sample" style="margin:0 0 14px">Where you want each outlet and switch, so the electrician can quote it. Tick them off once you've agreed them.</p>
+      <div class="gpos" id="gpos"></div>
+      <div class="row addrow"><button class="btn small" type="button" id="addgpo">+ add outlet or switch</button></div>
+    </section>
+
+    <section class="panel mt safe">
+      <h3>safety</h3>
+      <h4>RCDs</h4>
+      <ul>
+        <li>RCD protection on all circuits is required for new work in Australia. Ask for it on every circuit in the shed.</li>
+        <li>Ask whether each circuit gets its own RCD (often an RCBO), so one fault doesn't drop the lights and the PC together.</li>
+        <li>Push the test button on each RCD every few months. It should trip straight away. Switch it back on after. If it doesn't trip, call the electrician.</li>
+      </ul>
+      <h4>worth asking the electrician</h4>
+      <ul>
+        <li>Can the house switchboard and main supply take the extra load, or does it need an upgrade?</li>
+        <li>Will the shed get its own sub-board, and how many spare spaces will it have?</li>
+        <li>Which way will the cable run, and does it need a trench? Cable size depends on run length, load and how it's installed, so leave that to them.</li>
+        <li>How will the steel frame be earthed or bonded?</li>
+        <li>Can they leave a spare conduit or draw wire for data or later circuits?</li>
+        <li>Ask for the compliance certificate when the job's done. The name differs by state.</li>
+      </ul>
+      <h4>in the bay</h4>
+      <ul>
+        <li>Keep outlets, leads and power boards out of the swing and the ball path. A mishit finds everything.</li>
+        <li>Don't daisy-chain power boards. A surge-protected board behind the PC is a good idea.</li>
+        <li>Heaters need clear space around them. Keep them away from the impact screen, nets and foam.</li>
+      </ul>
+    </section>
+
+    <section class="panel mt act">
+      <h3>for the electrician</h3>
+      <div class="row">
+        <button class="btn accent" type="button" data-act="copy">copy summary</button>
+        <button class="btn" type="button" data-act="print">print</button>
+        <button class="btn" type="button" data-act="share">share link</button>
+        <span class="spacer"></span>
+        <button class="btn small" type="button" data-act="reset">start again with examples</button>
+      </div>
+      <div id="preview" aria-label="Summary preview"></div>
+    </section>
+
+    <div id="printsheet"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=2"></script>
+  <script>
+{
+const $ = s => document.querySelector(s);
+const { fmt, money, esc, num, ok } = TK;
+const KEY = 'tk.golf-power';
+const V = 230;                                   // volts, Australian nominal
+const RATINGS = [6, 10, 16, 20, 25, 32];
+const USES = [
+  ['play', 'while playing'],
+  ['summer', 'playing, summer'],
+  ['winter', 'playing, winter'],
+  ['always', 'always on'],
+  ['occ', 'occasional'],
+];
+const USE_LONG = { play: 'on while playing', summer: 'on while playing in summer', winter: 'on while playing in winter', always: 'always on', occ: 'occasional' };
+const PLUG_W = 2400;                             // roughly what one 10 A plug is meant to supply
+
+const PRESETS = [
+  { name: 'Gaming PC', w: 500, qty: 1, c: 'p1', use: 'play' },
+  { name: 'Projector', w: 350, qty: 1, c: 'p1', use: 'play' },
+  { name: 'Launch monitor', w: 30, qty: 1, c: 'p1', use: 'play' },
+  { name: 'PC monitor / TV', w: 100, qty: 1, c: 'p1', use: 'play' },
+  { name: 'Speakers / amp', w: 100, qty: 1, c: 'p1', use: 'play' },
+  { name: 'LED panel lights', w: 40, qty: 6, c: 'light', use: 'play' },
+  { name: 'Split system air con (input watts)', w: 2000, qty: 1, c: 'ac', use: 'summer' },
+  { name: 'Fan heater', w: 2400, qty: 1, c: 'p2', use: 'winter' },
+  { name: 'Dehumidifier', w: 300, qty: 1, c: 'p2', use: 'occ', hrs: 2 },
+  { name: 'Bar fridge', w: 90, qty: 1, c: 'p2', use: 'always', hrs: 8 },
+  { name: 'Phone chargers', w: 20, qty: 2, c: 'p1', use: 'play' },
+  { name: 'Router / wifi extender', w: 10, qty: 1, c: 'p1', use: 'always', hrs: 24 },
+  { name: 'Power tools while building', w: 1500, qty: 1, c: 'p2', use: 'occ', hrs: 0 },
+];
+
+let seq = 0;
+const uid = p => p + Date.now().toString(36) + (seq++).toString(36);
+
+function examples() {
+  return {
+    v: 1,
+    circuits: [
+      { id: 'light', name: 'Lighting', a: 10 },
+      { id: 'p1', name: 'Power 1 (sim gear)', a: 20 },
+      { id: 'p2', name: 'Power 2 (general)', a: 20 },
+      { id: 'ac', name: 'Air con', a: 20 },
+    ],
+    devices: PRESETS.filter(p => p.name !== 'Dehumidifier').map(p => ({ id: uid('d'), name: p.name, w: String(p.w), qty: String(p.qty), c: p.c, use: p.use, hrs: p.hrs != null ? String(p.hrs) : '' })),
+    gpos: [
+      { what: 'Double GPO on the ceiling', q: '1', where: 'Next to the projector mount', notes: 'Close enough that the projector lead reaches without a power board up there.' },
+      { what: 'Double GPO', q: '2', where: 'Behind the PC desk', notes: 'PC, monitor, speakers and chargers. Desk sits out of the swing.' },
+      { what: 'Double GPO, low', q: '1', where: 'Side wall near the hitting mat', notes: 'For the launch monitor. Keep it and its lead out of the ball path.' },
+      { what: 'Air con circuit and isolator', q: '1', where: 'Outdoor unit on the side wall', notes: 'Electrician confirms where the isolator goes. Indoor head clear of ball flight.' },
+      { what: 'Light switches', q: '2', where: 'By the door', notes: 'Hitting area lights on their own switch, so they can be off or dimmed for the projector. Dimmer if the LEDs suit one.' },
+      { what: 'Double GPO', q: '1', where: 'Near the roller door', notes: 'Power tools, vacuum, blower.' },
+      { what: 'Double GPO', q: '1', where: 'Fridge corner', notes: 'Bar fridge and wifi extender.' },
+    ].map(g => ({ id: uid('g'), done: false, ...g })),
+    supply: '', dist: '25', notes: '',
+    hrs: '2.5', wk: '3', tariff: '32',
+  };
+}
+
+/* ---------- clean up anything loaded (saved or shared) ---------- */
+const str = (x, max = 200) => (x == null ? '' : String(x)).slice(0, max);
+function clean(d) {
+  const base = examples();
+  if (!d || typeof d !== 'object') return base;
+  const S = { v: 1 };
+  const seen = new Set();
+  S.circuits = (Array.isArray(d.circuits) ? d.circuits : []).slice(0, 30).map(c => {
+    let id = str(c && c.id, 40) || uid('c');
+    if (seen.has(id)) id = uid('c');
+    seen.add(id);
+    const a = Number(c && c.a);
+    return { id, name: str(c && c.name, 60), a: RATINGS.includes(a) ? a : 16 };
+  });
+  if (!S.circuits.length) S.circuits = base.circuits;
+  const ids = new Set(S.circuits.map(c => c.id));
+  S.devices = (Array.isArray(d.devices) ? d.devices : []).slice(0, 200).map(x => ({
+    id: uid('d'), name: str(x && x.name, 80), w: str(x && x.w, 12), qty: str(x && x.qty, 6),
+    c: ids.has(x && x.c) ? x.c : S.circuits[0].id,
+    use: USES.some(u => u[0] === (x && x.use)) ? x.use : 'play',
+    hrs: str(x && x.hrs, 6),
+  }));
+  S.gpos = (Array.isArray(d.gpos) ? d.gpos : []).slice(0, 100).map(g => ({
+    id: uid('g'), done: !!(g && g.done), what: str(g && g.what, 80), q: str(g && g.q, 6), where: str(g && g.where, 120), notes: str(g && g.notes, 300),
+  }));
+  for (const k of ['supply', 'dist', 'hrs', 'wk', 'tariff']) S[k] = k in d ? str(d[k], 12) : base[k];
+  S.notes = str(d.notes, 2000);
+  return S;
+}
+
+/* ---------- the maths (pure, no DOM) ---------- */
+const pos = x => { const n = num(x); return ok(n) && n > 0 ? n : 0; };
+function level(peakA, allA, rating) {
+  if (peakA > rating) return 'red';
+  if (peakA > 0.8 * rating || allA > rating) return 'amber';
+  return 'green';
+}
+function compute(S) {
+  const rows = S.devices.map(d => {
+    const each = pos(d.w), W = each * pos(d.qty);
+    let hrs = pos(d.hrs);
+    if (d.use === 'always') hrs = d.hrs === '' ? 24 : Math.min(24, hrs);
+    return { d, each, W, A: W / V, hrs };
+  });
+  const sum = (f, list = rows) => list.filter(f).reduce((a, r) => a + r.W, 0);
+  const split = list => {
+    const g = u => sum(r => r.d.use === u, list);
+    const o = { all: sum(() => true, list), play: g('play'), summer: g('summer'), winter: g('winter'), always: g('always'), occ: g('occ') };
+    o.peak = o.always + o.play + Math.max(o.summer, o.winter);   // heater or air con, whichever is bigger
+    o.both = o.always + o.play + o.summer + o.winter;            // if both ever ran together
+    return o;
+  };
+  const tot = split(rows);
+  const circuits = S.circuits.map(c => {
+    const list = rows.filter(r => r.d.c === c.id);
+    const o = split(list);
+    const peakA = o.peak / V, allA = o.all / V;
+    return { c, list, ...o, peakA, allA, level: list.length ? level(peakA, allA, c.a) : 'grey' };
+  });
+
+  const supply = pos(S.supply);
+  const peakA = tot.peak / V, bothA = tot.both / V, allA = tot.all / V;
+  let supplyLevel = 'grey';
+  if (supply) supplyLevel = peakA > supply ? 'red' : peakA > 0.8 * supply ? 'amber' : 'green';
+
+  // energy
+  const H = pos(S.hrs), wk = pos(S.wk), c = pos(S.tariff) / 100;
+  const base = (tot.play * H + rows.filter(r => r.d.use === 'occ').reduce((a, r) => a + r.W * r.hrs, 0)) / 1000;
+  const kSummer = base + tot.summer * H / 1000, kWinter = base + tot.winter * H / 1000;
+  const kSession = Math.max(kSummer, kWinter);
+  const kWeek = kSession * wk;
+  const kStandbyDay = rows.filter(r => r.d.use === 'always').reduce((a, r) => a + r.W * r.hrs, 0) / 1000;
+  const kStandbyMonth = kStandbyDay * 365 / 12;
+  const kMonth = kWeek * 52 / 12 + kStandbyMonth;
+
+  const bigPlugs = rows.filter(r => r.each > PLUG_W);
+  return {
+    rows, tot, circuits, supply, supplyLevel, peakA, bothA, allA,
+    H, wk, cents: c * 100,
+    kSummer, kWinter, kSession, kWeek, kStandbyMonth, kMonth,
+    cost: k => k * c,
+    bigPlugs,
+    seasonal: tot.summer > 0 && tot.winter > 0,
+  };
+}
+
+/* ---------- words ---------- */
+const W_ = w => fmt(Math.round(w), 0) + ' W';
+const A_ = a => fmt(a, 1, 1) + ' A';
+const kWh = k => fmt(k, 2) + ' kWh';
+const cname = c => c.name.trim() || 'Unnamed circuit';
+const dname = d => d.name.trim() || 'Unnamed device';
+const LEVEL_WORD = { green: 'comfortable', amber: 'getting close', red: 'over', grey: 'nothing on it' };
+
+function circuitSay(x) {
+  if (x.level === 'grey') return 'Nothing listed on this circuit yet.';
+  const pct = Math.round(x.peakA / x.c.a * 100);
+  if (x.level === 'red') return `Likely peak is ${A_(x.peakA)}, more than a ${x.c.a} A circuit. Move something to another circuit or talk to the electrician.`;
+  if (x.level === 'amber') {
+    if (x.peakA > 0.8 * x.c.a) return `Likely peak is ${pct}% of ${x.c.a} A. Not much room to add more here.`;
+    return `Fine while playing, but everything on it at once would be ${A_(x.allA)}, over ${x.c.a} A.`;
+  }
+  return `Likely peak is ${pct}% of ${x.c.a} A.`;
+}
+
+function supplySay(R) {
+  if (!R.supply) return ['grey', `Supply to the shed is not known yet. Your likely peak is ${A_(R.peakA)}${R.seasonal ? `, or ${A_(R.bothA)} if the heater and air con ever ran together` : ''}. Ask the electrician what size supply they'd run, and whether the house switchboard and main supply can carry it.`];
+  const s = R.supply;
+  if (R.supplyLevel === 'red') return ['red', `A ${fmt(s)} A supply looks too small. Your likely peak is ${A_(R.peakA)}. Talk to the electrician about a bigger supply or trimming the load.`];
+  if (R.supplyLevel === 'amber') return ['amber', `A ${fmt(s)} A supply is tight. Your likely peak is ${A_(R.peakA)}, over 80% of it. Ask the electrician.`];
+  const extra = R.seasonal && R.bothA > s ? ` Heater and air con together (${A_(R.bothA)}) would be too much, so don't run both.` : '';
+  return ['green', `A ${fmt(s)} A supply looks enough. Your likely peak is ${A_(R.peakA)}.${extra}`];
+}
+
+/* ---------- state ---------- */
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { saved = null; }
+let S = saved ? clean(saved) : examples();
+let hasSaved = !!saved;
+const save = () => { TK.save(KEY, S); hasSaved = true; $('#samplenote').hidden = true; };
+if (hasSaved) $('#samplenote').hidden = true;
+
+/* ---------- render ---------- */
+const opt = (v, l, cur) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`;
+
+function devRow(d) {
+  const hcell = d.use === 'always'
+    ? `<label class="f h"><span>hours a day</span><input type="text" inputmode="decimal" data-k="hrs" value="${esc(d.hrs)}" placeholder="24" aria-label="Hours a day it runs"></label>`
+    : d.use === 'occ'
+      ? `<label class="f h"><span>hours a session</span><input type="text" inputmode="decimal" data-k="hrs" value="${esc(d.hrs)}" placeholder="0" aria-label="Hours a session"></label>`
+      : `<div class="f h"><span>hours</span><div class="na">session</div></div>`;
+  return `<div class="dev" data-id="${esc(d.id)}">
+    <input class="nm" type="text" data-k="name" value="${esc(d.name)}" placeholder="Device" aria-label="Device name">
+    <label class="f w"><span>watts each</span><input type="text" inputmode="decimal" data-k="w" value="${esc(d.w)}" placeholder="W" aria-label="Watts each"></label>
+    <label class="f q"><span>qty</span><input type="text" inputmode="numeric" data-k="qty" value="${esc(d.qty)}" placeholder="1" aria-label="Quantity"></label>
+    <label class="f c"><span>circuit</span><select data-k="c" aria-label="Circuit">${S.circuits.map(c => opt(c.id, cname(c), d.c)).join('')}</select></label>
+    <label class="f u"><span>use</span><select data-k="use" aria-label="When it runs">${USES.map(([v, l]) => opt(v, l, d.use)).join('')}</select></label>
+    ${hcell}
+    <div class="tot" data-tot></div>
+    <button type="button" class="xb dup" data-do="dup" title="Duplicate" aria-label="Duplicate ${esc(dname(d))}">⧉</button>
+    <button type="button" class="xb del" data-do="del" title="Remove" aria-label="Remove ${esc(dname(d))}">✕</button>
+  </div>`;
+}
+function renderDevs() {
+  $('#devs').innerHTML = S.devices.length ? S.devices.map(devRow).join('') : '<p class="empty">No gear yet. Use quick add above or add a blank row.</p>';
+}
+function renderCircs() {
+  $('#circs').innerHTML = S.circuits.map(c => `<div class="circ" data-id="${esc(c.id)}">
+    <label class="f"><span>name</span><input type="text" data-k="name" value="${esc(c.name)}" placeholder="Circuit name"></label>
+    <label class="f"><span>assumed rating</span><select data-k="a">${RATINGS.map(a => opt(a, a + ' A', c.a)).join('')}</select></label>
+    <button type="button" class="xb del" data-do="del" title="Remove circuit" aria-label="Remove ${esc(cname(c))}"${S.circuits.length < 2 ? ' disabled' : ''}>✕</button>
+  </div>`).join('');
+}
+function gpoRow(g) {
+  return `<div class="gpo${g.done ? ' done' : ''}" data-id="${esc(g.id)}">
+    <label class="ck" title="Agreed with the electrician"><input type="checkbox" data-k="done"${g.done ? ' checked' : ''} aria-label="Agreed"></label>
+    <label class="f what"><span>outlet or switch</span><input type="text" data-k="what" value="${esc(g.what)}" placeholder="Double GPO"></label>
+    <label class="f q"><span>qty</span><input type="text" inputmode="numeric" data-k="q" value="${esc(g.q)}" placeholder="1"></label>
+    <label class="f where"><span>where</span><input type="text" data-k="where" value="${esc(g.where)}" placeholder="Location"></label>
+    <label class="f notes"><span>notes</span><input type="text" data-k="notes" value="${esc(g.notes)}" placeholder="Height, what plugs in, anything to watch"></label>
+    <button type="button" class="xb del" data-do="del" title="Remove" aria-label="Remove ${esc(g.what || 'outlet')}">✕</button>
+  </div>`;
+}
+function renderGpos() {
+  $('#gpos').innerHTML = S.gpos.length ? S.gpos.map(gpoRow).join('') : '<p class="empty">No outlets listed yet.</p>';
+}
+function fillSettings() {
+  document.querySelectorAll('[data-s]').forEach(el => { el.value = S[el.dataset.s] ?? ''; });
+}
+
+function renderOut() {
+  const R = compute(S);
+  // per-row totals
+  R.rows.forEach(r => {
+    const el = document.querySelector(`.dev[data-id="${CSS.escape(r.d.id)}"] [data-tot]`);
+    if (el) el.innerHTML = `<b>${W_(r.W)}</b><br>${A_(r.A)}`;
+  });
+  $('#livetot').innerHTML = `Everything at once <b>${W_(R.tot.all)}</b> (${A_(R.allA)}) · likely peak while playing <b>${W_(R.tot.peak)}</b> (${A_(R.peakA)})`;
+
+  const [sl, st] = supplySay(R);
+  const tiles = TK.renderOut({ tiles: [
+    { label: 'likely peak', value: fmt(R.peakA, 1, 1), unit: 'A', sub: `${W_(R.tot.peak)} at 230 V` },
+    { label: 'everything at once', value: fmt(R.allA, 1, 1), unit: 'A', sub: `${W_(R.tot.all)} connected`, alt: true },
+    { label: 'per session', value: money(R.cost(R.kSession)), sub: `${kWh(R.kSession)} over ${fmt(R.H, 2)} h`, alt: true },
+    { label: 'per month', value: money(R.cost(R.kMonth)), sub: `${fmt(R.wk, 1)} sessions a week + standby`, alt: true },
+  ] });
+
+  const bars = R.circuits.map(x => {
+    const p = Math.min(100, x.peakA / x.c.a * 100), a = Math.min(100, x.allA / x.c.a * 100);
+    return `<div class="bar ${x.level}">
+      <div class="top"><span><i class="lt ${x.level}"></i><b>${esc(cname(x.c))}</b></span><span>${A_(x.peakA)} of ${x.c.a} A · ${LEVEL_WORD[x.level]}</span></div>
+      <div class="track" role="img" aria-label="${esc(cname(x.c))}: likely peak ${A_(x.peakA)} of ${x.c.a} A"><div class="all" style="width:${a.toFixed(1)}%"></div><div class="fill" style="width:${p.toFixed(1)}%"></div><div class="mark"></div></div>
+      <div class="s">${esc(circuitSay(x))}${x.list.length ? ` ${x.list.length} item${x.list.length > 1 ? 's' : ''}, ${W_(x.all)} connected.` : ''}</div>
+    </div>`;
+  }).join('');
+
+  const extras = [];
+  extras.push(`<div class="${sl}">${esc(st)}</div>`);
+  if (R.seasonal) extras.push(`<div class="grey">Likely peak counts the bigger of your summer and winter gear. If the heater and air con ever ran together it would be ${A_(R.bothA)}.</div>`);
+  R.bigPlugs.forEach(r => extras.push(`<div class="amber">${esc(dname(r.d))} draws ${W_(r.each)}, more than one standard 10 A power point is meant to supply. Ask the electrician about a 15 A outlet or a dedicated circuit.</div>`));
+  const anyMotor = R.rows.some(r => r.W > 0 && /air ?con|fridge|compressor|tool|saw|drill|grinder|dehumid|pump/i.test(r.d.name));
+  if (anyMotor) extras.push(`<div class="grey">Air con, fridges and power tools pull a short surge when they start. These numbers are running watts, so leave some headroom.</div>`);
+
+  const energy = `<div class="reshead">running costs at ${fmt(R.cents, 2)} c/kWh</div>
+    <table class="out">
+      ${R.seasonal ? `<tr><td>Per session, summer</td><td class="r"><b>${kWh(R.kSummer)} · ${money(R.cost(R.kSummer))}</b></td></tr>
+      <tr><td>Per session, winter</td><td class="r"><b>${kWh(R.kWinter)} · ${money(R.cost(R.kWinter))}</b></td></tr>` : `<tr><td>Per session</td><td class="r"><b>${kWh(R.kSession)} · ${money(R.cost(R.kSession))}</b></td></tr>`}
+      <tr><td>Per week (${fmt(R.wk, 1)} sessions${R.seasonal ? ', dearer season' : ''})</td><td class="r"><b>${kWh(R.kWeek)} · ${money(R.cost(R.kWeek))}</b></td></tr>
+      <tr><td>Always-on items, per month</td><td class="r"><b>${kWh(R.kStandbyMonth)} · ${money(R.cost(R.kStandbyMonth))}</b></td></tr>
+      <tr class="hl"><td>All up, per month</td><td class="r"><b>${kWh(R.kMonth)} · ${money(R.cost(R.kMonth))}</b></td></tr>
+    </table>
+    <div class="notes"><p>Sessions count gear set to "while playing" for the session length, plus occasional gear for its own hours. Always-on gear is counted by the month instead. Real use is usually lower than the label watts. The running costs tool next door does the full yearly picture.</p></div>`;
+
+  $('#out').innerHTML = tiles + `<div class="reshead" style="margin-top:4px">circuits · bar shows likely peak, faint bar is everything at once, line is 80%</div><div class="bars">${bars}</div><div class="say">${extras.join('')}</div>` + energy
+    + `<div class="notes"><p>Amps here are watts ÷ 230 V. That's a fair guide for planning, not a design. The electrician checks real loads and picks circuit ratings and cable sizes.</p></div>`;
+
+  const text = summary(R);
+  $('#preview').textContent = text;
+  $('#printsheet').innerHTML = printHtml(R);
+  return R;
+}
+
+function summary(R) {
+  const L = [];
+  const today = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+  L.push('SHED POWER PLAN: GOLF SIMULATOR SHED');
+  L.push(`Planning list for a quote, ${today}. Please design the installation to suit. Happy to change anything here.`);
+  L.push('');
+  L.push('THE JOB');
+  L.push(`- Shed to main switchboard: ${pos(S.dist) ? 'about ' + fmt(pos(S.dist)) + ' m' : 'not measured yet'}`);
+  L.push(`- Supply to the shed: ${R.supply ? fmt(R.supply) + ' A' : 'not sure, please advise'}`);
+  L.push('- RCD protection on every circuit, please');
+  if (S.notes.trim()) L.push('- Notes: ' + S.notes.trim().replace(/\s*\n\s*/g, ' / '));
+  L.push('');
+  L.push('LOAD ESTIMATE (watts ÷ 230 V)');
+  L.push(`- Likely peak while playing: ${W_(R.tot.peak)}, about ${A_(R.peakA)}`);
+  if (R.seasonal) L.push(`- If heater and air con ran together: ${W_(R.tot.both)}, about ${A_(R.bothA)}`);
+  L.push(`- Everything at once: ${W_(R.tot.all)}, about ${A_(R.allA)}`);
+  L.push('');
+  L.push('CIRCUITS I HAVE IN MIND (ratings are my guesses)');
+  R.circuits.forEach(x => {
+    L.push(`- ${cname(x.c)}, ${x.c.a} A: likely peak ${A_(x.peakA)}, everything ${A_(x.allA)}`);
+    x.list.forEach(r => L.push(`    ${dname(r.d)}: ${W_(r.each)}${pos(r.d.qty) !== 1 ? ' x ' + fmt(pos(r.d.qty)) : ''}, ${USE_LONG[r.d.use]}`));
+    if (!x.list.length) L.push('    (nothing yet)');
+  });
+  if (R.bigPlugs.length) L.push(`- Needs more than a standard 10 A outlet: ${R.bigPlugs.map(r => dname(r.d)).join(', ')}`);
+  L.push('');
+  L.push('POWER POINTS AND SWITCHES');
+  if (!S.gpos.length) L.push('- (none listed yet)');
+  S.gpos.forEach(g => {
+    const q = pos(g.q);
+    L.push(`- [${g.done ? 'x' : ' '}] ${g.what.trim() || 'Outlet'}${q && q !== 1 ? ' x ' + fmt(q) : ''}${g.where.trim() ? ': ' + g.where.trim() : ''}${g.notes.trim() ? '. ' + g.notes.trim() : ''}`);
+  });
+  L.push('');
+  L.push('QUESTIONS');
+  L.push('- Can the switchboard and main supply take this, or is an upgrade needed?');
+  L.push('- Sub-board in the shed? How many spare spaces?');
+  L.push('- Cable route, trenching and conduit. Spare conduit for data?');
+  L.push('- How will the steel frame be earthed or bonded?');
+  L.push('- Compliance certificate at the end.');
+  L.push('');
+  L.push(`RUNNING COST GUESS (${fmt(R.cents, 2)} c/kWh)`);
+  L.push(`- Per session: ${kWh(R.kSession)}, ${money(R.cost(R.kSession))}`);
+  L.push(`- Per month: ${kWh(R.kMonth)}, ${money(R.cost(R.kMonth))}`);
+  return L.join('\n');
+}
+
+function printHtml(R) {
+  const e = esc;
+  const today = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+  let h = `<p>Planning list for a quote, ${e(today)}. The electrician designs the installation and picks circuit ratings and cable sizes.</p>`;
+  h += `<div class="box"><b>Licensed electrician only.</b> All fixed wiring, new circuits, sub-boards and cabling to the shed must be done by a licensed electrician. RCD protection on all circuits is required for new work.</div>`;
+  h += `<h2>The job</h2><table>
+    <tr><td>Shed to main switchboard</td><td>${pos(S.dist) ? 'about ' + e(fmt(pos(S.dist))) + ' m' : 'not measured yet'}</td></tr>
+    <tr><td>Supply to the shed</td><td>${R.supply ? e(fmt(R.supply)) + ' A' : 'not sure, please advise'}</td></tr>
+    <tr><td>Likely peak while playing</td><td>${e(W_(R.tot.peak))}, about ${e(A_(R.peakA))}</td></tr>
+    ${R.seasonal ? `<tr><td>Heater and air con together</td><td>${e(W_(R.tot.both))}, about ${e(A_(R.bothA))}</td></tr>` : ''}
+    <tr><td>Everything at once</td><td>${e(W_(R.tot.all))}, about ${e(A_(R.allA))}</td></tr>
+    ${S.notes.trim() ? `<tr><td>Notes</td><td>${e(S.notes.trim())}</td></tr>` : ''}
+  </table>`;
+  h += `<h2>Circuits (ratings are guesses)</h2><table><tr><th>Circuit</th><th class="r">Rating</th><th class="r">Likely peak</th><th class="r">Everything</th><th>Check</th></tr>${R.circuits.map(x =>
+    `<tr><td>${e(cname(x.c))}</td><td class="r">${x.c.a} A</td><td class="r">${e(A_(x.peakA))}</td><td class="r">${e(A_(x.allA))}</td><td>${LEVEL_WORD[x.level]}</td></tr>`).join('')}</table>`;
+  h += `<h2>Gear</h2><table><tr><th>Device</th><th class="r">Watts each</th><th class="r">Qty</th><th>Circuit</th><th>Use</th><th class="r">Total</th></tr>${R.rows.map(r => {
+    const c = S.circuits.find(c => c.id === r.d.c);
+    return `<tr><td>${e(dname(r.d))}</td><td class="r">${e(W_(r.each))}</td><td class="r">${e(fmt(pos(r.d.qty)))}</td><td>${e(c ? cname(c) : '')}</td><td>${e(USE_LONG[r.d.use])}</td><td class="r">${e(W_(r.W))}</td></tr>`;
+  }).join('')}</table>`;
+  h += `<h2>Power points and switches</h2>${S.gpos.length ? `<table><tr><th>Agreed</th><th>What</th><th class="r">Qty</th><th>Where</th><th>Notes</th></tr>${S.gpos.map(g =>
+    `<tr><td>${g.done ? '✓' : '☐'}</td><td>${e(g.what)}</td><td class="r">${e(g.q)}</td><td>${e(g.where)}</td><td>${e(g.notes)}</td></tr>`).join('')}</table>` : '<p>None listed yet.</p>'}`;
+  h += `<h2>Running cost guess at ${e(fmt(R.cents, 2))} c/kWh</h2><p>Per session ${e(kWh(R.kSession))}, ${e(money(R.cost(R.kSession)))}. Per month ${e(kWh(R.kMonth))}, ${e(money(R.cost(R.kMonth)))} (${e(fmt(R.wk, 1))} sessions a week plus always-on gear).</p>`;
+  h += `<h2>Questions</h2><p>Can the switchboard and main supply take this? Sub-board in the shed, and spare spaces? Cable route, trenching, conduit, spare conduit for data? Earthing or bonding of the steel frame? Compliance certificate at the end.</p>`;
+  return h;
+}
+
+function all() { renderDevs(); renderCircs(); renderGpos(); fillSettings(); renderOut(); }
+
+/* ---------- events ---------- */
+const presetsEl = $('#presets');
+presetsEl.insertAdjacentHTML('beforeend', PRESETS.map((p, i) => `<button type="button" class="btn small" data-p="${i}" title="Adds ${esc(p.name)} at an example ${p.w} W">+ ${esc(p.name.replace(/ \(.*\)$/, ''))}</button>`).join(''));
+presetsEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-p]'); if (!b) return;
+  const p = PRESETS[+b.dataset.p];
+  const c = S.circuits.some(x => x.id === p.c) ? p.c : S.circuits[0].id;
+  S.devices.push({ id: uid('d'), name: p.name, w: String(p.w), qty: String(p.qty), c, use: p.use, hrs: p.hrs != null ? String(p.hrs) : '' });
+  save(); renderDevs(); renderOut();
+  TK.toast(`Added ${p.name}. Check its watts.`);
+});
+$('#adddev').onclick = () => {
+  S.devices.push({ id: uid('d'), name: '', w: '', qty: '1', c: S.circuits[0].id, use: 'play', hrs: '' });
+  save(); renderDevs(); renderOut();
+  const rows = document.querySelectorAll('.dev .nm'); rows[rows.length - 1]?.focus();
+};
+
+const devsEl = $('#devs');
+devsEl.addEventListener('input', e => {
+  const row = e.target.closest('.dev'), k = e.target.dataset.k; if (!row || !k) return;
+  const d = S.devices.find(x => x.id === row.dataset.id); if (!d) return;
+  d[k] = e.target.value;
+  if (k === 'use') {
+    if (d.use === 'always' && !pos(d.hrs)) d.hrs = '24';
+    if (d.use === 'occ' && !pos(d.hrs)) d.hrs = '1';
+    save(); renderDevs(); renderOut(); return;
+  }
+  save(); renderOut();
+});
+devsEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-do]'); if (!b) return;
+  const i = S.devices.findIndex(x => x.id === b.closest('.dev').dataset.id); if (i < 0) return;
+  if (b.dataset.do === 'del') S.devices.splice(i, 1);
+  else S.devices.splice(i + 1, 0, { ...S.devices[i], id: uid('d') });
+  save(); renderDevs(); renderOut();
+});
+
+const circsEl = $('#circs');
+circsEl.addEventListener('input', e => {
+  const row = e.target.closest('.circ'), k = e.target.dataset.k; if (!row || !k) return;
+  const c = S.circuits.find(x => x.id === row.dataset.id); if (!c) return;
+  c[k] = k === 'a' ? Number(e.target.value) : e.target.value;
+  save();
+  if (k === 'name') document.querySelectorAll(`.dev select[data-k="c"] option[value="${CSS.escape(c.id)}"]`).forEach(o => { o.textContent = cname(c); });
+  renderOut();
+});
+circsEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-do="del"]'); if (!b || S.circuits.length < 2) return;
+  const id = b.closest('.circ').dataset.id;
+  const c = S.circuits.find(x => x.id === id);
+  const on = S.devices.filter(d => d.c === id);
+  const rest = S.circuits.filter(x => x.id !== id);
+  if (on.length && !confirm(`Remove ${cname(c)}? Its ${on.length} item${on.length > 1 ? 's' : ''} will move to ${cname(rest[0])}.`)) return;
+  on.forEach(d => { d.c = rest[0].id; });
+  S.circuits = rest;
+  save(); all();
+});
+$('#addcirc').onclick = () => {
+  S.circuits.push({ id: uid('c'), name: 'Circuit ' + (S.circuits.length + 1), a: 16 });
+  save(); renderCircs(); renderDevs(); renderOut();
+  const ins = document.querySelectorAll('.circ input'); ins[ins.length - 1]?.select();
+};
+
+document.querySelectorAll('[data-s]').forEach(el => el.addEventListener('input', () => { S[el.dataset.s] = el.value; save(); renderOut(); }));
+
+const gposEl = $('#gpos');
+gposEl.addEventListener('input', e => {
+  const row = e.target.closest('.gpo'), k = e.target.dataset.k; if (!row || !k) return;
+  const g = S.gpos.find(x => x.id === row.dataset.id); if (!g) return;
+  g[k] = k === 'done' ? e.target.checked : e.target.value;
+  if (k === 'done') row.classList.toggle('done', g.done);
+  save(); renderOut();
+});
+gposEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-do="del"]'); if (!b) return;
+  S.gpos = S.gpos.filter(x => x.id !== b.closest('.gpo').dataset.id);
+  save(); renderGpos(); renderOut();
+});
+$('#addgpo').onclick = () => {
+  S.gpos.push({ id: uid('g'), done: false, what: '', q: '1', where: '', notes: '' });
+  save(); renderGpos(); renderOut();
+  const ins = document.querySelectorAll('.gpo .what input'); ins[ins.length - 1]?.focus();
+};
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'share') TK.share(KEY, S);
+  else if (a === 'copy') TK.copy(summary(compute(S)), 'Summary copied. Paste it into an email or text');
+  else if (a === 'print') { renderOut(); window.print(); }
+  else if (a === 'reset') {
+    if (!confirm('Start again with the example gear and outlets? This replaces what you have here.')) return;
+    S = examples();
+    try { localStorage.removeItem(KEY); } catch (err) { /* private mode */ }
+    hasSaved = false; $('#samplenote').hidden = false;
+    all();
+  }
+});
+
+all();
+
+TK.takeShare(KEY).then(d => {
+  if (!d || typeof d !== 'object') return;
+  const incoming = clean(d);
+  const mine = S.devices.length || S.gpos.length;
+  const sig = x => JSON.stringify(x, (k, v) => (k === 'id' ? undefined : v));
+  const same = sig(incoming) === sig(clean(S));
+  if (hasSaved && mine && !same &&!confirm('Open the shared power plan? It replaces the plan saved in this browser.')) return;
+  S = incoming; save(); all();
+  TK.toast('Loaded the shared version');
+});
+}
+  </script>
+</body>
+</html>
