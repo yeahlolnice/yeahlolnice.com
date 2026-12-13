@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Golf Simulator Projector &amp; Screen Planner | yeahlolnice</title>
+  <meta name="description" content="Size a projector for your golf simulator impact screen. Works out throw distance, where to mount it so the golfer casts no shadow, mount height, lens shift, brightness in nits and pixel size." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <link rel="stylesheet" href="/tools/shared/theme.css?v=2" />
+  <script src="/tools/shared/theme.js?v=2"></script>
+  <style>
+    .views figure { margin: 0; min-width: 0; }
+    .views figcaption { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .views svg { width: 100%; height: auto; display: block; max-height: 60vh; }
+    .views svg text { font-family: 'DM Mono', monospace; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 11px; color: var(--muted); margin-top: 14px; }
+    .legend i { display: inline-block; width: 14px; height: 10px; vertical-align: middle; margin-right: 6px; }
+    #warn { margin-top: 14px; display: grid; gap: 6px; }
+    #warn div { border-left: 3px solid var(--accent2); background: var(--surface2); padding: 9px 12px; font-size: 12px; line-height: 1.6; }
+    #warn div.ok { border-left-color: var(--accent); }
+    #warn div.meh { border-left-color: var(--gold); }
+    .sample { font-size: 11px; color: var(--muted); margin-top: 10px; }
+    .mt { margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">golf sim shed</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>projector <span>&amp; screen</span></h1>
+    <p class="desc">Pick a <strong>projector for your golf simulator</strong> and find where to hang it. Put in the impact screen, the ball spot and the projector's throw ratio. It works out the throw distance, checks the golfer won't cast a shadow, how high the lens needs to be, and how bright and sharp the picture will look.</p>
+  </section>
+
+  <main class="stage">
+    <section id="stage">
+      <div class="panel">
+        <div class="views">
+          <figure><figcaption>side on · screen on the left</figcaption><svg id="side" role="img" aria-label="Side view of the projector, light cone, golfer and screen"></svg></figure>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--gold);opacity:.5"></i>light from the projector</span>
+          <span><i style="background:var(--cyan)"></i>screen</span>
+          <span><i style="background:var(--accent);opacity:.35"></i>head &amp; raised club</span>
+          <span><i style="background:var(--accent2)"></i>shadow</span>
+          <span><i style="background:var(--muted)"></i>ceiling &amp; mount</span>
+        </div>
+        <div id="warn"></div>
+        <p class="sample" id="samplenote">The numbers loaded first are an example: a 3.5 m wide screen in a 6 × 9 m steel shed with a short throw projector. Change them to yours.</p>
+      </div>
+    </section>
+
+    <div class="mt" id="calc"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=2"></script>
+  <script>
+{
+const $ = s => document.querySelector(s);
+const { fmt, ok, esc } = TK;
+const mm = n => ok(n) ? fmt(Math.round(n), 0) : '–';
+const m2 = n => fmt(n / 1000, 2);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const AR = { '4:3': 4 / 3, '16:10': 1.6, '16:9': 16 / 9 };
+const RES = { '1080': [1920, 1080, '1080p'], wuxga: [1920, 1200, 'WUXGA'], '4k': [3840, 2160, '4K'] };
+const MOUNT = { front: 'ceiling, ahead of or above the golfer', behind: 'ceiling, behind the golfer', floor: 'short throw on the floor' };
+const MINDROP = 150;     // ceiling to lens centre, the least a flush mount allows
+const UNDER = 100;       // lens centre to the underside of the projector
+const BOX = 150;         // floor box top above the lens
+const LOWMOUNT = 2600;   // under this, a projector ahead of the ball is in reach of skied shots
+const CLUB_X = 500, BODY_X = 250, CLUB_UP = 500;   // simple zones around the ball: raised club and head
+
+if (localStorage.getItem('tk.golf-projector')) $('#samplenote').hidden = true;
+
+/* ---------- the model ---------- */
+// x = distance from the screen face (mm), z = height off the floor (mm)
+function build(v) {
+  const n = (x, d) => ok(x) ? x : d;
+  const W = v.sw, ar = v.ar === 'custom' ? v.sw / v.sh : AR[v.ar];
+  if (!(W >= 500)) return null;
+  if (!(ar > 0.3 && ar < 5)) return 'Put in the screen height, or pick a screen shape.';
+  const h = W / ar, sb = Math.max(0, n(v.sb, 150)), top = sb + h;
+  const ceil = v.ceil, D = v.D, H = clamp(n(v.H, 1800), 1000, 2300);
+  if (!(ceil >= 1500)) return 'Put in the ceiling height where the projector goes.';
+  if (!(D >= 1000)) return 'Put in how far the ball sits from the screen.';
+  if (top > ceil - 50) return `The screen top (${mm(top)} mm) is above the ceiling at the mount (${mm(ceil)} mm). Check the screen size or the ceiling height.`;
+  const floor = v.mount === 'floor';
+  const room = ok(v.room) && v.room > 1000 ? v.room : Infinity;
+
+  // throw ratio
+  let tr1, tr2;
+  if (v.lens === 'fixed') { tr1 = tr2 = v.tr; }
+  else { tr1 = v.tr1; tr2 = ok(v.tr2) ? v.tr2 : v.tr1; if (tr2 < tr1) [tr1, tr2] = [tr2, tr1]; }
+  if (!(tr1 >= 0.1 && tr2 <= 10)) return 'Put in the projector\'s throw ratio. It\'s in the spec sheet, written like 0.5:1 or 1.13 to 1.47.';
+
+  // the projector's full picture (frame) vs the screen
+  const [px, py, rname] = RES[v.res] || RES['1080'], par = px / py;
+  const Wf = Math.max(W, h * par), Hf = Wf / par;
+  const usedX = Math.round(px * W / Wf), usedY = Math.round(py * h / Hf);
+  const Tmin = tr1 * Wf, Tmax = tr2 * Wf;
+
+  // lens offset and shift
+  const off = n(v.off, 100) / 100, shift = Math.max(0, n(v.shift, 0)) / 100, sR = shift * Hf;
+  // ceiling: frame top sits on the screen top; floor: frame bottom sits on the screen bottom
+  const zNeed = floor ? sb - (off - 1) * Hf : top + (off - 1) * Hf;
+  const zMax = ceil - MINDROP, zMin = 80;
+
+  // golfer
+  const zClub = H + CLUB_UP;
+  const sh = 0.818 * H, R = 0.40 * H + 1156, phi = 55 * Math.PI / 180;   // same swing model as the bay planner, driver, normal swing
+  const lat = 0.22 * H + 0.47 * 1156;                                       // golfer's middle stands this far beside the ball line
+  const env = d => { d = Math.abs(d); if (d >= R) return -Infinity; return d <= R * Math.cos(phi) ? sh + d * Math.tan(phi) : sh + Math.sqrt(R * R - d * d); };
+
+  function lensHeight() {
+    if (floor) {
+      if (ok(v.lensH)) return clamp(v.lensH, 0, ceil);
+      return Math.max(zMin, zNeed - sR);
+    }
+    if (ok(v.drop)) return clamp(ceil - v.drop, 0, ceil);
+    return Math.min(zMax, zNeed + sR);
+  }
+
+  // look at one lens position
+  function at(T) {
+    const zL = lensHeight();
+    const rayB = x => sb + (zL - sb) * x / T, rayT = x => top + (zL - top) * x / T;
+    const lowAt = x => Math.min(rayB(x), rayT(x));
+    // how far the lowest light passes over a zone (negative = it hits the zone)
+    function clearance(x0, x1, zt) {
+      if (x0 >= T) return Infinity;
+      const a = Math.max(0, x0), b = Math.min(x1, T);
+      return Math.min(lowAt(a), lowAt(b)) - zt;
+    }
+    // how far up the screen the zone's shadow reaches
+    function shadeTop(x0, x1, zt) {
+      if (clearance(x0, x1, zt) >= 0) return -Infinity;
+      if (zL <= zt && T <= x1) return Infinity;
+      let s = -Infinity;
+      for (const x of [Math.max(0, x0), Math.min(x1, T - 1)]) if (x < T) s = Math.max(s, zL + (zt - zL) * T / (T - x));
+      return s;
+    }
+    const club = { x0: D - CLUB_X, x1: D + CLUB_X, zt: zClub }, head = { x0: D - BODY_X, x1: D + BODY_X, zt: H };
+    club.c = clearance(club.x0, club.x1, club.zt); club.s = shadeTop(club.x0, club.x1, club.zt);
+    head.c = clearance(head.x0, head.x1, head.zt); head.s = shadeTop(head.x0, head.x1, head.zt);
+
+    const miss = zL > zNeed + sR ? zL - (zNeed + sR) : zL < zNeed - sR ? zL - (zNeed - sR) : 0;
+    const tilt = Math.atan(Math.abs(miss) / T) * 180 / Math.PI;
+    // keystone: rows further from the lens (along its tilted axis) come out wider
+    const ta = tilt * Math.PI / 180, sg = miss > 0 ? 1 : -1;
+    const depth = z => T * Math.cos(ta) + sg * (zL - z) * Math.sin(ta);
+    const dA = depth(sb), dB = depth(top), key = dA > 0 && dB > 0 ? 1 - Math.min(dA, dB) / Math.max(dA, dB) : 1;
+    const shiftUsed = Hf > 0 ? clamp((zL - zNeed) / Hf, -shift, shift) : 0;
+    const u = zL - UNDER;
+    const dx = T - D;                                   // + behind the ball, − in front of it
+    const lineH = top * Math.max(0, D - T) / D;         // ball-to-screen-top line, at the projector
+    const reach = env(Math.hypot(dx, lat));
+    const p = { T, zL, rayB, rayT, club, head, miss, tilt, key, shiftUsed, u, dx, lineH, reach, warn: [] };
+
+    // judge it
+    const W_ = (k, t) => p.warn.push([k, t]);
+    p.shadow = club.c < 0;
+    if (!floor && T < D && u < lineH + 150) p.ball = 'path';
+    else if (!floor && T < D && u < LOWMOUNT) p.ball = 'low';
+    else if (floor) p.ball = 'floor';
+    else p.ball = 'ok';
+    p.clubHit = !floor && u < reach;
+    p.roomOut = T + 300 > room;
+    p.bad = (p.shadow ? 1 : 0) + (p.ball === 'path' || p.ball === 'low' ? 1 : 0) + (p.roomOut ? 1 : 0) + (tilt > 8 ? 1 : 0);
+    p.meh = (p.clubHit ? 1 : 0) + (tilt > 0.3 ? 1 : 0) + (head.c < 150 && !p.shadow ? 1 : 0);
+    return p;
+  }
+
+  // where to put it
+  const range = Tmax - Tmin;
+  const target = v.mount === 'front' ? D - CLUB_X - 100 : v.mount === 'behind' ? D + CLUB_X + 100 : 0;
+  let P, manual = false;
+  if (ok(v.pos) && v.pos > 0) { manual = true; P = at(clamp(v.pos, Tmin, Tmax)); }
+  else {
+    const steps = range > 0 ? Math.max(1, Math.ceil(range / 20)) : 0;
+    for (let i = 0; i <= steps; i++) {
+      const p = at(steps ? Tmin + range * i / steps : Tmin);
+      p.sc = [p.bad, p.meh, Math.abs(p.T - target)];
+      if (!P || p.sc[0] < P.sc[0] || (p.sc[0] === P.sc[0] && (p.sc[1] < P.sc[1] || (p.sc[1] === P.sc[1] && p.sc[2] < P.sc[2])))) P = p;
+    }
+  }
+  const posOut = manual && (v.pos < Tmin - 1 || v.pos > Tmax + 1);
+
+  // brightness
+  const lm = n(v.lm, NaN), gain = n(v.gain, 1) > 0 ? n(v.gain, 1) : 1;
+  const areaF = (Wf / 1000) * (Hf / 1000);
+  const nits = lm > 0 ? lm * gain / (Math.PI * areaF) : NaN;
+
+  // pixels
+  const pxmm = W / usedX, ppm = usedX / (W / 1000);
+  const acuity = D * Math.tan(Math.PI / 180 / 60);     // smallest detail a sharp eye picks out from the ball
+
+  return { v, W, h, ar, sb, top, ceil, D, H, floor, room, tr1, tr2, px, py, rname, par, Wf, Hf, usedX, usedY, Tmin, Tmax,
+    off, shift, sR, zNeed, zMax, zMin, zClub, sh, R, lat, env, P, manual, posOut, lm, gain, areaF, nits, pxmm, ppm, acuity, at };
+}
+
+/* ---------- words ---------- */
+function where(m, p) {
+  const dx = p.dx;
+  if (dx < -CLUB_X) return `${mm(-dx)} mm in front of the ball`;
+  if (dx > CLUB_X) return `${mm(dx)} mm behind the ball`;
+  return `about above the golfer (${mm(Math.abs(dx))} mm ${dx < 0 ? 'in front of' : 'behind'} the ball)`;
+}
+
+function brightWords(nits) {
+  if (!ok(nits)) return ['', ''];
+  if (nits < 40) return ['dim', 'Too dim. Even in a fully dark shed it will look flat and washed out.'];
+  if (nits < 70) return ['dark only', 'OK in a dark shed with the lights off. Any light on the screen will wash it out.'];
+  if (nits < 120) return ['good', 'Good in a dark shed, and copes with a little light from a door or a lamp behind you.'];
+  if (nits < 200) return ['bright', 'Bright. Copes with lights on over the hitting area, as long as they don\'t shine on the screen.'];
+  return ['very bright', 'Very bright. Fine with the lights on, and you may even turn it down.'];
+}
+
+function verdict(m) {
+  const out = [], p = m.P, v = m.v, front = v.mount === 'front', behind = v.mount === 'behind';
+  // where it ended up vs what was asked
+  if (!m.floor) {
+    if (front && p.dx > CLUB_X) {
+      const need = (m.D - CLUB_X - 100) / m.Wf;
+      out.push(['meh', `With a throw ratio of ${fmt(m.tr1, 2)}${m.tr2 > m.tr1 ? ' or more' : ''} the projector has to sit behind the golfer to fill the screen. To hang it ahead of the golfer you'd need a throw ratio of about ${fmt(need, 2)} or shorter.`]);
+    }
+    if (behind && p.dx <= CLUB_X) out.push(['meh', `The longest throw only reaches ${mm(m.Tmax)} mm from the screen, so it can't sit behind the golfer. A longer throw ratio (about ${fmt((m.D + CLUB_X + 100) / m.Wf, 2)} or more) would.`]);
+  } else if (p.T > m.D - 800) out.push(['bad', `A floor projector needs to sit well in front of the ball, but this throw ratio puts it ${p.T < m.D ? `only ${mm(m.D - p.T)} mm in front of the ball` : `${mm(p.T - m.D)} mm behind the ball`}. Floor mounts need a short throw ratio, around ${fmt((m.D - 1200) / m.Wf, 2)} or less here.`]);
+  if (m.posOut) out.push(['meh', `The zoom can't fill the screen from ${mm(v.pos)} mm. It works between ${mm(m.Tmin)} and ${mm(m.Tmax)} mm, so ${mm(p.T)} is used.`]);
+  if (p.roomOut) out.push(['bad', `The projector would sit ${mm(p.T)} mm from the screen, which is past the back wall. Pick a shorter throw ratio.`]);
+
+  // shadow
+  if (!p.shadow) {
+    if (p.club.c === Infinity) out.push(['ok', `No shadow: the projector sits in front of the golfer, so the light never reaches them.`]);
+    else out.push([p.club.c < 150 ? 'meh' : 'ok', `No shadow: the lowest light passes ${mm(p.club.c)} mm over a raised club near the ball${p.club.c < 150 ? '. That\'s close, so a tall mate with a big follow-through might nick it.' : '.'}`]);
+  } else {
+    const who = p.head.c < 0 ? 'Your head' : 'A raised club';
+    const up = Math.min(p.club.s, m.top) - m.sb;
+    const fixes = [];
+    const x0 = m.D - CLUB_X;
+    if (x0 > 0 && p.T > x0) {
+      const needZ = m.sb + (m.zClub + 50 - m.sb) * p.T / x0;
+      if (!m.floor && needZ <= m.zMax) fixes.push(`hang the lens at least ${mm(needZ)} mm high (${mm(m.ceil - needZ)} mm below the ceiling), which needs more lens offset or shift to keep the picture on the screen`);
+      if (m.Tmin < x0 - 100) fixes.push(`slide the mount forward to about ${mm(x0 - 100)} mm from the screen (your zoom reaches)`);
+      else fixes.push(`use a shorter throw projector, about ${fmt((x0 - 100) / m.Wf, 2)} or less, ${m.floor ? 'so it sits in front of the golfer' : 'mounted just ahead of the golfer'}`);
+    }
+    if (!m.floor) fixes.push('or go short throw from the floor');
+    out.push(['bad', `Shadow risk. ${who} gets in the light and shades about the bottom ${mm(up)} mm of the screen. To fix it: ${fixes.join('; ')}.`]);
+  }
+
+  // lens height
+  if (p.tilt > 0.3) {
+    const tooLow = p.miss < 0;
+    out.push([p.tilt > 8 ? 'bad' : 'meh', `The lens is ${mm(Math.abs(p.miss))} mm too ${tooLow ? 'low' : 'high'} for the picture to land square, so you'd tilt the projector about ${fmt(p.tilt, 1)}° and use keystone. That squeezes the picture about ${fmt(p.key * 100, 0)}% narrower at one edge and softens it. ${m.floor ? (tooLow ? 'Raise the projector or lower the screen.' : m.zNeed - m.sR < m.zMin + 1 ? `Raise the screen bottom about ${mm(m.zMin - (m.zNeed - m.sR))} mm, sink the projector into a pit, or pick one with less offset.` : 'Lower the box or raise the screen.') : (tooLow ? 'A projector with more lens offset or lens shift fixes this, or lower the screen.' : 'Hang it lower on a drop pole, or use lens shift.')}`]);
+  } else if (Math.abs(p.shiftUsed) > 0.005) out.push(['ok', `Uses ${fmt(Math.abs(p.shiftUsed) * 100, 0)}% of the lens shift to land the picture square, no keystone needed.`]);
+
+  // ball and club
+  if (p.ball === 'path') out.push(['bad', `Ball strike risk. The projector hangs below the line from the ball to the top of the screen, so a good high shot will hit it. Mount it higher, further back toward the golfer, or above the swing.`]);
+  else if (p.ball === 'low') out.push(['bad', `The projector's underside is only ${mm(p.u)} mm up, ${mm(-p.dx)} mm in front of the ball. Skied shots and screen bounce-backs can reach that. Mount it higher if you can, and put it in a strong cage or shroud.`]);
+  else if (p.ball === 'floor' && p.T <= m.D - 800) {
+    const ang = Math.atan((p.zL + BOX) / Math.max(1, m.D - p.T)) * 180 / Math.PI;
+    out.push(['meh', `Floor box: shots that start lower than about ${fmt(ang, 0)}° (thins, tops and worm burners) will hit it. Build a solid box with a padded front, and keep it as low and close to the screen as you can.`]);
+  } else if (!m.floor && p.dx < 0) out.push(['ok', `It sits ${mm(p.u)} mm up, well above the ball's path to the top of the screen. A cage or shroud is still cheap insurance.`]);
+  if (p.clubHit) out.push(['meh', `It hangs where a full driver swing can reach (about ${mm(p.reach)} mm up at that spot, by a rough swing model). The golfer stands beside the ball so it may clear, but check with slow practice swings. The golf bay planner has the full swing check.`]);
+  return out;
+}
+
+/* ---------- drawing ---------- */
+const tx = (x, y, t, fs, o = {}) => `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" font-size="${fs.toFixed(0)}" text-anchor="${o.a || 'middle'}" dominant-baseline="middle" fill="${o.c || 'var(--muted)'}"${o.w ? ' font-weight="700"' : ''}>${esc(t)}</text>`;
+const pts = a => a.map(([x, y]) => `${x.toFixed(0)},${y.toFixed(0)}`).join(' ');
+
+function drawSide(m) {
+  const { P: p, D, H, sb, top, ceil, room, floor } = m;
+  let xmax = Math.max(p.T + 700, D + 1100);
+  const showWall = room < xmax + 1200;
+  if (showWall) xmax = Math.max(xmax, room + 150);
+  const ztop = ceil + 250, pad = xmax * 0.05, fs = Math.max(xmax / 30, ztop / 16), sw = Math.max(xmax, ztop) / 900;
+  const Y = z => ztop - z;
+  let s = '';
+  // floor, ceiling, back wall
+  s += `<rect x="${-pad}" y="${Y(0)}" width="${xmax + pad}" height="${fs * .25}" fill="var(--muted)" opacity=".5"/>`;
+  s += `<line x1="0" x2="${xmax}" y1="${Y(ceil)}" y2="${Y(ceil)}" stroke="var(--muted)" stroke-width="${sw * 2}" stroke-dasharray="${fs * .5} ${fs * .3}"/>`;
+  s += tx(xmax - fs * .3, Y(ceil) - fs * .7, `ceiling at mount ${mm(ceil)}`, fs * .75, { a: 'end' });
+  if (showWall) s += `<line x1="${room}" x2="${room}" y1="${Y(0)}" y2="${Y(ceil)}" stroke="var(--muted)" stroke-width="${sw * 3}"/>`;
+  // light cone
+  s += `<polygon points="${pts([[p.T, Y(p.zL)], [0, Y(top)], [0, Y(sb)]])}" fill="var(--gold)" fill-opacity=".16" stroke="var(--gold)" stroke-width="${sw * 1.5}" stroke-opacity=".7"/>`;
+  // shadow
+  if (p.shadow) {
+    const c = p.club, x0 = Math.max(0, c.x0), zs = Math.min(c.s, top);
+    const poly = [[x0, Y(Math.min(c.zt, p.rayT(x0)))], [0, Y(zs)], [0, Y(sb)], [x0, Y(Math.max(0, p.rayB(x0)))]];
+    s += `<polygon points="${pts(poly)}" fill="var(--accent2)" fill-opacity=".28"/>`;
+    s += `<line x1="0" x2="0" y1="${Y(sb)}" y2="${Y(zs)}" stroke="var(--accent2)" stroke-width="${sw * 9}"/>`;
+  }
+  // screen
+  s += `<rect x="${-sw * 4}" y="${Y(top)}" width="${sw * 5}" height="${top - sb}" fill="var(--cyan)"/>`;
+  if (p.shadow) s += `<line x1="${-sw * 1.5}" x2="${-sw * 1.5}" y1="${Y(sb)}" y2="${Y(Math.min(p.club.s, top))}" stroke="var(--accent2)" stroke-width="${sw * 6}"/>`;
+  s += tx(fs * .35, Y(top) - fs * .7, `screen ${m2(m.W)} × ${m2(m.h)} m`, fs * .75, { a: 'start', c: 'var(--text)' });
+  // golfer zones
+  const hot = p.shadow;
+  s += `<rect x="${D - CLUB_X}" y="${Y(m.zClub)}" width="${2 * CLUB_X}" height="${m.zClub - H + 250}" fill="var(--${hot ? 'accent2' : 'accent'})" fill-opacity=".12" stroke="var(--${hot ? 'accent2' : 'accent'})" stroke-width="${sw * 1.5}" stroke-dasharray="${fs * .35} ${fs * .25}"/>`;
+  s += tx(D + CLUB_X + fs * .3, Y(m.zClub) + fs * .2, 'raised club', fs * .7, { a: 'start', c: `var(--${hot ? 'accent2' : 'accent'})` });
+  s += `<line x1="${D}" x2="${D}" y1="${Y(0)}" y2="${Y(H - 230)}" stroke="var(--text)" stroke-width="${sw * 6}"/><circle cx="${D}" cy="${Y(H - 115)}" r="115" fill="var(--text)"/>`;
+  s += `<line x1="${D}" x2="${D - 420}" y1="${Y(H - 380)}" y2="${Y(H + 380)}" stroke="var(--text)" stroke-width="${sw * 3}" opacity=".6"/>`;
+  s += `<circle cx="${D}" cy="${Y(45)}" r="45" fill="var(--text)"/>`;
+  // projector + mount
+  const pw = 380, ph = 200;
+  if (!floor) s += `<line x1="${p.T + pw / 2}" x2="${p.T + pw / 2}" y1="${Y(ceil)}" y2="${Y(p.zL + ph / 2)}" stroke="var(--muted)" stroke-width="${sw * 4}"/>`;
+  else s += `<rect x="${p.T - 120}" y="${Y(p.zL + BOX)}" width="${pw + 240}" height="${p.zL + BOX}" fill="none" stroke="var(--muted)" stroke-width="${sw * 2}"/>`;
+  s += `<rect x="${p.T}" y="${Y(p.zL + ph / 2)}" width="${pw}" height="${ph}" rx="30" fill="var(--gold)"/>`;
+  s += `<circle cx="${p.T}" cy="${Y(p.zL)}" r="${fs * .3}" fill="var(--text)"/>`;
+  s += floor ? tx(p.T - 120, Y(p.zL + BOX) - fs * .6, `lens ${mm(p.zL)} up`, fs * .75, { a: 'start', c: 'var(--text)' })
+    : tx(p.T + pw, Y(p.zL - ph / 2) + fs * .75, `lens ${mm(p.zL)} up`, fs * .75, { a: 'end', c: 'var(--text)' });
+  // dimensions along the floor
+  const d1 = Y(0) + fs * 1.1, d2 = Y(0) + fs * 2.3;
+  s += `<line x1="0" x2="${p.T}" y1="${d1}" y2="${d1}" stroke="var(--gold)" stroke-width="${sw * 1.5}"/>`;
+  s += tx(p.T / 2, d1 - fs * .55, `${mm(p.T)} lens to screen`, fs * .75, { c: 'var(--text)' });
+  s += `<line x1="0" x2="${D}" y1="${d2}" y2="${d2}" stroke="var(--muted)" stroke-width="${sw * 1.5}"/>`;
+  s += tx(D / 2, d2 - fs * .55, `${mm(D)} ball to screen`, fs * .75);
+  const svg = $('#side');
+  svg.setAttribute('viewBox', `${-pad} ${-fs * .5} ${xmax + 2 * pad} ${ztop + fs * 3.2}`);
+  svg.innerHTML = s;
+}
+
+/* ---------- calculator ---------- */
+TK.calc({
+  id: 'golf-projector', el: '#calc', inputsTitle: 'screen & projector', resultsTitle: 'the plan',
+  empty: 'Put in the screen width, ceiling height and ball distance to see the plan.',
+  fields: [
+    { type: 'head', label: 'impact screen', hint: 'The part the picture lands on, not the enclosure frame.' },
+    { k: 'sw', label: 'Screen width', suffix: 'mm', value: '3500', half: true },
+    { k: 'sb', label: 'Screen bottom off the floor', suffix: 'mm', value: '150', half: true },
+    { k: 'ar', type: 'seg', label: 'Screen shape', choices: [['4:3', '4:3'], ['16:10', '16:10'], ['16:9', '16:9'], ['custom', 'my own height']], value: '4:3' },
+    { k: 'sh', label: 'Screen height', suffix: 'mm', value: '2625', half: true, show: v => v.ar === 'custom' },
+    { type: 'head', label: 'room & golfer' },
+    { k: 'ceil', label: 'Ceiling height at the mount', suffix: 'mm', value: '3200', half: true, hint: 'Under a gable roof it\'s highest in the middle.' },
+    { k: 'D', label: 'Ball to screen', suffix: 'mm', value: '3300', half: true },
+    { k: 'H', label: 'Tallest golfer', suffix: 'mm', value: '1800', half: true },
+    { k: 'room', label: 'Screen to back wall', suffix: 'mm', value: '8400', half: true, hint: 'Optional. Checks a long throw still fits.' },
+    { type: 'head', label: 'projector', hint: 'Throw ratio, offset and lens shift are in the spec sheet or the maker\'s throw calculator.' },
+    { k: 'mount', type: 'seg', label: 'Mount', choices: [['front', 'ceiling, ahead of / above golfer'], ['behind', 'ceiling, behind golfer'], ['floor', 'short throw on the floor']], value: 'front' },
+    { k: 'lens', type: 'seg', label: 'Lens', choices: [['fixed', 'fixed throw'], ['zoom', 'zoom']], value: 'fixed' },
+    { k: 'tr', label: 'Throw ratio', suffix: ': 1', value: '0.5', half: true, show: v => v.lens === 'fixed', hint: 'Distance ÷ picture width.' },
+    { k: 'tr1', label: 'Throw ratio, shortest', suffix: ': 1', value: '1.13', half: true, show: v => v.lens === 'zoom' },
+    { k: 'tr2', label: 'Throw ratio, longest', suffix: ': 1', value: '1.47', half: true, show: v => v.lens === 'zoom' },
+    { k: 'res', type: 'seg', label: 'Native resolution', choices: [['1080', '1080p 16:9'], ['wuxga', 'WUXGA 16:10'], ['4k', '4K 16:9']], value: '1080' },
+    { k: 'lm', label: 'Brightness', suffix: 'ANSI lm', value: '3500', half: true },
+    { k: 'gain', label: 'Screen gain', value: '1.0', half: true, hint: 'Most impact screens are about 1.0.' },
+    { k: 'off', label: 'Lens offset', suffix: '%', value: '100', half: true, hint: '100% means the picture starts level with the lens. More pushes it further away.' },
+    { k: 'shift', label: 'Vertical lens shift, ±', suffix: '%', value: '0', half: true, hint: '0 if it has none.' },
+    { k: 'pos', label: 'Lens distance from screen', suffix: 'mm', placeholder: 'auto', half: true, show: v => v.lens === 'zoom', hint: 'Blank picks the best spot in the zoom range.' },
+    { k: 'drop', label: 'Ceiling to lens centre', suffix: 'mm', placeholder: 'auto', half: true, show: v => v.mount !== 'floor', hint: 'Blank works it out. Includes the mount and any drop pole.' },
+    { k: 'lensH', label: 'Lens height off the floor', suffix: 'mm', placeholder: 'auto', half: true, show: v => v.mount === 'floor', hint: 'Blank works it out.' },
+  ],
+  compute(v) {
+    const m = build(v);
+    if (!m || typeof m === 'string') { $('#warn').innerHTML = ''; $('#side').innerHTML = ''; return m; }
+    drawSide(m);
+    const ws = verdict(m);
+    $('#warn').innerHTML = ws.map(([k, t]) => `<div class="${k === 'bad' ? '' : k}">${esc(t)}</div>`).join('');
+    const p = m.P, [bw, bLong] = brightWords(m.nits);
+    const throwTxt = m.Tmax - m.Tmin > 1 ? `${m2(m.Tmin)}–${m2(m.Tmax)}` : m2(m.Tmin);
+    const spot = p.dx < -CLUB_X ? ['in front of the ball', m2(-p.dx)] : p.dx > CLUB_X ? ['behind the ball', m2(p.dx)] : ['above the golfer', '≈ 0'];
+    const fillsH = m.Wf > m.W + 1, fillsW = m.Hf > m.h + 1;
+    const pxRatio = m.pxmm / m.acuity;
+    const pxWords = pxRatio < 1.5 ? 'From the ball you won\'t see the pixels.'
+      : pxRatio < 3 ? 'From the ball text and fine lines look a touch soft. Golf graphics look fine.'
+      : 'Pixels are easy to see from the ball. 4K or a smaller screen would look sharper.';
+    const shiftRow = p.tilt > 0.3 ? ['Tilt + keystone needed', `${fmt(p.tilt, 1)}°`, true]
+      : ['Lens shift used', m.shift ? `${fmt(Math.abs(p.shiftUsed) * 100, 0)}% of ±${fmt(m.shift * 100, 0)}%` : 'none'];
+    return {
+      tiles: [
+        { label: 'throw distance', value: throwTxt, unit: 'm', sub: `lens to screen, to fill ${m2(m.W)} × ${m2(m.h)} m`, alt: true },
+        { label: 'projector sits', value: spot[1], unit: spot[1] === '≈ 0' ? '' : 'm', sub: `${spot[0]}, lens ${mm(p.zL)} mm up` },
+        { label: 'shadow check', value: p.shadow ? 'risk' : 'OK', sub: p.shadow ? 'the golfer gets in the light' : p.club.c === Infinity ? 'projector is ahead of the golfer' : `clears a raised club by ${mm(p.club.c)} mm`, alt: p.shadow },
+        { label: 'brightness', value: ok(m.nits) ? fmt(m.nits, 0) : '–', unit: 'nits', sub: bw || 'add the lumens', alt: ok(m.nits) && m.nits < 70 },
+      ],
+      rows: [
+        ['—', 'where it goes'],
+        ['Mount', MOUNT[v.mount]],
+        ['Lens from the screen', mm(p.T) + ' mm', true],
+        ['That puts it', where(m, p)],
+        ['Lens height off the floor', mm(p.zL) + ' mm', true],
+        ...(m.floor ? [['Floor box top, about', mm(p.zL + BOX) + ' mm']] : [['Ceiling to lens centre', mm(m.ceil - p.zL) + ' mm'], ['Underside of the projector, about', mm(p.u) + ' mm']]),
+        ['Lens height for a square picture', `${mm(m.zNeed)} mm${m.shift ? ` ± ${mm(m.sR)}` : ''}`],
+        shiftRow,
+        ['—', 'throw'],
+        ['Throw ratio', m.tr2 > m.tr1 ? `${fmt(m.tr1, 2)} to ${fmt(m.tr2, 2)}` : fmt(m.tr1, 2)],
+        ['Throw distance', m.Tmax - m.Tmin > 1 ? `${mm(m.Tmin)} to ${mm(m.Tmax)} mm` : `${mm(m.Tmin)} mm`],
+        ['Full projected picture', `${mm(m.Wf)} × ${mm(m.Hf)} mm`],
+        ['Light clears the raised club by', p.club.c === Infinity ? 'not in the way' : p.club.c >= 0 ? mm(p.club.c) + ' mm' : 'hits it', p.shadow],
+        ['Light clears the golfer\'s head by', p.head.c === Infinity ? 'not in the way' : p.head.c >= 0 ? mm(p.head.c) + ' mm' : 'hits it', p.head.c < 0],
+        ['—', 'picture'],
+        ['Screen', `${mm(m.W)} × ${mm(m.h)} mm`],
+        ['Screen diagonal', `${fmt(Math.hypot(m.W, m.h) / 25.4, 0)}"`],
+        ['Pixels on the screen', `${fmt(m.usedX, 0)} × ${fmt(m.usedY, 0)} of ${fmt(m.px, 0)} × ${fmt(m.py, 0)}`],
+        ['Pixel size', `${fmt(m.pxmm, 1)} mm`],
+        ['Pixels per metre', fmt(m.ppm, 0)],
+        ['Brightness on screen', ok(m.nits) ? `${fmt(m.nits, 0)} nits (${fmt(m.nits / 3.426, 0)} fL)` : '–'],
+      ],
+      notes: [
+        ...(bLong ? [`<b>Brightness:</b> ${esc(bLong)}`] : []),
+        `<b>Sharpness:</b> ${esc(pxWords)}`,
+        ...(fillsH ? [`The projector's picture is wider than your screen, so it fills the height and the golf software blacks out the sides. Only ${fmt(m.usedX, 0)} of the ${fmt(m.px, 0)} pixels across land on the screen, and the light spread over the black bits is wasted. A projector closer to your screen's shape, or a wider screen, uses more of it.`] : []),
+        ...(fillsW ? ['The projector\'s picture is taller than your screen, so it fills the width and the spare rows are blacked out in the golf software (or spill onto the floor).'] : []),
+        'Brightness uses the lumens on the box. Real projectors in their best colour mode often give quite a bit less, and impact screens soak up some light, so leave some headroom.',
+        'Zoom lenses let you slide the mount back and forth and still fill the screen. Short throw usually means a floor box in front of the ball, which needs a solid, padded front.',
+        'A ceiling mount just ahead of or above the golfer is the usual no-shadow spot. The light zones here are simple boxes around the ball, so stand under it with a driver before you drill.',
+        'The tool assumes the projector is centred on the screen and the picture is placed so the lens edge lines up with the screen edge. Check with the maker\'s throw calculator before you buy.',
+      ],
+    };
+  },
+});
+}
+  </script>
+</body>
+</html>
