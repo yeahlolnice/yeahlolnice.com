@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Golf Sim Shed Lighting Planner | yeahlolnice</title>
+  <meta name="description" content="How many lights does a golf simulator shed need, and where do they go? Lay out LED panels, battens or downlights for working and playing light, keep them off the projector screen, and see how far to dim them." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <link rel="stylesheet" href="/tools/shared/theme.css?v=2" />
+  <script src="/tools/shared/theme.js?v=2"></script>
+  <style>
+    .plan figure { margin: 0; min-width: 0; }
+    .plan figcaption { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .plan svg { width: 100%; height: auto; display: block; max-height: 62vh; }
+    .plan svg text { font-family: 'DM Mono', monospace; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 11px; color: var(--muted); margin-top: 14px; }
+    .legend i { display: inline-block; width: 14px; height: 10px; vertical-align: middle; margin-right: 6px; }
+    #warn { margin-top: 14px; display: grid; gap: 6px; }
+    #warn div { border-left: 3px solid var(--accent2); background: var(--surface2); padding: 9px 12px; font-size: 12px; line-height: 1.6; }
+    #warn div.ok { border-left-color: var(--accent); }
+    #warn div.meh { border-left-color: var(--gold); }
+    .sample { font-size: 11px; color: var(--muted); margin-top: 10px; }
+    .mt { margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">golf sim shed</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>shed <span>lighting</span></h1>
+    <p class="desc">How many lights does the <strong>golf sim room</strong> need, and where do they go? Put in the room and your lights. It lays them out in a tidy grid, keeps them back from the screen so they don't wash out the image, and shows how far to dim them for playing.</p>
+  </section>
+
+  <main class="stage">
+    <section id="stage">
+      <div class="panel plan">
+        <figure><figcaption>from above · screen at the top</figcaption><svg id="plan" role="img" aria-label="Plan of the room showing where the lights go"></svg></figure>
+        <div class="legend">
+          <span><i style="background:var(--cyan)"></i>screen</span>
+          <span><i style="background:var(--accent2);opacity:.35"></i>keep clear, no lights</span>
+          <span><i style="background:var(--accent)"></i>zone A, hitting area</span>
+          <span><i style="background:var(--gold)"></i>zone B, behind / work</span>
+          <span><i style="border:1px dashed var(--muted)"></i>hitting mat</span>
+        </div>
+        <div id="warn"></div>
+        <p class="sample" id="samplenote">The numbers loaded first are an example 6 × 9 m steel shed with LED panels. These are examples, so change them to your room and the lights you're looking at.</p>
+      </div>
+    </section>
+
+    <div class="mt" id="calc"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=2"></script>
+  <script>
+{
+const $ = s => document.querySelector(s);
+const { fmt, ok, esc, money } = TK;
+const mm = n => ok(n) ? fmt(Math.round(n), 0) : '–';
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const KEY = 'tk.golf-lighting';
+const MAT = 1500;           // hitting mat, square, centred across the room
+const TYPES = {
+  panel: { name: 'LED panel 1200 × 300', short: 'panels', w: 300, l: 1200 },
+  batten: { name: 'LED batten 1200 mm', short: 'battens', w: 70, l: 1200 },
+  down: { name: 'LED downlight', short: 'downlights', r: 90 },
+  bay: { name: 'LED high bay', short: 'high bays', r: 220 },
+};
+const SUF = { panel: 'P', batten: 'B', down: 'D', bay: 'H' };
+
+if (localStorage.getItem(KEY)) $('#samplenote').hidden = true;
+TK.takeShare(KEY).then(d => { if (d) $('#samplenote').hidden = true; });
+
+/* ---------- the model ---------- */
+function build(v) {
+  const n = (x, d) => ok(x) ? x : d;
+  if (!(v.W >= 1500 && v.L >= 1500)) return null;
+  const side = v.scr === 'side';
+  const across = side ? v.L : v.W, depth = side ? v.W : v.L;   // across the screen, screen to back wall
+  const H = v.H;
+  if (!(H >= 1800)) return 'Put in the light mounting height (at least 1,800 mm).';
+  const keep = clamp(n(v.keep, 0), 0, depth);
+  const Lu = depth - keep;
+  if (Lu < 1000) return 'The keep-clear zone takes nearly the whole room. Make it shorter or check the room length.';
+  const t = TYPES[v.type] ? v.type : 'panel', T = TYPES[t];
+  const lm = v['lm' + SUF[t]], w = Math.max(0, n(v['w' + SUF[t]], 0));
+  if (!(lm > 0)) return 'Put in the lumens for each light. It is on the box or the spec sheet.';
+  const UF = clamp(n(v.UF, 0.6), 0.1, 1), MF = clamp(n(v.MF, 0.8), 0.1, 1);
+  const Ew = v.Ework;
+  if (!(Ew > 0)) return 'Put in the working light level (around 300 to 400 lux).';
+  const Ep = Math.max(0, n(v.Eplay, 0));
+  const tariff = Math.max(0, n(v.tariff, 32));
+
+  // lumen method over the lit area (everything past the keep-clear zone)
+  const A = across * Lu / 1e6;                 // m²
+  const per = lm * UF * MF;                    // useful lumens from each light
+  const Nraw = Ew * A / per;
+  const N = Math.max(1, Math.ceil(Nraw - 1e-9));
+  if (N > 400) return `That needs about ${fmt(N, 0)} lights. Check the lumens per light.`;
+
+  // tidy grid: meet the count, keep spacing ≤ 1.5 × mounting height, and prefer near-square spacing
+  // (one extra light is worth it if it turns a long thin row into an even grid, or keeps lights off the mat)
+  const smax = 1.5 * H;
+  const cMin = Math.ceil(across / smax), rMin = Math.ceil(Lu / smax);
+  const ballY = clamp(n(v.ball, keep + 1300), 0, depth), matX = across / 2;
+  const nearMat = (x, y) => Math.abs(x - matX) < MAT / 2 + 150 && Math.abs(y - ballY) < MAT / 2 + 150;
+  let best = null;
+  for (let c = cMin; c <= Math.max(cMin, N) + 1; c++) {
+    const r = Math.max(rMin, Math.ceil(N / c));
+    const sx = across / c, sy = Lu / r;
+    let over = 0;
+    for (let i = 0; i < c; i++) for (let j = 0; j < r; j++) if (nearMat(sx * (i + 0.5), keep + sy * (j + 0.5))) over++;
+    const sc = c * r + 1.5 * Math.abs(Math.log(sx / sy)) + over;
+    if (!best || sc < best.sc - 1e-9) best = { c, r, sx, sy, sc };
+  }
+  const { c, r, sx, sy } = best, count = c * r;
+  const xs = Array.from({ length: c }, (_, i) => sx * (i + 0.5));
+  const ys = Array.from({ length: r }, (_, j) => keep + sy * (j + 0.5));
+
+  // switching split: zone A over the hitting area, zone B behind it
+  let aRows = ys.filter(y => y < ballY + 1500).length;
+  if (aRows < 1) aRows = 1;
+  if (aRows === r && r > 1) aRows = r - 1;
+  const hasB = aRows < r;
+  const bA = hasB ? (ys[aRows - 1] + ys[aRows]) / 2 : depth;
+  const nA = aRows * c, nB = count - nA;
+  const areaA = across * (bA - keep) / 1e6;
+
+  const Efull = count * per / A;
+  const EA = nA * per / areaA;
+  const Wfull = count * w, WA = nA * w;
+  const lights = [];
+  ys.forEach((y, j) => xs.forEach(x => lights.push({ x, y, zone: j < aRows ? 'A' : 'B' })));
+  const overMat = lights.filter(p => nearMat(p.x, p.y));
+
+  // playing mode
+  const pctAll = Ep / Efull, pctA = Ep / EA;
+  const MIN_DIM = 0.1;                                    // many drivers get flickery or stop dimming below about 10 %
+  const draw = (watts, pct) => watts * (0.1 + 0.9 * clamp(pct, 0, 1)); // rough: drivers still use a bit at low levels
+  let play;
+  if (Ep <= 0) play = { how: 'off', pct: 0, watts: 0, text: 'No playing level set.' };
+  else if (pctAll > 1) play = { how: 'all', pct: 1, watts: Wfull, short: true };
+  else if (hasB && pctA >= MIN_DIM && pctA <= 1) play = { how: 'A', pct: pctA, watts: draw(WA, pctA) };
+  else if (pctAll >= MIN_DIM) play = { how: 'all', pct: pctAll, watts: draw(Wfull, pctAll) };
+  else {
+    const nLow = Math.max(1, Math.ceil(Ep * A / per - 1e-9));
+    const pctLow = Ep * A / (nLow * per);
+    play = { how: 'low', pct: pctLow, nLow, watts: draw(nLow * w, pctLow) };
+  }
+  const costFull = Wfull / 1000 * tariff / 100, costPlay = play.watts / 1000 * tariff / 100;
+
+  return { v, t, T, across, depth, side, H, keep, Lu, lm, w, UF, MF, Ew, Ep, tariff, A, per, Nraw, N, smax, c, r, sx, sy, count,
+    xs, ys, ballY, matX, aRows, hasB, bA, nA, nB, areaA, Efull, EA, Wfull, WA, lights, overMat, pctAll, pctA, play, costFull, costPlay };
+}
+
+const pc = x => fmt(Math.round(x * 100), 0) + '%';
+const lx = x => fmt(Math.round(x), 0);
+
+function playWords(m) {
+  const p = m.play;
+  if (p.how === 'off') return 'No playing level set.';
+  if (p.short) return `Even at full output the lights only give about ${lx(m.Efull)} lux, under your ${lx(m.Ep)} lux playing level.`;
+  if (p.how === 'A') return `Zone A on at about ${pc(p.pct)}, zone B off. That puts about ${lx(m.Ep)} lux on the golfer and the mat.`;
+  if (p.how === 'all') return `All lights dimmed to about ${pc(p.pct)}.`;
+  return `Dimming the main lights would mean going below ${pc(0.1)}, where many drivers flicker or cut out. A separate low circuit is better: ${p.nLow === 1 ? `one of the ${m.T.short} on its own switch and dimmer` : `about ${p.nLow} of the ${m.T.short} on their own switch and dimmer`}, at around ${pc(p.pct)}, or a smaller playing light near the mat.`;
+}
+
+function verdict(m) {
+  const out = [], p = m.play;
+  out.push(['ok', `${m.count} ${m.T.short} in a ${m.c} × ${m.r} grid give about ${lx(m.Efull)} lux on average past the keep-clear zone.`]);
+  if (m.count > m.N) out.push(['meh', `The maths needs ${m.N}, but ${m.count} spreads them evenly and keeps the gaps under ${mm(m.smax)} mm. Dim them a little for the same light.`]);
+  if (p.how === 'low') out.push(['meh', playWords(m)]);
+  else if (p.short) out.push(['bad', playWords(m)]);
+  else if (p.how !== 'off') out.push(['ok', 'Playing: ' + playWords(m)]);
+  if (p.how !== 'off' && !p.short && p.how !== 'low' && p.pct < 0.2) out.push(['meh', `${pc(p.pct)} is low. Buy dimmable drivers rated to dim smoothly that far without flicker, as camera launch monitors can pick up flicker.`]);
+  if (m.keep < 1500) out.push(['meh', `Lights only ${mm(m.keep)} mm from the screen will spill onto the image. Around 2,000 mm is safer.`]);
+  if (m.overMat.length) out.push(['bad', `${m.overMat.length === 1 ? 'One light sits' : m.overMat.length + ' lights sit'} right above the hitting mat. A camera launch monitor can see glare off ${m.overMat.length === 1 ? 'it' : 'them'}. Check its manual. Shifting the row or using an even number of columns usually fixes it.`]);
+  if (m.H < 3000) out.push(['meh', `At ${mm(m.H)} mm, a light near the golfer may be in reach of a full swing. Use slim surface-mount fittings near the mat and check the swing in the golf bay planner.`]);
+  if (m.t === 'bay' && m.H < 4500) out.push(['meh', 'High bays are made for tall ceilings. Under about 4.5 m they can glare and make hot spots. Panels or battens usually suit a 3 m shed better.']);
+  if (m.sx > m.smax + 1 || m.sy > m.smax + 1) out.push(['meh', 'Lights are further apart than 1.5 × the mounting height, so expect darker patches between them.']);
+  return out;
+}
+
+/* ---------- drawing ---------- */
+const tx = (x, y, t, fs, o = {}) => `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" font-size="${fs.toFixed(0)}" text-anchor="${o.a || 'middle'}" dominant-baseline="middle" fill="${o.c || 'var(--muted)'}"${o.r ? ` transform="rotate(-90 ${x.toFixed(0)} ${y.toFixed(0)})"` : ''}>${esc(t)}</text>`;
+
+function drawPlan(m) {
+  const { across: W, depth: D, keep, T, lights, ballY, matX, H, xs, ys } = m;
+  const big = Math.max(W, D), pad = big * 0.1, fs = big / 34, sw = big / 700;
+  let s = `<rect x="0" y="0" width="${W}" height="${D}" fill="var(--surface2)" stroke="var(--text)" stroke-width="${sw * 2}"/>`;
+  // keep-clear band
+  if (keep > 0) {
+    s += `<rect x="0" y="0" width="${W}" height="${keep}" fill="var(--accent2)" fill-opacity=".14"/>`;
+    s += `<line x1="0" x2="${W}" y1="${keep}" y2="${keep}" stroke="var(--accent2)" stroke-width="${sw * 1.5}" stroke-dasharray="${fs * .5} ${fs * .3}"/>`;
+    s += tx(W / 2, keep / 2 + fs * .4, `no lights · ${mm(keep)}`, fs * .8, { c: 'var(--accent2)' });
+  }
+  // screen
+  s += `<rect x="${W * .08}" y="${Math.min(250, D * .03)}" width="${W * .84}" height="${Math.max(60, fs * .35)}" fill="var(--cyan)"/>`;
+  s += tx(W / 2, Math.min(250, D * .03) + fs * .95, 'screen', fs * .7, { c: 'var(--cyan)' });
+  // mat
+  const my = clamp(ballY, MAT / 2, D - MAT / 2);
+  s += `<rect x="${matX - MAT / 2}" y="${my - MAT / 2}" width="${MAT}" height="${MAT}" fill="none" stroke="var(--muted)" stroke-width="${sw * 1.5}" stroke-dasharray="${fs * .3} ${fs * .25}"/>`;
+  s += `<circle cx="${matX}" cy="${my}" r="${Math.max(40, fs * .22)}" fill="var(--text)"/>`;
+  s += tx(matX, my + MAT / 2 - fs * .55, 'mat', fs * .65);
+  // light pools, then the lights
+  const glow = 0.6 * H;
+  for (const p of lights) s += `<circle cx="${p.x}" cy="${p.y}" r="${glow}" fill="var(--${p.zone === 'A' ? 'accent' : 'gold'})" fill-opacity=".06"/>`;
+  for (const p of lights) {
+    const col = `var(--${p.zone === 'A' ? 'accent' : 'gold'})`;
+    const hit = m.overMat.includes(p);
+    const stroke = hit ? ` stroke="var(--accent2)" stroke-width="${sw * 4}"` : '';
+    if (T.r) s += `<circle cx="${p.x}" cy="${p.y}" r="${Math.max(T.r, fs * .3)}" fill="${col}"${stroke}/>`;
+    else {
+      const lw = Math.max(T.w, fs * .35), ll = Math.min(T.l, m.sy * .8);
+      s += `<rect x="${p.x - lw / 2}" y="${p.y - ll / 2}" width="${lw}" height="${ll}" fill="${col}"${stroke}/>`;
+    }
+  }
+  // zone labels on the left edge
+  if (m.hasB) {
+    s += `<line x1="0" x2="${W}" y1="${m.bA}" y2="${m.bA}" stroke="var(--muted)" stroke-width="${sw}" stroke-dasharray="${fs * .15} ${fs * .3}"/>`;
+    s += tx(fs * .4, (keep + m.bA) / 2, 'zone A', fs * .7, { a: 'start', c: 'var(--accent)' });
+    s += tx(fs * .4, (m.bA + D) / 2, 'zone B', fs * .7, { a: 'start', c: 'var(--gold)' });
+  }
+  // spacing dimensions
+  if (xs.length > 1) {
+    const y0 = ys[ys.length - 1] + Math.min(m.sy * .35, fs * 1.2);
+    s += `<line x1="${xs[0]}" x2="${xs[1]}" y1="${y0}" y2="${y0}" stroke="var(--text)" stroke-width="${sw}"/>`;
+    s += tx((xs[0] + xs[1]) / 2, y0 + fs * .6, mm(m.sx), fs * .7, { c: 'var(--text)' });
+  }
+  if (ys.length > 1) {
+    const x0 = xs[xs.length - 1] + Math.min(m.sx * .3, fs * 1.2);
+    s += `<line x1="${x0}" x2="${x0}" y1="${ys[0]}" y2="${ys[1]}" stroke="var(--text)" stroke-width="${sw}"/>`;
+    s += tx(x0 + fs * .6, (ys[0] + ys[1]) / 2, mm(m.sy), fs * .7, { c: 'var(--text)', r: 1 });
+  }
+  // room dims
+  s += tx(W / 2, -pad * .45, mm(W) + (m.side ? ' (long wall)' : ' (gable end)'), fs);
+  s += tx(-pad * .45, D / 2, mm(D) + ' screen to back wall', fs, { r: 1 });
+  s += tx(W / 2, D + pad * .45, `${m.c} × ${m.r} grid · ${mm(m.sx / 2)} off the side walls`, fs * .8);
+  const svg = $('#plan');
+  svg.setAttribute('viewBox', `${-pad} ${-pad} ${W + 2 * pad} ${D + 2 * pad}`);
+  svg.innerHTML = s;
+}
+
+/* ---------- calculator ---------- */
+const CCT = {
+  3000: '3000 K is warm and cosy, nice for playing and lounging. It can look a bit yellow for cleaning and fixing things.',
+  4000: '4000 K is a good middle for a sim shed: clean for working, not harsh when dimmed. Aim for CRI 80 or better.',
+  5000: '5000 K and up feels like daylight and suits a workshop, but it can feel stark in a dark sim room. A warm ambience light helps.',
+};
+
+TK.calc({
+  id: 'golf-lighting', el: '#calc', inputsTitle: 'room & lights', resultsTitle: 'lighting plan',
+  empty: 'Put in the room size and mounting height to see the plan.',
+  fields: [
+    { type: 'head', label: 'the room', hint: 'Inside the lining. Lights fix to the roof purlins or portal beams.' },
+    { k: 'W', label: 'Shed width (gable end)', suffix: 'mm', value: '6000', half: true },
+    { k: 'L', label: 'Shed length', suffix: 'mm', value: '9000', half: true },
+    { k: 'scr', type: 'seg', label: 'Screen goes on', choices: [['end', 'a gable end wall'], ['side', 'a long side wall']], value: 'end' },
+    { k: 'H', label: 'Light mounting height', suffix: 'mm', value: '3000', half: true, hint: 'The roof is raked, so use the height along the line of lights, or the average of eave and apex (2.7 and 3.25 m is about 3.0 m).' },
+    { k: 'keep', label: 'Keep clear of the screen', suffix: 'mm', value: '2000', half: true, hint: 'No lights this close to the screen. Light here spills onto the image.' },
+    { k: 'ball', label: 'Hitting mat from the screen', suffix: 'mm', value: '3300', half: true, hint: 'Ball to screen. The golf bay planner works this out.' },
+    { type: 'head', label: 'how bright', hint: 'Average light on the floor, in lux.' },
+    { k: 'Ework', label: 'Working / cleaning', suffix: 'lux', value: '350', half: true, hint: 'Around 300 to 400.' },
+    { k: 'Eplay', label: 'Playing', suffix: 'lux', value: '75', half: true, hint: 'Around 50 to 100. Enough for the golfer and a camera unit, low enough for a bright image.' },
+    { type: 'head', label: 'the lights', hint: 'Example numbers. Use the lumens and watts from the box or spec sheet.' },
+    { k: 'type', type: 'select', label: 'Light type', choices: Object.entries(TYPES).map(([k, t]) => [k, t.name]), value: 'panel' },
+    { k: 'lmP', label: 'Lumens each', suffix: 'lm', value: '4000', half: true, show: v => v.type === 'panel' },
+    { k: 'wP', label: 'Watts each', suffix: 'W', value: '36', half: true, show: v => v.type === 'panel' },
+    { k: 'lmB', label: 'Lumens each', suffix: 'lm', value: '2200', half: true, show: v => v.type === 'batten' },
+    { k: 'wB', label: 'Watts each', suffix: 'W', value: '20', half: true, show: v => v.type === 'batten' },
+    { k: 'lmD', label: 'Lumens each', suffix: 'lm', value: '900', half: true, show: v => v.type === 'down' },
+    { k: 'wD', label: 'Watts each', suffix: 'W', value: '10', half: true, show: v => v.type === 'down' },
+    { k: 'lmH', label: 'Lumens each', suffix: 'lm', value: '13000', half: true, show: v => v.type === 'bay' },
+    { k: 'wH', label: 'Watts each', suffix: 'W', value: '100', half: true, show: v => v.type === 'bay' },
+    { k: 'UF', label: 'Utilisation factor', value: '0.6', half: true, hint: 'Share of the light that reaches the floor. About 0.5 with dark walls, 0.7 with light lining.' },
+    { k: 'MF', label: 'Maintenance factor', value: '0.8', half: true, hint: 'Allows for dust and LEDs fading with age. 0.8 is usual.' },
+    { k: 'cct', type: 'seg', label: 'Colour temperature', choices: [['3000', '3000 K warm'], ['4000', '4000 K neutral'], ['5000', '5000 K cool']], value: '4000' },
+    { type: 'head', label: 'running cost' },
+    { k: 'tariff', label: 'Power price', suffix: 'c/kWh', value: '32', half: true, hint: 'From your power bill, incl. GST.' },
+  ],
+  compute(v) {
+    const m = build(v);
+    if (!m || typeof m === 'string') { $('#warn').innerHTML = ''; $('#plan').innerHTML = ''; return m; }
+    drawPlan(m);
+    $('#warn').innerHTML = verdict(m).map(([k, t]) => `<div class="${k === 'bad' ? '' : k}">${esc(t)}</div>`).join('');
+    const p = m.play;
+    const playTile = p.how === 'off' ? { value: '–', sub: 'no playing level set' }
+      : p.short ? { value: '100', unit: '%', sub: 'still under the playing level' }
+      : { value: fmt(Math.round(p.pct * 100), 0), unit: '%', sub: p.how === 'A' ? 'zone A only, zone B off' : p.how === 'all' ? 'all lights dimmed' : `${p.nLow} on a separate low circuit` };
+    return {
+      tiles: [
+        { label: 'lights', value: String(m.count), unit: m.T.short, sub: `${m.c} × ${m.r} grid` },
+        { label: 'working light', value: lx(m.Efull), unit: 'lux', sub: `target ${lx(m.Ew)} lux`, alt: true },
+        { label: 'dim for playing', value: playTile.value, unit: playTile.unit, sub: playTile.sub, alt: true },
+        { label: 'all on', value: fmt(m.Wfull, 0), unit: 'W', sub: `${money(m.costFull)} an hour`, alt: true },
+      ],
+      rows: [
+        ['—', 'the maths'],
+        ['Lit area (past the keep-clear zone)', `${fmt(m.A, 1)} m²`],
+        ['Useful lumens per light', `${fmt(m.per, 0)} lm (${fmt(m.lm, 0)} × ${fmt(m.UF, 2)} × ${fmt(m.MF, 2)})`],
+        ['Lights needed for working light', `${fmt(m.Nraw, 1)}, so ${m.N}`],
+        ['Lights in the grid', `${m.count} (${m.c} across × ${m.r} along)`, true],
+        ['Average at full output', `${lx(m.Efull)} lux`, true],
+        ['—', 'where they go'],
+        ['Spacing across the room', `${mm(m.sx)} mm`],
+        ['Spacing along the room', `${mm(m.sy)} mm`],
+        ['Spacing limit (1.5 × height)', `${mm(m.smax)} mm`],
+        ['First row from the screen wall', `${mm(m.ys[0])} mm`],
+        ['First and last column from the side walls', `${mm(m.sx / 2)} mm`],
+        ['Last row from the back wall', `${mm(m.depth - m.ys[m.ys.length - 1])} mm`],
+        ['—', 'switching'],
+        ['Zone A (hitting area)', `${m.nA} lights${m.w ? ', ' + fmt(m.WA, 0) + ' W' : ''}`],
+        ['Zone B (behind / work)', m.hasB ? `${m.nB} lights${m.w ? ', ' + fmt(m.Wfull - m.WA, 0) + ' W' : ''}` : 'none, one row only'],
+        ...(m.hasB ? [['Zone A alone at full', `${lx(m.EA)} lux over the hitting area`]] : []),
+        ['Playing, about', p.how === 'off' ? '–' : `${lx(p.short ? m.Efull : m.Ep)} lux`],
+        ['—', 'running cost'],
+        ['All on at full', `${fmt(m.Wfull, 0)} W · ${money(m.costFull)} an hour`],
+        ['Playing (rough)', p.how === 'off' ? '–' : `${fmt(p.watts, 0)} W · ${money(m.costPlay)} an hour`, true],
+      ],
+      html: `<div class="notes"><p><b style="color:var(--text);font-weight:400">Playing:</b> ${esc(playWords(m))}</p></div>`,
+      notes: [
+        'Use dimmable drivers and a dimmer that is listed as compatible with them. Mismatched pairs buzz, flicker or won\'t dim low. A licensed electrician has to do the wiring.',
+        'Camera launch monitors need steady light on the ball, but a light right above the mat can glare in the camera\'s view. Check the manual for where it wants lights.',
+        'Keep every fitting clear of the swing and the ball flight. A wedge or a mishit can go up into the roof, so nothing should hang low near the mat.',
+        'For ambience, think about an LED strip behind the screen frame or a warm uplight at the back. It looks good and doesn\'t touch the image.',
+        'In a steel shed the roof purlins and portal beams are your fixing points. Plan rows to land on purlins where you can, or run a batten between them.',
+        esc(CCT[v.cct] || CCT[4000]),
+        'Lumen method averages are a planning guide. Real light varies with the fittings, the walls and the roof shape. Dimmed power is a rough estimate.',
+      ],
+    };
+  },
+});
+}
+  </script>
+</body>
+</html>
