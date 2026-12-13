@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Golf Simulator Maintenance &amp; Upgrades Log | yeahlolnice</title>
+  <meta name="description" content="Keep a golf simulator room in shape. Log screen, mat, projector, PC and shed jobs by date or play hours, see what's due first, track hitting time and plan your next upgrades." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <link rel="stylesheet" href="/tools/shared/theme.css?v=2" />
+  <script src="/tools/shared/theme.js?v=2"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .mt { margin-top: 2px; }
+    .panel h3 { flex-wrap: wrap; row-gap: 8px; }
+    .sample { font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.7; }
+    .sample .btn { margin-left: 4px; }
+    #sum { margin-bottom: 0; }
+    .tile.red .v { color: var(--accent2); }
+    .tile.gold .v { color: var(--gold); }
+    .list { display: grid; gap: 2px; }
+    .card { background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid var(--border); padding: 12px 12px 12px 13px; min-width: 0; }
+    .card.st-over { border-left-color: var(--accent2); }
+    .card.st-soon { border-left-color: var(--gold); }
+    .card.st-ok { border-left-color: var(--accent); }
+    .card .top { display: flex; gap: 10px; align-items: flex-start; }
+    .card .nm { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; line-height: 1.45; }
+    .card .nm b { font-weight: 400; color: var(--text); }
+    .card .meta { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+    .card .due { font-size: 12px; margin-top: 8px; line-height: 1.55; overflow-wrap: anywhere; }
+    .card .tnote { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.6; overflow-wrap: anywhere; }
+    .card a { color: var(--accent); }
+    .card .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .card .cost { font-size: 13px; white-space: nowrap; color: var(--text); }
+    .tick { width: 20px; height: 20px; accent-color: var(--accent); flex: none; margin-top: 1px; cursor: pointer; }
+    .badge { flex: none; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; padding: 3px 7px; border: 1px solid currentColor; border-radius: 2px; white-space: nowrap; color: var(--muted); }
+    .badge.over { color: var(--accent2); }
+    .badge.soon, .badge.saving { color: var(--gold); }
+    .badge.ok { color: var(--accent); }
+    .bar { height: 4px; background: var(--border); margin-top: 8px; border-radius: 2px; overflow: hidden; }
+    .bar i { display: block; height: 100%; background: var(--muted); }
+    .st-over .bar i { background: var(--accent2); }
+    .st-soon .bar i { background: var(--gold); }
+    .st-ok .bar i { background: var(--accent); }
+    .ibox { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+    .ibox .row { grid-column: 1 / -1; }
+    .grp { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; display: flex; gap: 10px; }
+    .grp:first-child { margin-top: 0; }
+    .grp span { margin-left: auto; }
+    .hrow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 12px; line-height: 1.5; }
+    .hrow .t { min-width: 0; overflow-wrap: anywhere; }
+    .hrow .t small { display: block; color: var(--muted); font-size: 11px; }
+    .hrow .t a { color: var(--accent); }
+    .hrow .c { white-space: nowrap; text-align: right; }
+    .xbtn { font-family: inherit; font-size: 15px; line-height: 1; background: none; border: 1px solid var(--border); color: var(--muted); width: 32px; height: 32px; border-radius: 2px; cursor: pointer; }
+    .xbtn:hover { color: var(--accent2); border-color: var(--accent2); }
+    .bar-h { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+    .bar-h .field { flex: 1 1 140px; grid-column: auto; }
+    .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-bottom: 12px; }
+    .filters .wide { grid-column: 1 / -1; }
+    .hint2 { font-size: 11px; color: var(--muted); line-height: 1.7; margin-top: 10px; }
+    .pri { margin-top: 8px; }
+    .formp h3 { color: var(--text); }
+    .undo { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 700; display: flex; align-items: center; gap: 12px; background: var(--surface2); border: 1px solid var(--accent); color: var(--text); padding: 7px 7px 7px 14px; font-size: 12px; border-radius: 2px; max-width: calc(100% - 24px); box-shadow: 0 4px 16px rgba(0, 0, 0, .3); }
+    .undo span { min-width: 0; overflow-wrap: anywhere; }
+    html[data-theme="clear"] input[type=date] { color-scheme: light; }
+    html[data-theme="clear"] .badge { font-size: 12px; border-radius: 4px; }
+    html[data-theme="clear"] .card { border-radius: 6px; background: #fff; }
+    html[data-theme="clear"] .card .nm { font-size: 15px; }
+    html[data-theme="clear"] .card .nm b { font-weight: 600; }
+    html[data-theme="clear"] .card .meta, html[data-theme="clear"] .card .tnote { font-size: 13px; }
+    html[data-theme="clear"] .card .due, html[data-theme="clear"] .hrow { font-size: 14px; }
+    html[data-theme="clear"] .hrow .t small, html[data-theme="clear"] .sample, html[data-theme="clear"] .hint2 { font-size: 13px; }
+    html[data-theme="clear"] .grp { font-size: 13px; font-weight: 600; }
+    html[data-theme="clear"] .undo { background: #1b1b1a; color: #fff; border-color: #1b1b1a; border-radius: 6px; font-size: 14px; }
+    html[data-theme="clear"] .undo .btn { background: #fff; color: #1b1b1a; }
+    @media (max-width: 600px) {
+      .filters { grid-template-columns: 1fr; }
+      .card .top { flex-wrap: wrap; }
+      .card .top .nm { flex-basis: calc(100% - 40px); }
+      .task .top .badge { margin-left: 30px; }
+      .wish .top .nm { flex-basis: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">golf sim shed</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>sim <span>upkeep</span></h1>
+    <p class="desc">Keep the <strong>golf sim room in shape</strong>. Log jobs by date or by play hours and see what's due first. Track your hitting time and keep a wishlist of upgrades. It all saves in this browser, with a backup file and a share link.</p>
+  </section>
+
+  <main class="stage">
+    <section class="panel">
+      <div class="tiles" id="sum"></div>
+      <p class="sample" id="samplenote">These tasks, hours and upgrades are examples so you can see how it works. Change them to yours, or <button class="btn small" type="button" data-act="fresh">start my own log</button> to keep the tasks, clear the example hours and history, and start every counter from today.</p>
+    </section>
+
+    <div class="tabs mt" id="tabs"></div>
+
+    <!-- ── tasks ── -->
+    <div class="stack" data-pane="tasks">
+      <div class="panel">
+        <h3>maintenance<span class="spacer"></span><button class="btn small" type="button" data-act="copydue">copy what's due</button><button class="btn small" type="button" data-act="cal">add to calendar</button></h3>
+        <div class="list" id="tasklist"></div>
+        <div class="row" style="margin-top:14px"><button class="btn accent" type="button" data-act="addtask">+ add a task</button></div>
+        <p class="hint2">Most urgent first. Tick tasks to pick them for the calendar; with none ticked it adds everything overdue or due soon. Hour-based jobs count play hours logged after the last done date.</p>
+      </div>
+      <div class="panel formp" id="taskform" hidden>
+        <h3 id="tf_h">add a task</h3>
+        <div class="fields">
+          <div class="field"><label for="tf_name">Task</label><input type="text" id="tf_name" maxlength="120" placeholder="e.g. Check the impact screen for holes"></div>
+          <div class="field"><label for="tf_area">Area</label><select id="tf_area"></select></div>
+          <div class="field half"><label for="tf_every">Every</label><div class="combo"><input type="text" inputmode="numeric" id="tf_every" autocomplete="off" placeholder="blank = not by time"><select id="tf_unit" aria-label="Time unit"><option value="d">days</option><option value="w">weeks</option><option value="m">months</option></select></div></div>
+          <div class="field half"><label for="tf_hours">Or every</label><div class="combo"><input type="text" inputmode="decimal" id="tf_hours" autocomplete="off" placeholder="blank = not by hours"><span class="suffix">h of play</span></div></div>
+          <div class="field half"><label for="tf_last">Last done</label><input type="date" id="tf_last"><div class="hint">Blank if you've never done it.</div></div>
+          <div class="field"><label for="tf_notes">Notes</label><input type="text" id="tf_notes" maxlength="500" placeholder="How to do it, what to look for, a link"></div>
+          <div class="field"><div class="row">
+            <button class="btn accent" type="button" data-act="tsave">save task</button>
+            <button class="btn" type="button" data-act="tcancel">cancel</button>
+            <span class="spacer"></span>
+            <button class="btn" type="button" data-act="tdel" id="tf_del">delete task</button>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── play hours ── -->
+    <div class="stack" data-pane="hours">
+      <div class="panel">
+        <h3>play hours</h3>
+        <div class="tiles" id="htiles"></div>
+        <div class="row">
+          <button class="btn accent" type="button" data-act="quick" data-h="1">+1 h today</button>
+          <button class="btn accent" type="button" data-act="quick" data-h="2">+2 h today</button>
+        </div>
+        <div class="bar-h" style="margin-top:14px">
+          <div class="field"><label for="hs_date">Date</label><input type="date" id="hs_date"></div>
+          <div class="field"><label for="hs_h">Hours</label><div class="combo"><input type="text" inputmode="decimal" id="hs_h" autocomplete="off" placeholder="1.5"><span class="suffix">h</span></div></div>
+          <button class="btn" type="button" data-act="hadd">add session</button>
+        </div>
+        <div id="hfeed"></div>
+      </div>
+      <div class="panel">
+        <h3>sessions</h3>
+        <div id="hlist"></div>
+      </div>
+    </div>
+
+    <!-- ── upgrades ── -->
+    <div class="stack" data-pane="upgrades">
+      <div class="panel">
+        <h3>upgrades wishlist</h3>
+        <div class="tiles" id="wtiles"></div>
+        <div id="wlist"></div>
+        <div class="row" style="margin-top:14px"><button class="btn accent" type="button" data-act="wadd">+ add an upgrade</button></div>
+        <p class="hint2">Costs are your own estimates in AUD incl. GST. When you buy something, tap bought and it moves into the history with the date and what you paid.</p>
+      </div>
+      <div class="panel formp" id="wishform" hidden>
+        <h3 id="wf_h">add an upgrade</h3>
+        <div class="fields">
+          <div class="field"><label for="wf_item">Item</label><input type="text" id="wf_item" maxlength="120" placeholder="e.g. Side netting"></div>
+          <div class="field"><label for="wf_why">Why</label><input type="text" id="wf_why" maxlength="300" placeholder="What it fixes or makes better"></div>
+          <div class="field"><span class="label">Priority</span><div class="seg" role="group" id="wf_pri">
+            <button type="button" data-v="next">next</button><button type="button" data-v="soon">soon</button><button type="button" data-v="someday">someday</button>
+          </div></div>
+          <div class="field half"><label for="wf_cost">Estimated cost</label><div class="combo"><input type="text" inputmode="decimal" id="wf_cost" autocomplete="off" placeholder="0"><span class="suffix">AUD</span></div></div>
+          <div class="field half"><label for="wf_status">Status</label><select id="wf_status"><option value="idea">idea</option><option value="saving">saving</option><option value="bought">bought (moves to history)</option></select></div>
+          <div class="field"><label for="wf_note">Link or note</label><input type="text" id="wf_note" maxlength="500" placeholder="A shop link, size, model to look at"></div>
+          <div class="field"><div class="row">
+            <button class="btn accent" type="button" data-act="wsave">save upgrade</button>
+            <button class="btn" type="button" data-act="wcancel">cancel</button>
+            <span class="spacer"></span>
+            <button class="btn" type="button" data-act="wdel" id="wf_del">delete</button>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── history ── -->
+    <div class="stack" data-pane="history">
+      <div class="panel">
+        <h3>history</h3>
+        <div class="filters">
+          <div class="field"><label for="hf_kind">Show</label><select id="hf_kind"><option value="all">everything</option><option value="task">maintenance done</option><option value="buy">upgrades bought</option></select></div>
+          <div class="field"><label for="hf_area">Area</label><select id="hf_area"></select></div>
+          <div class="field wide"><label for="hf_q">Search</label><input type="search" id="hf_q" placeholder="screen, filter, RCD…"></div>
+        </div>
+        <p class="hint2" id="xsum" style="margin:0 0 6px"></p>
+        <div id="xlist"></div>
+      </div>
+    </div>
+
+    <!-- ── backup ── -->
+    <div class="panel mt">
+      <h3>backup &amp; share</h3>
+      <div class="row">
+        <button class="btn" type="button" data-act="share" title="Copy a link that opens this log on another device">share link</button>
+        <button class="btn" type="button" data-act="export">export file</button>
+        <button class="btn" type="button" data-act="import">import file</button>
+        <span class="spacer"></span>
+        <button class="btn" type="button" data-act="clear">clear everything</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="hint2">Your log lives in this browser only. Export a file now and then as a backup. A share link opens the same log on your phone or another computer. Opening a link or a file replaces what's here, and it asks first.</p>
+    </div>
+  </main>
+
+  <div class="undo" id="undobar" role="status" hidden><span id="undomsg"></span><button class="btn small" type="button" data-act="undo">undo</button></div>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=2"></script>
+  <script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const { esc, fmt, money, num, ok } = TK;
+const KEY = 'tk.golf-maintenance';
+const AREAS = [['screen', 'screen & enclosure'], ['mat', 'mat & turf'], ['proj', 'projector'], ['lm', 'launch monitor'], ['pc', 'PC & software'], ['shed', 'shed & electrical'], ['other', 'other']];
+const AREA = Object.fromEntries(AREAS);
+const UNIT = { d: ['day', 'days', 1], w: ['week', 'weeks', 7], m: ['month', 'months', 30.44] };
+const PRI = [['next', 'next up'], ['soon', 'soon'], ['someday', 'someday']];
+const DAY = 86400000;
+
+/* ---------- local dates (never UTC) ---------- */
+const p2 = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const today = () => iso(new Date());
+const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const validDate = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && iso(parse(s)) === s;
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const addMonths = (s, n) => {
+  const d = parse(s), day = d.getDate(), t = new Date(d.getFullYear(), d.getMonth() + n, 1);
+  t.setDate(Math.min(day, new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate()));
+  return iso(t);
+};
+const diff = (a, b) => Math.round((parse(b) - parse(a)) / DAY);   // days from a to b
+const fd = s => validDate(s) ? parse(s).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }) : '–';
+const monthName = ym => parse(ym + '-01').toLocaleDateString('en-AU', { month: 'long', year: 'numeric' });
+const pl = (n, w) => `${fmt(n, 0)} ${w}${Math.abs(n) === 1 ? '' : 's'}`;
+const hrs = n => fmt(n, 1) + ' h';
+const cash = n => !ok(n) ? '–' : Number.isInteger(n) ? '$' + fmt(n, 0) : money(n);
+let seq = 0;
+const uid = () => Date.now().toString(36) + (++seq).toString(36) + Math.random().toString(36).slice(2, 5);
+
+/* ---------- state ---------- */
+function norm(d) {
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
+  if (!['tasks', 'sessions', 'wish', 'hist'].some(k => Array.isArray(d[k]))) return null;
+  const seen = new Set();
+  const cid = x => { let s = typeof x === 'string' ? x.replace(/[^\w-]/g, '').slice(0, 24) : ''; if (!s || seen.has(s)) s = uid(); seen.add(s); return s; };
+  const str = (x, n) => (typeof x === 'string' || typeof x === 'number') ? String(x).trim().slice(0, n) : '';
+  const pos = x => { const n = num(x); return ok(n) && n > 0 ? n : null; };
+  const cost = x => { const n = num(x); return ok(n) && n >= 0 && n < 1e7 ? Math.round(n * 100) / 100 : null; };
+  const dt = x => validDate(x) ? x : '';
+  const one = (x, list, def) => list.some(l => l[0] === x) ? x : def;
+  const objs = k => (Array.isArray(d[k]) ? d[k] : []).filter(o => o && typeof o === 'object' && !Array.isArray(o)).slice(0, 5000);
+  const tasks = objs('tasks').map(t => {
+    const every = pos(t.every), hours = pos(t.hours);
+    return { id: cid(t.id), name: str(t.name, 120), area: one(t.area, AREAS, 'other'),
+      every: every ? Math.min(999, Math.max(1, Math.round(every))) : null, unit: UNIT[t.unit] ? t.unit : 'm',
+      hours: hours ? Math.min(99999, Math.round(hours * 10) / 10) : null, last: dt(t.last), notes: str(t.notes, 500) };
+  }).filter(t => t.name);
+  const sessions = objs('sessions').map(s => ({ id: cid(s.id), date: dt(s.date), h: pos(s.h) }))
+    .filter(s => s.date && s.h).map(s => ({ ...s, h: Math.min(24, Math.round(s.h * 100) / 100) }));
+  const wish = objs('wish').map(w => ({ id: cid(w.id), item: str(w.item, 120), why: str(w.why, 300),
+    pri: one(w.pri, PRI, 'soon'), cost: cost(w.cost), status: w.status === 'idea' ? 'idea' : w.status ? 'saving' : 'idea', note: str(w.note, 500) }))
+    .filter(w => w.item);
+  const hist = objs('hist').map(h => ({ id: cid(h.id), date: dt(h.date), kind: h.kind === 'buy' ? 'buy' : 'task', text: str(h.text, 120),
+    area: h.kind === 'buy' ? '' : one(h.area, AREAS, 'other'), note: str(h.note, 500), cost: cost(h.cost) }))
+    .filter(h => h.date && h.text);
+  return { v: 1, tasks, sessions, wish, hist };
+}
+
+function examples() {
+  const T = today(), ago = n => addDays(T, -n);
+  const tasks = [
+    ['Check the impact screen for wear or holes', 'screen', 1, 'm', null, 24, 'Look closely at the strike zone in good light. Small holes grow fast once they start.'],
+    ['Rotate or replace the hitting strip / turf insert', 'mat', 3, 'm', 100, 50, 'Flip or swap the insert so you are not always hitting off the same worn patch.'],
+    ['Clean the projector filter', 'proj', null, 'm', 100, 70, 'Shed dust clogs it. Check the manual for how often your model wants it.'],
+    ['Check enclosure netting and the padding on posts and beams', 'screen', 3, 'm', null, 75, 'Look for sagging net, loose ties and padding that has slipped off a portal post.'],
+    ['Launch monitor firmware and calibration check', 'lm', 1, 'm', null, 40, 'Update the app and firmware, then check it still reads level and aimed at the target.'],
+    ['Sim software and graphics driver updates', 'pc', 1, 'm', null, 20, 'Update on a day you are not playing, in case something needs sorting out.'],
+    ['Dust out the PC fans and filters', 'pc', 3, 'm', null, 100, 'Power off first. Short bursts of air, and hold the fans still while you blow them.'],
+    ['Sort out scuffed or cracked balls', 'mat', null, 'm', 20, 30, 'Cracked or badly scuffed balls read oddly and are harder on the screen.'],
+    ['Push-test the RCD button on the switchboard', 'shed', 3, 'm', null, 85, 'Press the test button on each RCD. The power should cut straight away. If it does not, get an electrician in.'],
+    ['Check for roof leaks and condensation on the steel after rain', 'shed', 1, 'm', null, 12, 'Look along the purlins and roof sheet laps. Drips land on the mat, the screen and the PC.'],
+    ['Pest check: spiders, mice and chewed cables', 'shed', 4, 'w', null, 31, 'Check behind the screen, in cable runs and under the hitting mat.'],
+  ].map(([name, area, every, unit, hours, last, notes]) => ({ id: uid(), name, area, every, unit, hours, last: ago(last), notes }));
+  const sessions = [];
+  for (let d = 84; d >= 1; d--) if (d % 5 === 0 || d % 5 === 3) sessions.push({ id: uid(), date: ago(d), h: [1, 1.5, 2, 1, 2.5, 1.5][d % 6] });
+  const wish = [
+    ['Side netting or curtains', 'Stops shanks hitting the wall lining', 'next', 350, 'saving', ''],
+    ['Surge protector for the PC and projector', 'Storms knock the power about out here', 'next', 150, 'idea', ''],
+    ['Better hitting mat', 'Kinder on the elbows and wrists', 'soon', 900, 'idea', ''],
+    ['Exhaust fan or ceiling fan', 'The shed cooks in summer', 'soon', 400, 'idea', ''],
+    ['Putting green strip', 'Somewhere to roll a few putts between rounds', 'someday', 600, 'idea', ''],
+  ].map(([item, why, pri, cost, status, note]) => ({ id: uid(), item, why, pri, cost, status, note }));
+  const hist = [
+    [85, 'task', 'Push-test the RCD button on the switchboard', 'shed', 'Both RCDs tripped straight away.', null],
+    [75, 'task', 'Check enclosure netting and the padding on posts and beams', 'screen', 'Re-tied two loose corners.', null],
+    [70, 'task', 'Clean the projector filter', 'proj', '', null],
+    [60, 'buy', 'Foam padding for the portal posts', '', 'Wrapped both posts beside the hitting area.', 120],
+    [50, 'task', 'Rotate or replace the hitting strip / turf insert', 'mat', 'Rotated it end for end.', null],
+    [24, 'task', 'Check the impact screen for wear or holes', 'screen', 'A few marks, no holes.', null],
+    [20, 'task', 'Sim software and graphics driver updates', 'pc', '', null],
+    [12, 'task', 'Check for roof leaks and condensation on the steel after rain', 'shed', 'Dry after the storm.', null],
+  ].map(([d, kind, text, area, note, cost]) => ({ id: uid(), date: ago(d), kind, text, area, note, cost }));
+  return { v: 1, tasks, sessions, wish, hist };
+}
+
+let S = norm(TK.load(KEY, null));
+if (S) $('#samplenote').hidden = true; else S = examples();
+const ui = { edit: null, wedit: null, done: null, buy: null, picks: new Set(), allS: false, histN: 50, hf: { kind: 'all', area: 'all', q: '' }, pri: 'soon' };
+const count = s => s.tasks.length + s.sessions.length + s.wish.length + s.hist.length;
+const hasOwn = () => { try { return !!localStorage.getItem(KEY) && count(S) > 0; } catch { return false; } };
+const describe = s => `${pl(s.tasks.length, 'task')}, ${pl(s.sessions.length, 'session')}, ${s.wish.length} wishlist, ${pl(s.hist.length, 'history entry').replace('entrys', 'entries')}`;
+function commit() { TK.save(KEY, S); $('#samplenote').hidden = true; render(); }
+
+/* ---------- undo ---------- */
+let undoSnap = null, undoTimer = null;
+function hideUndo() { $('#undobar').hidden = true; undoSnap = null; }
+function act(msg, fn) {
+  const snap = JSON.stringify(S);
+  if (fn() === false) return;
+  commit();
+  undoSnap = snap; $('#undomsg').textContent = msg; $('#undobar').hidden = false;
+  clearTimeout(undoTimer); undoTimer = setTimeout(hideUndo, 8000);
+}
+
+/* ---------- task maths ---------- */
+const usedSince = (last, sessions) => sessions.reduce((a, s) => a + (!last || s.date > last ? s.h : 0), 0);
+function pace(sessions, T) {                    // average hours per day over the last 8 weeks
+  const from = addDays(T, -56);
+  return sessions.reduce((a, s) => a + (s.date > from && s.date <= T ? s.h : 0), 0) / 56;
+}
+function status(t, T, sessions, p) {
+  const r = { t, due: null, days: null, usedH: null, hLeft: null, est: null, frac: 1e9, st: 'none', never: false };
+  if (!t.every && !t.hours) return r;
+  if (!t.last) { r.never = true; r.st = 'over'; r.frac = -1e9; r.cal = T; return r; }
+  if (t.every) {
+    r.due = t.unit === 'm' ? addMonths(t.last, t.every) : addDays(t.last, t.every * UNIT[t.unit][2]);
+    r.days = diff(T, r.due);
+    r.frac = r.days / (t.every * UNIT[t.unit][2]);
+  }
+  if (t.hours) {
+    r.usedH = usedSince(t.last, sessions);
+    r.hLeft = Math.round((t.hours - r.usedH) * 100) / 100;
+    r.frac = Math.min(r.frac, r.hLeft / t.hours);
+    if (r.hLeft > 0 && p > 0) r.est = addDays(T, Math.ceil(r.hLeft / p));
+  }
+  const span = t.every ? t.every * UNIT[t.unit][2] : 0;
+  const overD = r.days !== null && r.days <= 0, overH = r.hLeft !== null && r.hLeft <= 0;
+  const soonD = r.days !== null && r.days <= Math.min(14, Math.max(2, Math.round(span * 0.2)));
+  const soonH = r.hLeft !== null && r.hLeft <= Math.min(10, Math.max(1, t.hours * 0.15));
+  r.st = overD || overH ? 'over' : soonD || soonH ? 'soon' : 'ok';
+  r.dueToday = overD && r.days === 0 && !overH;
+  r.cal = r.st === 'over' ? T : [r.due, r.est].filter(Boolean).sort()[0] || null;
+  return r;
+}
+function allStatus() {
+  const T = today(), p = pace(S.sessions, T);
+  const rank = { over: 0, soon: 1, ok: 2, none: 3 };
+  return S.tasks.map(t => status(t, T, S.sessions, p)).sort((a, b) => rank[a.st] - rank[b.st] || a.frac - b.frac || a.t.name.localeCompare(b.t.name));
+}
+function everyText(t) {
+  const parts = [];
+  if (t.every) parts.push(t.every === 1 ? `every ${UNIT[t.unit][0]}` : `every ${t.every} ${UNIT[t.unit][1]}`);
+  if (t.hours) parts.push(`${t.every ? 'or ' : 'every '}${hrs(t.hours)} of play`);
+  return parts.join(' ') || 'no interval set';
+}
+const badge = r => r.never ? 'not done yet' : r.st === 'over' ? (r.dueToday ? 'due today' : 'overdue') : r.st === 'soon' ? 'due soon' : r.st === 'ok' ? 'fine' : 'no interval';
+function dueText(r) {
+  const t = r.t, out = [];
+  if (r.st === 'none') return 'Set a time or a number of play hours to get reminders.';
+  if (r.never) return 'No last done date yet. Tap done once you have done it, or edit the date.';
+  if (r.due) out.push(r.days < 0 ? `Was due ${fd(r.due)}, ${pl(-r.days, 'day')} ago.` : r.days === 0 ? 'Due today.' : `Next due ${fd(r.due)}, in ${pl(r.days, 'day')}.`);
+  if (t.hours) {
+    let s = `${hrs(r.usedH)} of ${hrs(t.hours)} played, ${r.hLeft > 0 ? hrs(r.hLeft) + ' left' : hrs(-r.hLeft) + ' over'}`;
+    if (r.est && (!r.due || r.est < r.due)) s += ` (about ${fd(r.est)} at your recent pace)`;
+    out.push(s + '.');
+  }
+  return out.join(' ');
+}
+function shortDue(r) {
+  if (r.never) return 'never done';
+  const bits = [];
+  if (r.due) bits.push(r.days < 0 ? `was due ${fd(r.due)}` : r.days === 0 ? 'due today' : `due ${fd(r.due)}`);
+  if (r.hLeft !== null) bits.push(r.hLeft > 0 ? `${hrs(r.hLeft)} of play left` : `${hrs(-r.hLeft)} of play over`);
+  return bits.join(', ');
+}
+function linkify(s) {
+  return String(s).split(/(https?:\/\/[^\s<>"']+)/i).map((p, i) => {
+    if (i % 2 === 0) return esc(p);
+    let show = p.replace(/^https?:\/\/(www\.)?/i, '');
+    if (show.length > 42) show = show.slice(0, 40) + '…';
+    return `<a href="${esc(p)}" target="_blank" rel="noopener noreferrer">${esc(show)}</a>`;
+  }).join('');
+}
+
+/* ---------- rendering ---------- */
+const tile = (label, value, unit, sub, cls = '') => `<div class="tile ${cls}"><div class="label">${esc(label)}</div><div class="v">${esc(value)}${unit ? `<small>${esc(unit)}</small>` : ''}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ''}</div>`;
+const monthHours = (T) => S.sessions.reduce((a, s) => a + (s.date.slice(0, 7) === T.slice(0, 7) && s.date <= T ? s.h : 0), 0);
+const totalHours = () => S.sessions.reduce((a, s) => a + s.h, 0);
+const wishSum = st => S.wish.filter(w => w.status === st).reduce((a, w) => a + (w.cost || 0), 0);
+
+function render() {
+  const T = today(), rs = allStatus();
+  renderSum(rs, T); renderTasks(rs, T); renderHours(rs, T); renderWish(T); renderHist();
+}
+
+function renderSum(rs, T) {
+  const over = rs.filter(r => r.st === 'over').length, soon = rs.filter(r => r.st === 'soon').length;
+  const toBuy = S.wish.length;
+  $('#sum').innerHTML =
+    tile('overdue', String(over), over === 1 ? 'task' : 'tasks', over ? 'sort these first' : 'nothing overdue', over ? 'red' : 'alt') +
+    tile('due soon', String(soon), soon === 1 ? 'task' : 'tasks', soon ? 'coming up' : 'all clear for now', soon ? 'gold' : 'alt') +
+    tile('played this month', fmt(monthHours(T), 1), 'h', `${hrs(totalHours())} all time`) +
+    tile('wishlist', cash(wishSum('idea') + wishSum('saving')), '', `${pl(toBuy, 'item')} still to buy`, 'alt');
+}
+
+function renderTasks(rs, T) {
+  if (!rs.length) { $('#tasklist').innerHTML = '<p class="empty">No tasks yet. Add the jobs that keep your sim room running.</p>'; return; }
+  $('#tasklist').innerHTML = rs.map(r => {
+    const t = r.t, used = r.st === 'none' || r.never ? null : Math.max(0, Math.min(1, 1 - r.frac));
+    const meta = [AREA[t.area], everyText(t), t.last ? 'last done ' + fd(t.last) : 'never done'].join(' · ');
+    const box = ui.done !== t.id ? '' : `<div class="fields ibox">
+      <div class="field half"><label for="dd_date">Date done</label><input type="date" id="dd_date" value="${T}" max="${T}"></div>
+      <div class="field half"><label for="dd_cost">Cost (optional)</label><div class="combo"><input type="text" inputmode="decimal" id="dd_cost" autocomplete="off" placeholder="0"><span class="suffix">AUD</span></div></div>
+      <div class="field"><label for="dd_note">Note (optional)</label><input type="text" id="dd_note" maxlength="500" placeholder="What you found or did"></div>
+      <div class="row"><button class="btn accent small" type="button" data-act="log" data-id="${t.id}">log it</button><button class="btn small" type="button" data-act="cancel">cancel</button></div>
+    </div>`;
+    return `<div class="card task st-${r.st}">
+      <div class="top">
+        <input type="checkbox" class="tick" data-pick="${t.id}"${ui.picks.has(t.id) ? ' checked' : ''} aria-label="Pick for the calendar: ${esc(t.name)}">
+        <div class="nm"><b>${esc(t.name)}</b><div class="meta">${esc(meta)}</div></div>
+        <span class="badge ${r.st}">${badge(r)}</span>
+      </div>
+      <div class="due">${esc(dueText(r))}</div>
+      ${used === null ? '' : `<div class="bar" aria-hidden="true"><i style="width:${(used * 100).toFixed(1)}%"></i></div>`}
+      ${t.notes ? `<div class="tnote">${linkify(t.notes)}</div>` : ''}
+      <div class="acts">${ui.done === t.id ? '' : `<button class="btn small accent" type="button" data-act="done" data-id="${t.id}">done today</button>`}<button class="btn small" type="button" data-act="edit" data-id="${t.id}">edit</button></div>
+      ${box}
+    </div>`;
+  }).join('');
+}
+
+function renderHours(rs, T) {
+  const all = totalHours(), wk = pace(S.sessions, T) * 7;
+  $('#htiles').innerHTML =
+    tile('this month', fmt(monthHours(T), 1), 'h', monthName(T.slice(0, 7))) +
+    tile('all time', fmt(all, 1), 'h', pl(S.sessions.length, 'session'), 'alt') +
+    tile('per week', fmt(wk, 1), 'h', 'average, last 8 weeks', 'alt');
+  if (!$('#hs_date').value) $('#hs_date').value = T;
+  $('#hs_date').max = T;
+  const hourTasks = rs.filter(r => r.t.hours);
+  $('#hfeed').innerHTML = !hourTasks.length ? '' : `<div class="grp" style="margin-top:18px">counting towards</div>` + hourTasks.map(r =>
+    `<div class="hrow"><div class="t">${esc(r.t.name)}<small>${esc(r.never ? 'never done' : `${hrs(r.usedH)} of ${hrs(r.t.hours)} since ${fd(r.t.last)}`)}</small></div><div class="c"><span class="badge ${r.st}">${r.never ? 'not done yet' : r.hLeft > 0 ? hrs(r.hLeft) + ' left' : 'due'}</span></div><div></div></div>`).join('');
+  const list = S.sessions.map((s, i) => ({ s, i })).sort((a, b) => b.s.date.localeCompare(a.s.date) || b.i - a.i).map(x => x.s);
+  if (!list.length) { $('#hlist').innerHTML = '<p class="empty">No sessions yet. Tap +1 h after a hit.</p>'; return; }
+  const shown = ui.allS ? list : list.slice(0, 20);
+  const mTot = {}; list.forEach(s => { const m = s.date.slice(0, 7); mTot[m] = (mTot[m] || 0) + s.h; });
+  let h = '', cur = '';
+  for (const s of shown) {
+    const m = s.date.slice(0, 7);
+    if (m !== cur) { cur = m; h += `<div class="grp"${h ? ' style="margin-top:18px"' : ''}>${esc(monthName(m))}<span>${hrs(mTot[m])}</span></div>`; }
+    h += `<div class="hrow"><div class="t">${esc(parse(s.date).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }))}</div><div class="c">${hrs(s.h)}</div><button class="xbtn" type="button" data-act="hdel" data-id="${s.id}" aria-label="Delete this session">✕</button></div>`;
+  }
+  if (list.length > shown.length) h += `<div class="row" style="margin-top:12px"><button class="btn small" type="button" data-act="hall">show all ${list.length}</button></div>`;
+  $('#hlist').innerHTML = h;
+}
+
+function renderWish(T) {
+  const n = st => S.wish.filter(w => w.status === st).length;
+  const bought = S.hist.filter(h => h.kind === 'buy'), bSum = bought.reduce((a, h) => a + (h.cost || 0), 0);
+  $('#wtiles').innerHTML =
+    tile('ideas', cash(wishSum('idea')), '', pl(n('idea'), 'item'), 'alt') +
+    tile('saving for', cash(wishSum('saving')), '', pl(n('saving'), 'item'), 'gold') +
+    tile('bought', cash(bSum), '', pl(bought.length, 'item')) +
+    tile('still to buy', cash(wishSum('idea') + wishSum('saving')), '', 'ideas plus saving', 'alt');
+  if (!S.wish.length) { $('#wlist').innerHTML = '<p class="empty">Nothing on the wishlist. Add the next thing that would make the room better.</p>'; return; }
+  let h = '';
+  for (const [p, label] of PRI) {
+    const ws = S.wish.filter(w => w.pri === p);
+    if (!ws.length) continue;
+    const sum = ws.reduce((a, w) => a + (w.cost || 0), 0);
+    h += `<div class="grp">${esc(label)}<span>${cash(sum)}</span></div><div class="list">` + ws.map(w => {
+      const box = ui.buy !== w.id ? '' : `<div class="fields ibox">
+        <div class="field half"><label for="bb_date">Bought on</label><input type="date" id="bb_date" value="${T}" max="${T}"></div>
+        <div class="field half"><label for="bb_cost">What it cost</label><div class="combo"><input type="text" inputmode="decimal" id="bb_cost" autocomplete="off" value="${w.cost ?? ''}"><span class="suffix">AUD</span></div></div>
+        <div class="field"><label for="bb_note">Note (optional)</label><input type="text" id="bb_note" maxlength="500" value="${esc(w.note)}"></div>
+        <div class="row"><button class="btn accent small" type="button" data-act="buyok" data-id="${w.id}">move to history</button><button class="btn small" type="button" data-act="cancel">cancel</button></div>
+      </div>`;
+      return `<div class="card wish${w.status === 'saving' ? ' st-soon' : ''}">
+        <div class="top"><div class="nm"><b>${esc(w.item)}</b>${w.why ? `<div class="meta">${esc(w.why)}</div>` : ''}</div><span class="cost">${w.cost !== null ? cash(w.cost) : ''}</span><span class="badge ${w.status}">${w.status}</span></div>
+        ${w.note ? `<div class="tnote">${linkify(w.note)}</div>` : ''}
+        <div class="acts">${ui.buy === w.id ? '' : `<button class="btn small accent" type="button" data-act="buy" data-id="${w.id}">bought</button>`}${w.status === 'idea' ? `<button class="btn small" type="button" data-act="saving" data-id="${w.id}">saving for it</button>` : ''}<button class="btn small" type="button" data-act="wedit" data-id="${w.id}">edit</button></div>
+        ${box}
+      </div>`;
+    }).join('') + '</div>';
+  }
+  $('#wlist').innerHTML = h;
+}
+
+function renderHist() {
+  const { kind, area, q } = ui.hf, qq = q.trim().toLowerCase();
+  const list = S.hist.map((h, i) => ({ h, i }))
+    .filter(({ h }) => (kind === 'all' || h.kind === kind) && (area === 'all' || h.area === area) &&
+      (!qq || `${h.text} ${h.note} ${AREA[h.area] || 'upgrade'}`.toLowerCase().includes(qq)))
+    .sort((a, b) => b.h.date.localeCompare(a.h.date) || b.i - a.i).map(x => x.h);
+  const spent = list.reduce((a, h) => a + (h.cost || 0), 0);
+  $('#xsum').textContent = list.length ? `${pl(list.length, 'entry').replace('entrys', 'entries')}${spent ? ` · ${cash(spent)} spent` : ''}` : '';
+  if (!list.length) { $('#xlist').innerHTML = `<p class="empty">${S.hist.length ? 'Nothing matches that filter.' : 'Nothing logged yet. Tap done on a task or bought on an upgrade and it shows up here.'}</p>`; return; }
+  const shown = list.slice(0, ui.histN);
+  $('#xlist').innerHTML = shown.map(h => `<div class="hrow">
+      <div class="t">${esc(h.text)}<small>${esc(fd(h.date))} · ${h.kind === 'buy' ? 'upgrade bought' : esc(AREA[h.area])}</small>${h.note ? `<small>${linkify(h.note)}</small>` : ''}</div>
+      <div class="c">${h.cost !== null ? cash(h.cost) : ''}</div>
+      <button class="xbtn" type="button" data-act="xdel" data-id="${h.id}" aria-label="Delete this entry">✕</button>
+    </div>`).join('') +
+    (list.length > shown.length ? `<div class="row" style="margin-top:12px"><button class="btn small" type="button" data-act="xmore">show more (${list.length - shown.length})</button></div>` : '');
+}
+
+/* ---------- forms ---------- */
+$('#tf_area').innerHTML = AREAS.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
+$('#hf_area').innerHTML = '<option value="all">all areas</option>' + AREAS.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
+
+function openTask(id) {
+  const t = S.tasks.find(x => x.id === id);
+  ui.edit = t ? t.id : 'new';
+  $('#tf_h').textContent = t ? 'edit task' : 'add a task';
+  $('#tf_name').value = t ? t.name : '';
+  $('#tf_area').value = t ? t.area : 'other';
+  $('#tf_every').value = t && t.every ? t.every : '';
+  $('#tf_unit').value = t ? t.unit : 'm';
+  $('#tf_hours').value = t && t.hours ? t.hours : '';
+  $('#tf_last').value = t ? t.last : today();
+  $('#tf_last').max = today();
+  $('#tf_notes').value = t ? t.notes : '';
+  $('#tf_del').hidden = !t;
+  $('#taskform').hidden = false;
+  $('#taskform').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('#tf_name').focus({ preventScroll: true });
+}
+function closeTask() { ui.edit = null; $('#taskform').hidden = true; }
+function saveTask() {
+  const name = $('#tf_name').value.trim(), every = num($('#tf_every').value), hours = num($('#tf_hours').value), last = $('#tf_last').value;
+  if (!name) { TK.toast('Give the task a name'); $('#tf_name').focus(); return; }
+  const e = ok(every) && every > 0 ? Math.min(999, Math.max(1, Math.round(every))) : null;
+  const h = ok(hours) && hours > 0 ? Math.min(99999, Math.round(hours * 10) / 10) : null;
+  if (!e && !h) { TK.toast('Set how often: a time, play hours or both'); $('#tf_every').focus(); return; }
+  if (last && !validDate(last)) { TK.toast('That last done date does not look right'); return; }
+  if (last > today()) { TK.toast("The last done date can't be in the future"); return; }
+  const data = { name: name.slice(0, 120), area: $('#tf_area').value, every: e, unit: $('#tf_unit').value, hours: h, last: last || '', notes: $('#tf_notes').value.trim().slice(0, 500) };
+  const t = S.tasks.find(x => x.id === ui.edit);
+  if (t) Object.assign(t, data); else S.tasks.push({ id: uid(), ...data });
+  closeTask(); commit(); TK.toast(t ? 'Task saved' : 'Task added');
+}
+
+function setPri(p) { ui.pri = p; $$('#wf_pri button').forEach(b => b.classList.toggle('on', b.dataset.v === p)); }
+function openWish(id) {
+  const w = S.wish.find(x => x.id === id);
+  ui.wedit = w ? w.id : 'new';
+  $('#wf_h').textContent = w ? 'edit upgrade' : 'add an upgrade';
+  $('#wf_item').value = w ? w.item : '';
+  $('#wf_why').value = w ? w.why : '';
+  setPri(w ? w.pri : 'soon');
+  $('#wf_cost').value = w && w.cost !== null ? w.cost : '';
+  $('#wf_status').value = w ? w.status : 'idea';
+  $('#wf_note').value = w ? w.note : '';
+  $('#wf_del').hidden = !w;
+  $('#wishform').hidden = false;
+  $('#wishform').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('#wf_item').focus({ preventScroll: true });
+}
+function closeWish() { ui.wedit = null; $('#wishform').hidden = true; }
+const readCost = v => { const n = num(v); return ok(n) && n >= 0 && n < 1e7 ? Math.round(n * 100) / 100 : null; };
+function saveWish() {
+  const item = $('#wf_item').value.trim();
+  if (!item) { TK.toast('Give the upgrade a name'); $('#wf_item').focus(); return; }
+  const data = { item: item.slice(0, 120), why: $('#wf_why').value.trim().slice(0, 300), pri: ui.pri, cost: readCost($('#wf_cost').value), status: $('#wf_status').value, note: $('#wf_note').value.trim().slice(0, 500) };
+  const w = S.wish.find(x => x.id === ui.wedit);
+  if (data.status === 'bought') {
+    closeWish();
+    act(`Moved "${data.item}" to history`, () => {
+      if (w) S.wish = S.wish.filter(x => x !== w);
+      S.hist.push({ id: uid(), date: today(), kind: 'buy', text: data.item, area: '', note: data.note, cost: data.cost });
+    });
+    return;
+  }
+  if (w) Object.assign(w, data); else S.wish.push({ id: uid(), ...data });
+  closeWish(); commit(); TK.toast(w ? 'Upgrade saved' : 'Upgrade added');
+}
+
+/* ---------- calendar, copy, files ---------- */
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function fold(line) {
+  const enc = new TextEncoder(); let out = '', cur = '', n = 0;
+  for (const ch of line) {
+    const b = enc.encode(ch).length;
+    if (n + b > 74) { out += cur + '\r\n '; cur = ''; n = 1; }
+    cur += ch; n += b;
+  }
+  return out + cur;
+}
+function makeIcs(items, now = new Date()) {
+  const e = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//yeahlolnice//golf sim upkeep//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  for (const { r, date } of items) {
+    const d = date.replace(/-/g, ''), t = r.t;
+    const a = AREA[t.area], desc = [a[0].toUpperCase() + a.slice(1) + ', ' + everyText(t) + '.', dueText(r), t.notes].filter(Boolean).join('\n');
+    L.push('BEGIN:VEVENT', `UID:${t.id}-${d}@yeahlolnice.com`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${d}`,
+      `DTEND;VALUE=DATE:${addDays(date, 1).replace(/-/g, '')}`, `SUMMARY:${e('Golf sim: ' + t.name)}`, `DESCRIPTION:${e(desc)}`,
+      'TRANSP:TRANSPARENT', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${e(t.name)}`, 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  return L.map(fold).join('\r\n') + '\r\n';
+}
+function calendar() {
+  const rs = allStatus().filter(r => r.cal);
+  let pick = rs.filter(r => ui.picks.has(r.t.id)), why = 'ticked';
+  if (!ui.picks.size) { pick = rs.filter(r => r.st === 'over' || r.st === 'soon'); why = 'overdue or due soon'; }
+  if (!ui.picks.size && !pick.length) { pick = rs; why = 'coming up'; }
+  if (!pick.length) { TK.toast(ui.picks.size ? 'Those tasks have no date yet. Log some play hours first.' : 'No tasks with a date to add yet'); return; }
+  download(`golf-sim-upkeep-${today()}.ics`, makeIcs(pick.map(r => ({ r, date: r.cal }))), 'text/calendar;charset=utf-8');
+  TK.toast(`Calendar file for ${pl(pick.length, 'task')} (${why})`);
+}
+function dueReport(rs, T) {
+  const over = rs.filter(r => r.st === 'over'), soon = rs.filter(r => r.st === 'soon');
+  const line = r => `- ${r.t.name} (${AREA[r.t.area]}): ${shortDue(r)}`;
+  const out = [`Golf sim: what's due, ${fd(T)}`];
+  if (over.length) out.push('', 'Overdue', ...over.map(line));
+  if (soon.length) out.push('', 'Due soon', ...soon.map(line));
+  if (!over.length && !soon.length) out.push('', 'Nothing due. All good.');
+  out.push('', `Played ${hrs(monthHours(T))} this month, ${hrs(totalHours())} all time.`);
+  return out.join('\n');
+}
+function exportFile() {
+  download(`golf-sim-upkeep-${today()}.json`, JSON.stringify({ app: 'yeahlolnice golf-maintenance', v: 1, exported: new Date().toISOString(), data: S }, null, 1), 'application/json');
+  TK.toast('Backup file saved');
+}
+async function importFile(f) {
+  if (f.size > 5e6) { TK.toast('That file is too big to be a backup from here'); return; }
+  let d;
+  try { d = JSON.parse(await f.text()); } catch { TK.toast("That file isn't a backup from this page"); return; }
+  const n = norm(d && d.data && typeof d.data === 'object' ? d.data : d);
+  if (!n) { TK.toast("That file isn't a backup from this page"); return; }
+  if (!confirm(`Replace what's here (${describe(S)}) with the file (${describe(n)})?`)) return;
+  closeTask(); closeWish(); ui.done = ui.buy = null; ui.picks.clear();
+  act('Loaded the backup file', () => { S = n; });
+}
+
+/* ---------- events ---------- */
+const ACT = {
+  done(id) { ui.done = id; ui.buy = null; render(); const el = $('#dd_note'); if (el) el.focus(); },
+  cancel() { ui.done = ui.buy = null; render(); },
+  log(id) {
+    const t = S.tasks.find(x => x.id === id); if (!t) return;
+    const date = $('#dd_date').value, T = today();
+    if (!validDate(date)) { TK.toast('Pick the date you did it'); return; }
+    if (date > T) { TK.toast("That date hasn't happened yet"); return; }
+    const note = $('#dd_note').value.trim().slice(0, 500), cost = readCost($('#dd_cost').value);
+    ui.done = null;
+    act(`Logged "${t.name}"`, () => {
+      S.hist.push({ id: uid(), date, kind: 'task', text: t.name, area: t.area, note, cost });
+      if (!t.last || date >= t.last) t.last = date;
+    });
+  },
+  edit(id) { openTask(id); },
+  addtask() { openTask(null); },
+  tsave: saveTask,
+  tcancel: closeTask,
+  tdel() {
+    const t = S.tasks.find(x => x.id === ui.edit); if (!t) return;
+    closeTask(); ui.picks.delete(t.id);
+    act(`Deleted "${t.name}"`, () => { S.tasks = S.tasks.filter(x => x !== t); });
+  },
+  copydue() { TK.copy(dueReport(allStatus(), today()), "What's due is copied"); },
+  cal: calendar,
+  quick(_, b) {
+    const h = Number(b.dataset.h), T = today();
+    act(`Added ${hrs(h)} for today`, () => {
+      const s = S.sessions.find(x => x.date === T);
+      if (s) s.h = Math.min(24, s.h + h); else S.sessions.push({ id: uid(), date: T, h });
+    });
+  },
+  hadd() {
+    const date = $('#hs_date').value, h = num($('#hs_h').value), T = today();
+    if (!validDate(date)) { TK.toast('Pick a date'); return; }
+    if (date > T) { TK.toast("That date hasn't happened yet"); return; }
+    if (!ok(h) || h <= 0 || h > 24) { TK.toast('Hours should be between 0 and 24'); $('#hs_h').focus(); return; }
+    act(`Added ${hrs(h)} on ${fd(date)}`, () => { S.sessions.push({ id: uid(), date, h: Math.round(h * 100) / 100 }); });
+    $('#hs_h').value = '';
+  },
+  hdel(id) {
+    const s = S.sessions.find(x => x.id === id); if (!s) return;
+    act(`Deleted ${hrs(s.h)} on ${fd(s.date)}`, () => { S.sessions = S.sessions.filter(x => x !== s); });
+  },
+  hall() { ui.allS = true; render(); },
+  wadd() { openWish(null); },
+  wedit(id) { openWish(id); },
+  wsave: saveWish,
+  wcancel: closeWish,
+  wdel() {
+    const w = S.wish.find(x => x.id === ui.wedit); if (!w) return;
+    closeWish();
+    act(`Deleted "${w.item}"`, () => { S.wish = S.wish.filter(x => x !== w); });
+  },
+  saving(id) { const w = S.wish.find(x => x.id === id); if (w) { w.status = 'saving'; commit(); } },
+  buy(id) { ui.buy = id; ui.done = null; render(); const el = $('#bb_cost'); if (el) el.focus(); },
+  buyok(id) {
+    const w = S.wish.find(x => x.id === id); if (!w) return;
+    const date = $('#bb_date').value, T = today();
+    if (!validDate(date)) { TK.toast('Pick the date you bought it'); return; }
+    if (date > T) { TK.toast("That date hasn't happened yet"); return; }
+    const cost = readCost($('#bb_cost').value), note = $('#bb_note').value.trim().slice(0, 500);
+    ui.buy = null;
+    if (ui.wedit === w.id) closeWish();
+    act(`Moved "${w.item}" to history`, () => {
+      S.wish = S.wish.filter(x => x !== w);
+      S.hist.push({ id: uid(), date, kind: 'buy', text: w.item, area: '', note, cost });
+    });
+  },
+  xdel(id) {
+    const h = S.hist.find(x => x.id === id); if (!h) return;
+    act(`Deleted "${h.text}" from ${fd(h.date)}`, () => { S.hist = S.hist.filter(x => x !== h); });
+  },
+  xmore() { ui.histN += 100; renderHist(); },
+  share() { TK.share(KEY, S); },
+  export: exportFile,
+  import() { $('#file').click(); },
+  clear() {
+    if (!count(S)) { TK.toast('Already empty'); return; }
+    if (!confirm(`Clear everything (${describe(S)})? You can undo straight after, or export a file first to keep a copy.`)) return;
+    closeTask(); closeWish(); ui.done = ui.buy = null; ui.picks.clear();
+    act('Cleared everything', () => { S = { v: 1, tasks: [], sessions: [], wish: [], hist: [] }; });
+  },
+  fresh() {
+    const T = today();
+    act('Started your own log', () => {
+      S.tasks.forEach(t => { t.last = T; });
+      S.sessions = []; S.hist = [];
+    });
+  },
+  undo() {
+    if (!undoSnap) return;
+    S = JSON.parse(undoSnap);
+    closeTask(); closeWish(); ui.done = ui.buy = null;
+    hideUndo(); commit(); TK.toast('Undone');
+  },
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || !ACT[b.dataset.act]) return;
+  ACT[b.dataset.act](b.dataset.id, b);
+});
+document.addEventListener('change', e => {
+  const c = e.target.closest('[data-pick]'); if (!c) return;
+  if (c.checked) ui.picks.add(c.dataset.pick); else ui.picks.delete(c.dataset.pick);
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.matches('input[type=text], input[type=date]')) return;
+  const id = e.target.id;
+  if (id.startsWith('tf_')) saveTask();
+  else if (id.startsWith('wf_')) saveWish();
+  else if (id.startsWith('hs_')) ACT.hadd();
+  else if (id.startsWith('dd_')) { const b = $('[data-act="log"]'); if (b) ACT.log(b.dataset.id); }
+  else if (id.startsWith('bb_')) { const b = $('[data-act="buyok"]'); if (b) ACT.buyok(b.dataset.id); }
+});
+$('#wf_pri').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPri(b.dataset.v); });
+$('#file').addEventListener('change', () => { const f = $('#file').files[0]; $('#file').value = ''; if (f) importFile(f); });
+$('#hf_kind').addEventListener('change', e => { ui.hf.kind = e.target.value; ui.histN = 50; renderHist(); });
+$('#hf_area').addEventListener('change', e => { ui.hf.area = e.target.value; ui.histN = 50; renderHist(); });
+$('#hf_q').addEventListener('input', e => { ui.hf.q = e.target.value; ui.histN = 50; renderHist(); });
+
+TK.tabs('#tabs', [['tasks', 'tasks'], ['hours', 'play hours'], ['upgrades', 'upgrades'], ['history', 'history']], 'golf-maintenance', k => {
+  $$('[data-pane]').forEach(p => { p.hidden = p.dataset.pane !== k; });
+});
+render();
+// the date rolls over at midnight: refresh when the page comes back into view
+let shownDay = today();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== shownDay) { shownDay = today(); $('#hs_date').value = ''; render(); } });
+
+TK.takeShare(KEY).then(d => {
+  if (!d) return;
+  const n = norm(d);
+  if (!n) { TK.toast("That link didn't have a log in it"); return; }
+  if (hasOwn() && !confirm(`This link has a sim upkeep log (${describe(n)}).\n\nReplace yours (${describe(S)}) with it? Export a file first if you want a backup.`)) { TK.toast('Kept your own log'); return; }
+  closeTask(); closeWish(); ui.done = ui.buy = null; ui.picks.clear();
+  act('Loaded the shared log', () => { S = n; });
+});
+}
+  </script>
+</body>
+</html>
