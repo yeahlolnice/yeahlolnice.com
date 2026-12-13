@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Golf Simulator Running Costs Calculator | yeahlolnice</title>
+  <meta name="description" content="What does a home golf simulator cost to run? Add up power, heating, standby, software subscriptions and wear on balls, screen and mat, per hour, session, month and year, and compare it with the driving range." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <link rel="stylesheet" href="/tools/shared/theme.css?v=2" />
+  <script src="/tools/shared/theme.js?v=2"></script>
+  <style>
+    .sample { font-size: 11px; color: var(--muted); margin-top: 10px; }
+    .mt { margin-top: 2px; }
+    .tool > .stack { min-width: 0; }
+    .tool > .panel:last-child, .tool > .stack:last-child > .panel { position: static; }
+    #tiles .tiles { margin-bottom: 0; }
+    .acts { display: flex; flex-wrap: wrap; gap: 6px; }
+    #headline { margin-top: 14px; border-left: 3px solid var(--accent); background: var(--surface2); padding: 9px 12px; font-size: 12px; line-height: 1.6; }
+    #headline:empty { display: none; }
+    .list { display: grid; grid-column: 1 / -1; min-width: 0; }
+    .li { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--border); min-width: 0; align-items: center; }
+    .li:first-child { border-top: 0; padding-top: 0; }
+    .li.pw { grid-template-columns: minmax(0, 1fr) 7.5em auto; }
+    .li.sb { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; }
+    .li.wr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto; }
+    .li .nm { grid-column: 1 / -2; }
+    .li .del { grid-column: -2 / -1; grid-row: 1; padding: 7px 11px; font-size: 13px; line-height: 1; }
+    .li.pw .nm { grid-column: auto; }
+    .li.pw .del { grid-column: auto; grid-row: auto; }
+    .li.wr .unit { grid-column: 3 / -1; }
+    .li.sb .per { grid-column: 2 / -1; }
+    .li .ic { grid-column: 1 / -1; font-size: 10px; color: var(--muted); line-height: 1.5; }
+    .li .combo input { min-width: 0; }
+    .combo .pre { flex: none; display: flex; align-items: center; padding: 0 9px; border: 1px solid var(--border); border-right: none; color: var(--muted); font-size: 12px; background: var(--input); border-radius: 2px 0 0 2px; }
+    .combo .pre + input { border-radius: 0 2px 2px 0; }
+    #stage h3 { flex-wrap: wrap; }
+    .acts { justify-content: flex-end; }
+    .addrow { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .addrow .hint { font-size: 10px; color: var(--muted); }
+    table.out.g3 td:nth-child(2), table.out.g3 td:nth-child(3), table.out.g3 th:nth-child(2), table.out.g3 th:nth-child(3) { text-align: right; white-space: nowrap; width: 1%; padding-left: 12px; }
+    table.out.g3 tr.sub td { color: var(--text); }
+    table.out.g3 tr.sub td b { color: var(--accent); }
+    table.out.g3 tr.tot td { color: var(--accent); border-bottom: 2px solid var(--accent); }
+    table.out.g3 tr.tot td b { color: var(--accent); }
+    table.out td.in { padding-left: 14px; }
+    #res table.out td:first-child, .drv .t span:first-child { overflow-wrap: anywhere; }
+    .hd { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin: 24px 0 10px; }
+    .hd:first-child { margin-top: 0; }
+    .drv { display: grid; gap: 10px; }
+    .drv .t { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+    .drv .t span:last-child { color: var(--muted); white-space: nowrap; }
+    .drv .bar { height: 6px; background: var(--surface2); border: 1px solid var(--border); margin-top: 5px; }
+    .drv .bar i { display: block; height: 100%; background: var(--accent); }
+    .drv .bar i.g-subs { background: var(--cyan); }
+    .drv .bar i.g-wear { background: var(--gold); }
+    .mix { display: flex; height: 10px; border: 1px solid var(--border); margin: 0 0 8px; overflow: hidden; }
+    .mix i { display: block; height: 100%; }
+    .key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .key i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: middle; }
+    .c-power { background: var(--accent); }
+    .c-subs { background: var(--cyan); }
+    .c-wear { background: var(--gold); }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">golf sim shed</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>running <span>costs</span></h1>
+    <p class="desc">What does the <strong>golf simulator cost to run</strong>? Add up the power, heating, standby, software subscriptions and wear on balls, screen and mat. See it per hour of play, per session, per month and per year, and how it stacks up against the driving range.</p>
+  </section>
+
+  <main class="stage">
+    <section id="stage">
+      <div class="panel">
+        <h3>what it costs<span class="spacer"></span><span class="acts"><button class="btn small" type="button" id="share" title="Copy a link that opens these numbers on another device">share link</button><button class="btn small" type="button" id="copy">copy</button><button class="btn small" type="button" id="reset">examples</button></span></h3>
+        <div id="tiles" aria-live="polite"></div>
+        <div id="headline"></div>
+        <p class="sample" id="samplenote">The numbers loaded first are examples for a shed sim played three nights a week. Change them to yours.</p>
+      </div>
+    </section>
+
+    <div class="tool mt">
+      <div class="stack" id="inputs">
+        <div class="panel">
+          <h3>how you play</h3>
+          <div class="fields" id="f-use"></div>
+        </div>
+        <div class="panel">
+          <h3>power</h3>
+          <div class="fields">
+            <div class="field sec" style="margin-top:0;padding-top:0;border-top:0"><span class="label">while playing</span><div class="hint">What each thing draws while you play, in watts. One line with a total is fine too.</div></div>
+            <div class="list" id="l-lines"></div>
+            <div class="addrow"><button class="btn small" type="button" data-add="lines">+ add a device</button><span class="hint" id="pwtotal"></span></div>
+            <div id="f-power" style="display:contents"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>subscriptions</h3>
+          <div class="fields">
+            <div class="list" id="l-subs"></div>
+            <div class="addrow"><button class="btn small" type="button" data-add="subs">+ add a subscription</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>consumables &amp; wear</h3>
+          <div class="fields">
+            <div class="field" style="margin-bottom:-4px"><div class="hint">Each line: what it costs to replace, then how long it lasts in months, hours played or balls hit.</div></div>
+            <div class="list" id="l-wear"></div>
+            <div class="addrow"><button class="btn small" type="button" data-add="wear">+ add an item</button></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>going out instead</h3>
+          <div class="fields" id="f-out"></div>
+        </div>
+      </div>
+
+      <div class="panel" id="res" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=2"></script>
+  <script>
+{
+const $ = s => document.querySelector(s);
+const { fmt, ok, esc, num, money } = TK;
+const KEY = 'tk.golf-running-costs';
+
+/* ---------- example data ---------- */
+const DEF = {
+  use: { spw: 3, hps: 1.5, wpy: 48, bph: 50 },
+  power: {
+    lines: [
+      { n: 'Gaming PC', w: 350 },
+      { n: 'Projector', w: 350 },
+      { n: 'Launch monitor', w: 20 },
+      { n: 'Monitor or tablet', w: 40 },
+      { n: 'LED lights', w: 150 },
+      { n: 'Speakers', w: 30 },
+    ],
+    hvacW: 900, hvacShare: 50, warm: 20, standbyW: 15, tariff: 32, solar: 0, feed: 5,
+  },
+  subs: [
+    { n: 'Sim software', c: 300, per: 'y' },
+    { n: 'Launch monitor membership', c: 250, per: 'y' },
+    { n: 'Online course pack', c: 15, per: 'm' },
+  ],
+  wear: [
+    { n: 'Golf balls (a dozen)', c: 50, life: 3000, by: 'balls' },
+    { n: 'Impact screen', c: 700, life: 40000, by: 'balls' },
+    { n: 'Turf insert for the mat', c: 300, life: 30000, by: 'balls' },
+    { n: 'Hitting strip', c: 100, life: 10000, by: 'balls' },
+    { n: 'Rubber tees', c: 20, life: 6, by: 'months' },
+    { n: 'Projector (whole unit)', c: 2500, life: 20000, by: 'hours' },
+  ],
+  out: { bucket: 20, balls: 60, trip: 8, green: 45, build: 15000 },
+};
+const NEW = {
+  lines: () => ({ n: '', w: '' }),
+  subs: () => ({ n: '', c: '', per: 'y' }),
+  wear: () => ({ n: '', c: '', life: '', by: 'balls' }),
+};
+const BY = [['months', 'months'], ['hours', 'hours played'], ['balls', 'balls hit']];
+const PER = [['m', 'a month'], ['y', 'a year']];
+const GROUPS = [['power', 'power'], ['subs', 'subscriptions'], ['wear', 'wear']];
+const MAXLIST = 40;
+
+const clone = o => JSON.parse(JSON.stringify(o));
+const str = v => (v == null ? '' : String(v)).slice(0, 80);
+const n0 = (v, d = 0) => { const x = num(v); return ok(x) ? x : d; };
+const pos = (v, d = 0) => Math.max(0, n0(v, d));
+const pct100 = v => Math.min(100, pos(v)) / 100;
+
+/** Merge anything loaded (saved or shared) onto the examples, keeping only known fields. */
+function clean(d) {
+  const S = clone(DEF);
+  if (!d || typeof d !== 'object') return S;
+  const scal = (dst, src) => { if (src && typeof src === 'object') Object.keys(dst).forEach(k => { if (k in src && typeof src[k] !== 'object') dst[k] = str(src[k]); }); };
+  scal(S.use, d.use);
+  const lines = d.power && Array.isArray(d.power.lines) ? d.power.lines : null;
+  const pw = clone(S.power); delete pw.lines; scal(pw, d.power); Object.assign(S.power, pw);
+  const pick = (arr, keys, sel) => arr.slice(0, MAXLIST).filter(x => x && typeof x === 'object').map(x => {
+    const o = {}; keys.forEach(k => { o[k] = str(x[k]); });
+    Object.entries(sel || {}).forEach(([k, list]) => { if (!list.some(c => c[0] === o[k])) o[k] = list[0][0]; });
+    return o;
+  });
+  if (lines) S.power.lines = pick(lines, ['n', 'w']);
+  if (Array.isArray(d.subs)) S.subs = pick(d.subs, ['n', 'c', 'per'], { per: [['y'], ['m']] });
+  if (Array.isArray(d.wear)) S.wear = pick(d.wear, ['n', 'c', 'life', 'by'], { by: [['balls'], ['months'], ['hours']] });
+  scal(S.out, d.out);
+  return S;
+}
+
+/* ---------- the maths ---------- */
+function model(S) {
+  const u = S.use, p = S.power, o = S.out;
+  const spw = pos(u.spw), hps = pos(u.hps), wpy = Math.min(52, pos(u.wpy)), bph = pos(u.bph);
+  const sessY = spw * wpy, hrsY = Math.min(8760, sessY * hps), ballsY = hrsY * bph;
+  const tariff = pos(p.tariff) / 100, solar = pct100(p.solar), feed = pos(p.feed) / 100;
+  const rate = tariff * (1 - solar) + feed * solar;           // $ per kWh, solar counted at the feed-in you give up
+  const items = [];                                            // { g, n, y ($/yr), kwh, v (grows with play) }
+  const add = (g, n, y, v, kwh = 0, ref = null) => items.push({ g, n, y: ok(y) ? y : 0, v, kwh, ref });
+
+  let playW = 0;
+  p.lines.forEach((l, i) => {
+    const w = pos(l.w); playW += w;
+    const kwh = w / 1000 * hrsY;
+    add('power', (l.n || 'Device') + ' power', kwh * rate, true, kwh, ['lines', i]);
+  });
+  const hvacH = Math.min(8760, sessY * pct100(p.hvacShare) * (hps + pos(p.warm) / 60));
+  const hvacK = pos(p.hvacW) / 1000 * hvacH;
+  add('power', 'Heating and cooling', hvacK * rate, true, hvacK);
+  const idleH = Math.max(0, 8760 - hrsY);
+  const sbK = pos(p.standbyW) / 1000 * idleH;
+  add('power', 'Standby, always on', sbK * rate, false, sbK);
+
+  S.subs.forEach((s, i) => add('subs', s.n || 'Subscription', pos(s.c) * (s.per === 'm' ? 12 : 1), false, 0, ['subs', i]));
+
+  S.wear.forEach((w, i) => {
+    const c = pos(w.c), life = pos(w.life);
+    let y = 0, per = NaN;
+    if (life > 0) {
+      if (w.by === 'months') y = c * 12 / life;
+      else if (w.by === 'hours') y = c * hrsY / life;
+      else y = c * ballsY / life;
+      per = y > 0 ? c / y : Infinity;                          // years one lasts
+    }
+    add('wear', w.n || 'Item', y, w.by !== 'months', 0, ['wear', i]);
+    items[items.length - 1].lasts = per;
+    items[items.length - 1].nolife = !(life > 0) && c > 0;
+  });
+
+  const sum = arr => arr.reduce((a, x) => a + x.y, 0);
+  const total = sum(items);
+  const groups = Object.fromEntries(GROUPS.map(([g]) => [g, sum(items.filter(x => x.g === g))]));
+  const kwhY = items.reduce((a, x) => a + x.kwh, 0);
+  const varY = sum(items.filter(x => x.v)), fixedY = total - varY;
+  const perHour = hrsY > 0 ? total / hrsY : NaN;
+  const extraHour = hrsY > 0 ? varY / hrsY : NaN;
+  const month = total / 12;
+  const top = items.filter(x => x.y > 0).sort((a, b) => b.y - a.y).slice(0, 3);
+
+  // going out instead
+  const bucket = pos(o.bucket), bpb = pos(o.balls), trip = pos(o.trip), green = pos(o.green), build = pos(o.build);
+  const sessM = sessY / 12, ballsM = ballsY / 12;
+  const bucketsM = bpb > 0 ? Math.ceil(ballsM / bpb * 10) / 10 : NaN;
+  const rangeM = bpb > 0 ? ballsM / bpb * bucket + sessM * trip : NaN;
+  const roundM = sessM * (green + trip);
+  const payback = save => (build > 0 && ok(save) ? (save > 0 ? build / save : Infinity) : NaN);
+  return {
+    spw, hps, wpy, bph, sessY, hrsY, ballsY, rate, playW, hvacH, items, total, groups, kwhY, varY, fixedY,
+    perHour, perSession: perHour * hps, extraHour, month, top,
+    bucket, bpb, trip, green, build, sessM, ballsM, bucketsM, rangeM, roundM,
+    simBuckets: bucket > 0 ? month / bucket : NaN, simRounds: green > 0 ? month / green : NaN,
+    saveRange: rangeM - month, saveRound: roundM - month,
+    payRange: payback(rangeM - month), payRound: payback(roundM - month),
+  };
+}
+
+/* ---------- words ---------- */
+const dollars = n => ok(n) ? (n < 0 ? '−$' : '$') + fmt(Math.abs(n), 0) : '–';
+const cash = n => ok(n) && Math.abs(n) >= 10 ? dollars(n) : money(n);
+const pctOf = (a, b) => b > 0 ? Math.round(a / b * 100) : 0;
+function span(months) {
+  if (!ok(months)) return months === Infinity ? 'never, on cost alone' : '–';
+  if (months < 1) return 'under a month';
+  if (months < 24) return fmt(Math.ceil(months), 0) + ' months';
+  return fmt(months / 12, 1) + ' years';
+}
+function lasts(y) {
+  if (y === Infinity) return 'never used up';
+  if (!ok(y)) return '';
+  if (y < 1 / 12) return 'lasts under a month';
+  if (y < 2) return `lasts about ${fmt(Math.max(1, Math.round(y * 12)), 0)} month${Math.round(y * 12) === 1 ? '' : 's'}`;
+  return `lasts about ${fmt(y, 1)} years`;
+}
+
+/* ---------- inputs ---------- */
+const FIELDS = {
+  use: [
+    ['spw', 'Sessions a week', '', '', 1],
+    ['hps', 'Hours a session', 'h', '', 1],
+    ['wpy', 'Weeks a year you play', 'wk', 'Leave out holidays and the weeks it sits idle.', 1],
+    ['bph', 'Balls hit an hour', '', 'About one a minute when practising. Fewer on a full simulated round.', 1],
+  ],
+  power: [
+    ['sec', 'heating & cooling', 'Use the power it draws from the wall, on its label. That is often well under its heating or cooling capacity.'],
+    ['hvacW', 'Heater or air con draw', 'W', '', 1],
+    ['hvacShare', 'Sessions it runs', '%', 'Winter nights and hot afternoons.', 1],
+    ['warm', 'Warm-up before play', 'min', '', 1],
+    ['sec', 'always on'],
+    ['standbyW', 'Standby draw', 'W', 'PC, projector, modem and chargers when nobody is playing.', 1],
+    ['sec', 'your power price'],
+    ['tariff', 'Tariff', 'c/kWh', 'On your bill, incl. GST.', 1],
+    ['solar', 'Covered by solar', '%', '0 if you have none or play at night.', 1],
+    ['feed', 'Feed-in you give up', 'c/kWh', 'Solar you use yourself is not quite free: you lose the credit for exporting it.', 0, s => pos(s.power.solar) > 0],
+  ],
+  out: [
+    ['bucket', 'Range bucket price', '$', '', 1],
+    ['balls', 'Balls in a bucket', '', '', 1],
+    ['trip', 'Each trip out', '$', 'Fuel, parking, a drink.', 1],
+    ['green', 'Round of golf', '$', 'Green fee for 18 holes.', 1],
+    ['build', 'What the build cost', '$', 'Optional. Shed fit-out plus sim gear, for the pay-back sums.', 0],
+  ],
+};
+function fieldHtml(sect, [k, label, suf, hint, half, show]) {
+  if (k === 'sec') return `<div class="field sec"><span class="label">${esc(label)}</span>${suf ? `<div class="hint">${esc(suf)}</div>` : ''}</div>`;
+  const id = `f-${sect}-${k}`, pre = suf === '$';
+  return `<div class="field${half ? ' half' : ''}" data-show="${show ? sect + '.' + k : ''}"><label for="${id}">${esc(label)}</label><div class="combo">${pre ? '<span class="pre">$</span>' : ''}<input type="text" inputmode="decimal" autocomplete="off" id="${id}" data-k="${sect}.${k}">${suf && !pre ? `<span class="suffix">${esc(suf)}</span>` : ''}</div>${hint ? `<div class="hint">${esc(hint)}</div>` : ''}</div>`;
+}
+$('#f-use').innerHTML = FIELDS.use.map(f => fieldHtml('use', f)).join('');
+$('#f-power').innerHTML = FIELDS.power.map(f => fieldHtml('power', f)).join('');
+$('#f-out').innerHTML = FIELDS.out.map(f => fieldHtml('out', f)).join('');
+
+const opts = (list, cur) => list.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
+const inp = (f, val, label, extra = '') => `<input type="text" data-f="${f}" value="${esc(val)}" aria-label="${esc(label)}" autocomplete="off"${extra}>`;
+const del = nm => `<button class="btn small del" type="button" data-del aria-label="Remove ${esc(nm || 'this line')}" title="Remove">×</button>`;
+const ROW = {
+  lines: (x, i) => `<div class="li pw" data-list="lines" data-i="${i}"><div class="nm">${inp('n', x.n, 'Device', ' placeholder="Device"')}</div><div class="combo">${inp('w', x.w, 'Watts', ' inputmode="decimal" placeholder="0"')}<span class="suffix">W</span></div>${del(x.n)}<div class="ic" data-ic></div></div>`,
+  subs: (x, i) => `<div class="li sb" data-list="subs" data-i="${i}"><div class="nm">${inp('n', x.n, 'Subscription name', ' placeholder="Subscription"')}</div>${del(x.n)}<div class="combo"><span class="pre">$</span>${inp('c', x.c, 'Cost', ' inputmode="decimal" placeholder="0"')}</div><select class="per" data-f="per" aria-label="How often">${opts(PER, x.per)}</select><div class="ic" data-ic></div></div>`,
+  wear: (x, i) => `<div class="li wr" data-list="wear" data-i="${i}"><div class="nm">${inp('n', x.n, 'Item name', ' placeholder="Item"')}</div>${del(x.n)}<div class="combo"><span class="pre">$</span>${inp('c', x.c, 'Cost to replace', ' inputmode="decimal" placeholder="0"')}</div><div class="combo">${inp('life', x.life, 'Lasts for', ' inputmode="decimal" placeholder="lasts"')}</div><select class="unit" data-f="by" aria-label="Lasts for what">${opts(BY, x.by)}</select><div class="ic" data-ic></div></div>`,
+};
+
+/* ---------- state ---------- */
+let S, saved = null;
+try { saved = JSON.parse(localStorage.getItem(KEY)); } catch { saved = null; }
+S = clean(saved);
+if (saved) $('#samplenote').hidden = true;
+const save = () => TK.save(KEY, S);
+const listOf = name => (name === 'lines' ? S.power.lines : S[name]);
+
+function fillScalars() {
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const [a, b] = el.dataset.k.split('.');
+    el.value = S[a][b];
+  });
+}
+function renderList(name) {
+  $('#l-' + name).innerHTML = listOf(name).map(ROW[name]).join('') || `<p class="empty" style="padding:0">Nothing here yet.</p>`;
+  document.querySelector(`[data-add="${name}"]`).disabled = listOf(name).length >= MAXLIST;
+}
+function renderAll() {
+  fillScalars();
+  ['lines', 'subs', 'wear'].forEach(renderList);
+  update();
+}
+
+/* ---------- results ---------- */
+let last = null;
+function update() {
+  // fields that only matter sometimes
+  FIELDS.power.forEach(f => {
+    if (!f[5]) return;
+    const el = document.querySelector(`[data-show="power.${f[0]}"]`);
+    if (el) el.style.display = f[5](S) ? '' : 'none';
+  });
+  const m = model(S);
+  last = m;
+
+  // per-line costs under each input
+  m.items.forEach(x => {
+    if (!x.ref) return;
+    const row = document.querySelector(`[data-list="${x.ref[0]}"][data-i="${x.ref[1]}"] [data-ic]`);
+    if (!row) return;
+    let t = `${cash(x.y)} a year`;
+    if (m.hrsY > 0 && x.y > 0) t += ` · ${money(x.y / m.hrsY)} an hour`;
+    if (x.g === 'wear') {
+      if (x.nolife) t = 'Put in how long it lasts.';
+      else if (ok(x.lasts) || x.lasts === Infinity) t += ` · ${lasts(x.lasts)}`;
+    }
+    if (x.g === 'power') t = `${fmt(x.kwh, 0)} kWh · ` + t;
+    row.textContent = t;
+  });
+  $('#pwtotal').textContent = m.playW > 0 ? `${fmt(m.playW, 0)} W while playing` : '';
+
+  const gp = g => pctOf(m.groups[g], m.total);
+  const noPlay = !(m.hrsY > 0);
+  $('#tiles').innerHTML = TK.renderOut({ tiles: [
+    { label: 'per hour of play', value: noPlay ? '–' : money(m.perHour), sub: noPlay ? 'add some play time' : `over ${fmt(m.hrsY, 0)} h a year` },
+    { label: 'per session', value: noPlay ? '–' : money(m.perSession), sub: noPlay ? '' : `${fmt(m.hps, 2)} h, ${fmt(m.sessY, 0)} sessions a year`, alt: true },
+    { label: 'per month', value: dollars(m.month), sub: 'averaged over the year', alt: true },
+    { label: 'per year', value: dollars(m.total), sub: m.total > 0 ? `power ${gp('power')}% · subs ${gp('subs')}% · wear ${gp('wear')}%` : '', alt: true },
+  ] });
+
+  let head = '';
+  if (m.total > 0 && !noPlay) {
+    head = `Each extra hour you play adds about <b>${money(m.extraHour)}</b>. The other <b>${dollars(m.fixedY)}</b> a year lands whether you play or not.`;
+    if ((ok(m.payRange) || m.payRange === Infinity) && m.build > 0 && m.bpb > 0 && m.ballsM > 0) head += m.payRange === Infinity ? ' Against the range it never pays back on cost alone.' : ` Against range buckets the build pays back in about <b>${span(m.payRange)}</b>.`;
+  }
+  $('#headline').innerHTML = head;
+
+  $('#res').innerHTML = resultsHtml(m);
+}
+
+function resultsHtml(m) {
+  const row = (a, b, c, cls = '', ind = false) => `<tr${cls ? ` class="${cls}"` : ''}><td${ind ? ' class="in"' : ''}>${esc(a)}</td><td><b>${esc(b)}</b></td><td><b>${esc(c)}</b></td></tr>`;
+  const mo = y => cash(y / 12), yr = y => cash(y);
+  let h = '<h3>where the money goes</h3>';
+  if (!(m.total > 0)) return h + '<p class="empty">Add some costs to see the breakdown.</p>';
+
+  // mix bar
+  h += `<div class="mix" role="img" aria-label="Share of cost by group">${GROUPS.map(([g]) => `<i class="c-${g}" style="width:${(m.groups[g] / m.total * 100).toFixed(2)}%"></i>`).join('')}</div>`;
+  h += `<div class="key">${GROUPS.map(([g, l]) => `<span><i class="c-${g}"></i>${l} ${pctOf(m.groups[g], m.total)}%</span>`).join('')}</div>`;
+
+  h += '<table class="out g3"><tr><th>by group</th><th>month</th><th>year</th></tr>';
+  const pw = m.items.filter(x => x.g === 'power');
+  const play = pw.filter(x => x.ref).reduce((a, x) => a + x.y, 0);
+  h += row('Power', mo(m.groups.power), yr(m.groups.power), 'sub');
+  h += row('While playing', mo(play), yr(play), '', true);
+  pw.filter(x => !x.ref).forEach(x => { h += row(x.n, mo(x.y), yr(x.y), '', true); });
+  h += row(`${fmt(m.kwhY, 0)} kWh a year at ${fmt(m.rate * 100, 1)} c`, '', '', '', true);
+  h += row('Subscriptions', mo(m.groups.subs), yr(m.groups.subs), 'sub');
+  m.items.filter(x => x.g === 'subs').forEach(x => { h += row(x.n, mo(x.y), yr(x.y), '', true); });
+  h += row('Wear and consumables', mo(m.groups.wear), yr(m.groups.wear), 'sub');
+  m.items.filter(x => x.g === 'wear').forEach(x => { h += row(x.n, mo(x.y), yr(x.y), '', true); });
+  h += row('All up', mo(m.total), yr(m.total), 'tot');
+  h += '</table>';
+
+  if (m.hrsY > 0) {
+    h += `<table class="out" style="margin-top:10px"><tr><td>Each extra hour of play (power and wear)</td><td class="r"><b>${money(m.extraHour)}</b></td></tr>`;
+    h += `<tr><td>Fixed, play or not (subs, standby, wear by months)</td><td class="r"><b>${dollars(m.fixedY)} a year</b></td></tr>`;
+    h += `<tr><td>Balls hit a year</td><td class="r"><b>${fmt(m.ballsY, 0)}</b></td></tr></table>`;
+  }
+
+  // top drivers
+  h += '<div class="hd">top cost drivers</div><div class="drv">';
+  const big = m.top.length ? m.top[0].y : 1;
+  m.top.forEach((x, i) => {
+    h += `<div><div class="t"><span>${i + 1}. ${esc(x.n)}</span><span>${cash(x.y)} a year · ${pctOf(x.y, m.total)}%</span></div><div class="bar"><i class="g-${x.g}" style="width:${(x.y / big * 100).toFixed(1)}%"></i></div></div>`;
+  });
+  h += '</div>';
+
+  // versus going out
+  h += '<div class="hd">versus going out</div><table class="out">';
+  const r2 = (a, b, hl) => `<tr${hl ? ' class="hl"' : ''}><td>${esc(a)}</td><td class="r"><b>${esc(b)}</b></td></tr>`;
+  h += r2('Your sim costs a month', dollars(m.month));
+  if (m.bucket > 0) h += r2('That buys this many range buckets', fmt(m.simBuckets, 1));
+  if (m.green > 0) h += r2('Or this many rounds of golf', fmt(m.simRounds, 1));
+  if (m.bpb > 0 && m.ballsM > 0) {
+    h += `<tr><th colspan="2">your ${fmt(m.ballsM, 0)} balls a month at the range</th></tr>`;
+    h += r2('Buckets', fmt(m.bucketsM, 1));
+    h += r2(`Cost, with ${fmt(m.sessM, 1)} trips`, dollars(m.rangeM) + ' a month');
+    h += r2(m.saveRange >= 0 ? 'The sim saves you' : 'The sim costs more by', dollars(Math.abs(m.saveRange)) + ' a month', m.saveRange > 0);
+    if (m.build > 0) h += r2(`Pays back ${dollars(m.build)}`, span(m.payRange), true);
+  }
+  if (m.green > 0 && m.sessM > 0) {
+    h += `<tr><th colspan="2">if every session were a round instead</th></tr>`;
+    h += r2(`${fmt(m.sessM, 1)} rounds a month`, dollars(m.roundM) + ' a month');
+    h += r2(m.saveRound >= 0 ? 'The sim saves you' : 'The sim costs more by', dollars(Math.abs(m.saveRound)) + ' a month', m.saveRound > 0);
+    if (m.build > 0) h += r2(`Pays back ${dollars(m.build)}`, span(m.payRound), true);
+  }
+  h += '</table>';
+
+  h += `<div class="notes">${notes(m).map(n => `<p>${n}</p>`).join('')}</div>`;
+  return h;
+}
+
+function notes(m) {
+  const out = [];
+  const g = Object.entries(m.groups).sort((a, b) => b[1] - a[1])[0][0];
+  const hv = m.items.find(x => x.n === 'Heating and cooling');
+  const sb = m.items.find(x => x.n === 'Standby, always on');
+  if (g === 'subs') out.push('<b>Subscriptions are the big slice.</b> They cost the same whether you play once a month or every night, so playing more brings the cost per hour down. Check which ones you actually use, and whether paying yearly is cheaper.');
+  if (g === 'wear') out.push('<b>Wear is the big slice.</b> It grows with every ball. Balls, hitting strips and the turf insert go first, so those are worth shopping around for. A strip in the mat saves the turf.');
+  if (g === 'power') out.push(hv && hv.y >= m.groups.power / 2
+    ? '<b>Heating and cooling is the big one.</b> Lining and insulating the shed walls and roof does more here than anything else. A reverse cycle split system usually costs far less to run than a plug-in heater.'
+    : '<b>Power is the big slice.</b> A higher tariff or long sessions push it up. A time-of-use plan or solar can help if you play in the day.');
+  if (sb && sb.y > 0 && sb.y >= 0.08 * m.total) out.push(`Standby costs ${cash(sb.y)} a year for doing nothing. A switch at the wall or a smart plug on the PC and projector cuts most of it.`);
+  out.push('Fixed costs are spread over the hours you play. Double the sessions and the cost per hour drops a lot, even though the yearly total goes up.');
+  out.push('Replacement costs are spread over how long each thing lasts. These are guesses until you know your own gear, so check what the maker says and adjust as things wear.');
+  out.push('Prices include GST. The daily supply charge on your power bill is not counted, as you pay it anyway.');
+  return out;
+}
+
+function asText(m) {
+  const L = ['Golf sim running costs'];
+  L.push(`Per hour of play: ${money(m.perHour)}`, `Per session: ${money(m.perSession)}`, `Per month: ${dollars(m.month)}`, `Per year: ${dollars(m.total)}`, '');
+  GROUPS.forEach(([g, l]) => {
+    L.push(`${l[0].toUpperCase() + l.slice(1)}: ${dollars(m.groups[g])} a year`);
+    m.items.filter(x => x.g === g).forEach(x => L.push(`  ${x.n}: ${cash(x.y)}`));
+  });
+  L.push('', `Each extra hour: ${money(m.extraHour)}`, `Fixed a year: ${dollars(m.fixedY)}`);
+  if (m.bpb > 0) L.push(`Same balls at the range: ${dollars(m.rangeM)} a month`);
+  if (m.build > 0) L.push(`Build pays back vs the range in ${span(m.payRange)}, vs rounds in ${span(m.payRound)}`);
+  return L.join('\n');
+}
+
+/* ---------- events ---------- */
+const ins = $('#inputs');
+function onEdit(e) {
+  const t = e.target;
+  if (t.dataset.k) {
+    const [a, b] = t.dataset.k.split('.');
+    S[a][b] = t.value;
+  } else {
+    const li = t.closest('[data-list]');
+    if (!li || !t.dataset.f) return;
+    const item = listOf(li.dataset.list)[+li.dataset.i];
+    if (!item) return;
+    item[t.dataset.f] = t.value;
+    if (t.dataset.f === 'n') { const d = li.querySelector('[data-del]'); if (d) d.setAttribute('aria-label', 'Remove ' + (t.value || 'this line')); }
+  }
+  save();
+  $('#samplenote').hidden = true;
+  update();
+}
+ins.addEventListener('input', onEdit);
+ins.addEventListener('change', e => { if (e.target.tagName === 'SELECT') onEdit(e); });
+ins.addEventListener('click', e => {
+  const add = e.target.closest('[data-add]');
+  if (add) {
+    const name = add.dataset.add, list = listOf(name);
+    if (list.length >= MAXLIST) return;
+    list.push(NEW[name]());
+    save(); renderList(name); update();
+    const rows = document.querySelectorAll(`#l-${name} [data-list]`);
+    const f = rows[rows.length - 1] && rows[rows.length - 1].querySelector('input');
+    if (f) f.focus();
+    return;
+  }
+  const d = e.target.closest('[data-del]');
+  if (d) {
+    const li = d.closest('[data-list]'), name = li.dataset.list;
+    listOf(name).splice(+li.dataset.i, 1);
+    save(); renderList(name); update();
+  }
+});
+
+$('#share').onclick = () => TK.share(KEY, S);
+$('#copy').onclick = () => { if (last) TK.copy(asText(last), 'Results copied'); };
+$('#reset').onclick = () => {
+  if (!confirm('Put the example numbers back? This replaces everything you have typed.')) return;
+  S = clone(DEF);
+  try { localStorage.removeItem(KEY); } catch { /* private mode */ }
+  $('#samplenote').hidden = false;
+  renderAll();
+};
+
+renderAll();
+TK.takeShare(KEY).then(d => {
+  if (!d || typeof d !== 'object') return;
+  const incoming = clean(d);
+  let had = null;
+  try { had = localStorage.getItem(KEY); } catch { had = null; }
+  let old = null;
+  try { old = JSON.parse(had); } catch { old = null; }
+  if (old && JSON.stringify(clean(old)) !== JSON.stringify(incoming)
+      && !confirm('Open the shared numbers? They replace the ones saved on this device.')) return;
+  S = incoming; save();
+  $('#samplenote').hidden = true;
+  renderAll();
+  TK.toast('Loaded the shared version');
+}).catch(() => {});
+
+}
+  </script>
+</body>
+</html>
