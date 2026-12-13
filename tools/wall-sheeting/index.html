@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wall Sheeting Planner &amp; Cut List | yeahlolnice</title>
+  <meta name="description" content="Lay out plywood, plasterboard or corrugated metal sheets on a square, gable or skillion wall, around doors and windows. Stack or brick pattern, offcuts packed onto sheets, and a printable cut list." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <link rel="stylesheet" href="/tools/shared/theme.css?v=1" />
+  <script src="/tools/shared/theme.js?v=1"></script>
+  <style>
+    :root { --ply: #d8b67c; }
+    .wtabs { margin-bottom: 0; }
+    .wtabs #addwall { border-style: dashed; }
+    #wallsvg { width: 100%; height: auto; display: block; max-height: 62vh; }
+    .pc { cursor: pointer; }
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 11px; color: var(--muted); margin-top: 12px; }
+    .legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; background: var(--muted); }
+    #warn { margin-top: 12px; display: grid; gap: 6px; }
+    #warn div { border-left: 3px solid var(--accent2); background: var(--surface2); padding: 9px 12px; font-size: 12px; line-height: 1.6; }
+    #warn div.ok { border-left-color: var(--accent); }
+    .sample { font-size: 11px; color: var(--muted); margin-top: 10px; }
+    .mt { margin-top: 2px; }
+    .tool > .panel:last-child { position: static; }
+    .ops { display: grid; gap: 8px; grid-column: 1 / -1; }
+    .op { border: 1px solid var(--border); padding: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .op .nm { grid-column: 1 / -1; display: flex; gap: 8px; align-items: end; }
+    .op .nm .field { flex: 1; }
+    .op .field { grid-column: auto; }
+    .seg button svg { width: 30px; height: 18px; vertical-align: middle; margin-right: 6px; }
+    .seg button { display: inline-flex; align-items: center; }
+    .seg.ico button { flex: 1 1 auto; justify-content: center; }
+    .sheets { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px; }
+    .sh { background: var(--surface2); border: 1px solid var(--border); padding: 12px; }
+    .sh h4 { font-family: 'Syne', sans-serif; font-size: 16px; display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .sh h4 span { font-family: 'DM Mono', monospace; font-weight: 400; font-size: 11px; color: var(--muted); }
+    .sh svg { width: 100%; height: auto; display: block; }
+    .sh ul { list-style: none; margin-top: 8px; font-size: 12px; }
+    .sh li { padding: 4px 0; border-top: 1px solid var(--border); }
+    .wallh { font-family: 'Syne', sans-serif; font-size: 18px; margin: 22px 0 6px; }
+    .wallh:first-child { margin-top: 0; }
+    table.out td.id { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 15px; color: var(--text); white-space: nowrap; }
+    table.out tr.sel td { background: var(--surface2); color: var(--accent); }
+    .mini { width: 64px; height: 40px; display: block; }
+    .tick { width: 20px; height: 20px; accent-color: var(--accent); }
+    .buy b.big { font-family: 'Syne', sans-serif; font-size: 36px; color: var(--accent); }
+    .buy { display: grid; gap: 10px; font-size: 13px; line-height: 1.6; }
+    #allwalls { display: none; }
+    [data-m=metal] .nometal, body:not([data-m=metal]) .ismetal, [data-shape=rect] .gab, [data-shape=rect] .ski, [data-shape=gable] .ski, [data-shape=skillion] .gab { display: none !important; }
+    @media (max-width: 600px) {
+      table.stk thead { display: none; }
+      table.stk tr { display: grid; padding: 10px 0; border-bottom: 1px solid var(--border); }
+      table.stk td { display: flow-root; border: 0; padding: 3px 0 3px 7.5em; }
+      table.stk td::before { content: attr(data-l); float: left; width: 7em; margin-left: -7.5em; color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+      table.stk td:empty { display: none; }
+    }
+    @media print {
+      :root, html[data-theme="clear"] { --bg: #fff; --surface: #fff; --surface2: #fff; --text: #000; --muted: #444; --border: #bbb; --accent: #000; --accent2: #c0392b; }
+      body { background: #fff !important; color: #000; }
+      body::before, .topbar, .tool-head .desc, footer, #stage, #inputs, .act, .sample, .tick-col input { display: none !important; }
+      #allwalls { display: block; }
+      #allwalls svg { max-height: 90mm; width: 100%; }
+      #allwalls h3 { font-size: 14px; margin: 10px 0 4px; }
+      .stage { margin: 0; padding: 0; }
+      .panel { border: 0; padding: 8px 0; break-inside: auto; }
+      .sh, table.out tr { break-inside: avoid; }
+      .tool-head { padding: 0 0 10px; }
+      .tool-head h1 { font-size: 26px; }
+      table.out td::before { display: none; }
+      table.stk thead { display: table-header-group; }
+      table.stk tr { display: table-row; }
+      table.stk td { display: table-cell; padding: 6px 4px; border-bottom: 1px solid #bbb; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">build & yard</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>wall <span>sheeting</span></h1>
+    <p class="desc">Lay out <strong>plywood, plasterboard or corrugated sheets</strong> on a square, gable or skillion wall, around doors and windows. Pick a stack or brick pattern and get a sheet cutting plan and a cut list you can print and take to the saw.</p>
+  </section>
+
+  <main class="stage">
+    <section id="stage">
+      <div class="tabs wtabs" id="tabs"></div>
+      <div class="panel">
+        <svg id="wallsvg" role="img" aria-label="Wall sheet layout"></svg>
+        <div class="legend"><span><i style="background:var(--accent2)"></i>joint off framing</span><span><i style="background:repeating-linear-gradient(90deg,var(--muted) 0 4px,transparent 4px 8px)"></i>framing</span><span>tap a sheet to find it in the cut list</span></div>
+        <div id="warn"></div>
+        <p class="sample" id="samplenote">The walls loaded first are examples sized like a 6 m shed. Change them to your own measurements.</p>
+      </div>
+    </section>
+
+    <div class="tool mt" id="inputs">
+      <div class="panel" id="wallcard">
+        <h3>wall<span class="spacer"></span><button class="btn small" type="button" id="dupwall">duplicate</button><button class="btn small" type="button" id="delwall">delete</button></h3>
+        <div class="fields">
+          <div class="field"><label for="w_name">Name</label><input id="w_name" data-w="name" type="text"></div>
+          <div class="field"><span class="label">Shape</span>
+            <div class="seg ico">
+              <button type="button" data-segw="shape" data-v="rect"><svg viewBox="0 0 34 20"><rect x="3" y="4" width="28" height="14" fill="none" stroke="currentColor" stroke-width="2"/></svg>square</button>
+              <button type="button" data-segw="shape" data-v="gable"><svg viewBox="0 0 34 20"><path d="M3 18V8L17 2 31 8v10z" fill="none" stroke="currentColor" stroke-width="2"/></svg>gable</button>
+              <button type="button" data-segw="shape" data-v="skillion"><svg viewBox="0 0 34 20"><path d="M3 18V4L31 10v8z" fill="none" stroke="currentColor" stroke-width="2"/></svg>skillion</button>
+            </div></div>
+          <div class="field half"><label for="w_W">Width (mm)</label><input id="w_W" data-w="W" type="number" inputmode="numeric" min="1"></div>
+          <div class="field half"><label for="w_H" id="hlab">Wall height (mm)</label><input id="w_H" data-w="H" type="number" inputmode="numeric" min="1"></div>
+          <div class="field half gab"><label for="w_Pk">Peak height (mm)</label><input id="w_Pk" data-w="Pk" type="number" inputmode="numeric"></div>
+          <div class="field half gab"><label for="w_P">Peak from left (mm)</label><input id="w_P" data-w="P" type="number" inputmode="numeric" placeholder="centre"></div>
+          <div class="field half ski"><label for="w_H2">Right height (mm)</label><input id="w_H2" data-w="H2" type="number" inputmode="numeric"></div>
+          <div class="field sec"><span class="label">doors &amp; windows</span><div class="hint">Measured from the wall's left edge and the floor.</div></div>
+          <div class="ops" id="ops"></div>
+          <div class="field"><div class="row">
+            <button class="btn" type="button" data-addop="win">+ window</button>
+            <button class="btn" type="button" data-addop="door">+ door</button>
+            <button class="btn" type="button" data-addop="roller">+ roller door</button>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>sheets &amp; setting out<span class="spacer"></span><button class="btn small" type="button" id="undo">undo</button></h3>
+        <div class="fields">
+          <div class="field"><span class="label">Material</span>
+            <div class="seg">
+              <button type="button" data-seg="mat" data-v="ply">plywood</button>
+              <button type="button" data-seg="mat" data-v="plaster">plasterboard</button>
+              <button type="button" data-seg="mat" data-v="metal">corrugated</button>
+              <button type="button" data-seg="mat" data-v="other">other</button>
+            </div></div>
+          <div class="field nometal"><label for="preset">Common sizes</label><select id="preset"></select></div>
+          <div class="field half nometal"><label for="s_L">Sheet length (mm)</label><input id="s_L" data-s="L" type="number" inputmode="numeric"></div>
+          <div class="field half nometal"><label for="s_B">Sheet width (mm)</label><input id="s_B" data-s="B" type="number" inputmode="numeric"></div>
+          <div class="field nometal"><span class="label">Sheet direction</span>
+            <div class="seg ico">
+              <button type="button" data-seg="orient" data-v="h"><svg viewBox="0 0 34 20"><rect x="2" y="3" width="30" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="2" y="10" width="30" height="7" fill="none" stroke="currentColor" stroke-width="2"/></svg>laid flat</button>
+              <button type="button" data-seg="orient" data-v="v"><svg viewBox="0 0 34 20"><rect x="4" y="2" width="9" height="16" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="2" width="9" height="16" fill="none" stroke="currentColor" stroke-width="2"/><rect x="22" y="2" width="9" height="16" fill="none" stroke="currentColor" stroke-width="2"/></svg>standing up</button>
+            </div></div>
+          <div class="field nometal"><span class="label">Pattern</span>
+            <div class="seg ico">
+              <button type="button" data-seg="pat" data-v="stack"><svg viewBox="0 0 34 20"><path d="M2 2h30v16H2zM2 10h30M17 2v16" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>stack</button>
+              <button type="button" data-seg="pat" data-v="half"><svg viewBox="0 0 34 20"><path d="M2 2h30v16H2zM2 10h30M17 2v8M9 10v8M25 10v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>brick ½</button>
+              <button type="button" data-seg="pat" data-v="third"><svg viewBox="0 0 34 20"><path d="M2 2h30v16H2zM2 10h30M22 2v8M12 10v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>step ⅓</button>
+              <button type="button" data-seg="pat" data-v="quarter"><svg viewBox="0 0 34 20"><path d="M2 2h30v16H2zM2 10h30M26 2v8M18 10v8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>step ¼</button>
+            </div></div>
+          <div class="field half nometal"><label for="s_gap">Gap between sheets (mm)</label><input id="s_gap" data-s="gap" type="number" inputmode="decimal" min="0"></div>
+          <div class="field half nometal"><label for="s_kerf">Saw kerf (mm)</label><input id="s_kerf" data-s="kerf" type="number" inputmode="decimal" min="0"></div>
+          <div class="field half nometal"><label for="s_spare">Spare sheets (%)</label><input id="s_spare" data-s="spare" type="number" inputmode="numeric" min="0"></div>
+          <div class="field half nometal"><label class="check"><input type="checkbox" id="s_rot" data-s="rot"> offcuts may be turned 90°</label><div class="hint">Leave off for ply with a grain to match.</div></div>
+
+          <div class="field ismetal"><span class="label">Sheet direction</span>
+            <div class="seg"><button type="button" data-seg="mOrient" data-v="v">vertical (usual)</button><button type="button" data-seg="mOrient" data-v="h">horizontal</button></div></div>
+          <div class="field half ismetal"><label for="s_cover">Cover width (mm)</label><input id="s_cover" data-s="cover" type="number" inputmode="numeric"></div>
+          <div class="field half ismetal"><label for="s_mLen">Stock length (mm)</label><input id="s_mLen" data-s="mLen" type="number" inputmode="numeric" placeholder="cut to length"></div>
+          <div class="field half ismetal"><label for="s_lap">End lap (mm)</label><input id="s_lap" data-s="lap" type="number" inputmode="numeric"></div>
+          <div class="field half ismetal"><label for="s_kerf2">Saw kerf (mm)</label><input id="s_kerf2" data-s="kerf" type="number" inputmode="decimal"></div>
+          <div class="field ismetal"><div class="hint">Leave stock length blank to order every sheet cut to length. Cover width is what each sheet adds once side-lapped (762 mm is typical for corrugated).</div></div>
+
+          <div class="field sec"><span class="label">framing &amp; start</span></div>
+          <div class="field half"><label for="s_clear">Gap off the slab (mm)</label><input id="s_clear" data-s="clear" type="number" inputmode="numeric" min="0"></div>
+          <div class="field half"><label for="s_fdir">Framing runs</label><select id="s_fdir" data-s="fdir"><option value="h">horizontal (girts, noggins)</option><option value="v">vertical (studs, posts)</option></select></div>
+          <div class="field"><label for="s_frame">Framing positions (mm)</label><input id="s_frame" data-s="frame" type="text" placeholder="e.g. 600, or 100, 1200, 2350"><div class="hint">One number is a spacing from 0; a list gives exact positions. Joints that miss framing turn pink. Wall ends and the slab count as framing.</div></div>
+          <div class="field half"><label for="w_su" id="sulab">Trim first sheet by (mm)</label><input id="w_su" data-w="su" type="number" inputmode="numeric" min="0"></div>
+          <div class="field half"><label for="w_sv" id="svlab">Trim first row by (mm)</label><input id="w_sv" data-w="sv" type="number" inputmode="numeric" min="0"></div>
+          <div class="field"><div class="row"><button class="btn accent" type="button" id="auto">auto-arrange this wall</button><button class="btn" type="button" id="autoall">auto-arrange all</button></div><div class="hint" id="autonote"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack mt" id="res">
+      <div class="panel">
+        <h3>shopping list</h3>
+        <div class="tiles" id="figs"></div>
+        <div class="buy" id="buy"></div>
+        <div class="row act" style="margin-top:16px">
+          <button class="btn accent" type="button" id="print">print cut list</button>
+          <button class="btn" type="button" id="pdf">save pdf</button>
+          <button class="btn" type="button" id="copy">copy as text</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 id="planh">sheet cutting plan</h3>
+        <p class="notes" id="plansub" style="margin:-6px 0 14px"></p>
+        <div class="sheets" id="sheets"></div>
+      </div>
+      <div class="panel">
+        <h3>cut list</h3>
+        <p class="notes" style="margin:-6px 0 14px">Sizes are as installed: width across, height up. Angled tops give the height at each mark, measured along the bottom edge from the left; join the marks with a straight line.</p>
+        <div id="allwalls"></div>
+        <div id="cuts"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=1"></script>
+  <script>
+    new MutationObserver(()=>{for(const c of document.querySelectorAll('table.stk td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document.body,{childList:true,subtree:true});
+  </script>
+  <script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const R=v=>Math.round(v);
+const mod=(a,n)=>((a%n)+n)%n;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+
+const MATS={
+ ply:{n:'Plywood',sizes:[[2400,1200],[2700,1200],[1800,1200],[2400,900]],col:'#d8b67c'},
+ plaster:{n:'Plasterboard',sizes:[[2400,1200],[2700,1200],[3000,1200],[3600,1200],[4200,1200],[4800,1200],[6000,1200],[3600,1350],[4800,1350],[6000,1350]],col:'#efede6'},
+ metal:{n:'Corrugated metal',col:'#a7aea8'},
+ other:{n:'Sheet',sizes:[[2400,1200],[2440,1220],[2700,1200],[3000,1200]],col:'#cdb796'}
+};
+const OPS={win:{n:'Window',w:900,h:600,y:1500},door:{n:'Door',w:820,h:2040,y:0},roller:{n:'Roller door',w:2400,h:2100,y:0}};
+const DEF={mat:'ply',L:2400,B:1200,orient:'h',pat:'half',gap:2,kerf:3,rot:false,clear:0,spare:10,frame:'',fdir:'h',cover:762,mLen:'',lap:150,mOrient:'v',cur:0,
+ walls:[
+  {name:'Back wall',shape:'gable',W:6000,H:2400,H2:2400,Pk:3000,P:'',su:0,sv:0,open:[]},
+  {name:'Side wall',shape:'rect',W:6000,H:2400,H2:2400,Pk:3000,P:'',su:0,sv:0,open:[{n:'Window 1',x:1250,y:1500,w:900,h:600},{n:'Window 2',x:3850,y:1500,w:900,h:600}]},
+  {name:'Front wall',shape:'gable',W:6000,H:2400,H2:2400,Pk:3000,P:'',su:0,sv:0,open:[{n:'Roller door',x:600,y:0,w:2400,h:2100}]}
+ ]};
+const KEY='wallsheet.v1';
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+const fresh=!S;
+S=Object.assign(JSON.parse(JSON.stringify(DEF)),S||{});
+if(!S.walls.length)S.walls=JSON.parse(JSON.stringify(DEF.walls));
+if(!fresh)$('#samplenote').hidden=true;
+let hist=[],prev=JSON.stringify(S),sel=null,timer=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const commit=()=>{const now=JSON.stringify(S);if(now!==prev){hist.push(prev);if(hist.length>80)hist.shift();prev=now;save()}};
+const later=()=>{clearTimeout(timer);timer=setTimeout(commit,500)};
+const W=()=>S.walls[clamp(S.cur,0,S.walls.length-1)];
+
+/* ---------- wall geometry ---------- */
+const peakX=w=>{const p=parseFloat(w.P);return isFinite(p)?clamp(p,1,w.W-1):w.W/2};
+function topFn(w){
+ if(w.shape==='rect')return()=>w.H;
+ if(w.shape==='skillion')return x=>w.H+(w.H2-w.H)*x/w.W;
+ const P=peakX(w);return x=>x<=P?w.H+(w.Pk-w.H)*x/P:w.Pk+(w.H-w.Pk)*(x-P)/(w.W-P);
+}
+const brk=w=>w.shape==='gable'?[0,peakX(w),w.W]:[0,w.W];
+const wMax=w=>w.shape==='gable'?Math.max(w.H,w.Pk):w.shape==='skillion'?Math.max(w.H,w.H2):w.H;
+const wPoly=w=>{const t=topFn(w);return[[0,0],...brk(w).map(x=>[x,t(x)]),[w.W,0]]};
+function wArea(w){const p=wPoly(w);let a=0;for(let i=0;i<p.length;i++){const[x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];a+=x1*y2-x2*y1}return Math.abs(a/2)-S.clear*w.W-w.open.reduce((s,o)=>s+o.w*o.h,0)}
+
+/* region of rectangle that lies inside the wall: flat bottom, straight sides, top follows the roofline */
+function prof(x0,x1,y0,y1,w){
+ const t=topFn(w),xs=new Set([x0,x1]),bp=brk(w);
+ bp.forEach(b=>{if(b>x0&&b<x1)xs.add(b)});
+ for(let i=0;i<bp.length-1;i++){const a=bp[i],b=bp[i+1],ta=t(a),tb=t(b);if(Math.abs(tb-ta)<1e-9)continue;
+  for(const yy of[y0,y1]){const x=a+(yy-ta)*(b-a)/(tb-ta);if(x>x0&&x<x1)xs.add(x)}}
+ let pts=[...xs].sort((a,b)=>a-b).map(x=>[x,Math.max(0,Math.min(y1,t(x))-y0)]);
+ let s=pts.findIndex(p=>p[1]>0.5);if(s<0)return null;
+ let e=pts.length-1;while(pts[e][1]<=0.5)e--;
+ if(s>0)s--;if(e<pts.length-1)e++;
+ pts=pts.slice(s,e+1);
+ const px0=pts[0][0],px1=pts[pts.length-1][0];if(px1-px0<1)return null;
+ let H=Math.max(...pts.map(p=>p[1]));if(H<1)return null;
+ const lo=Math.min(...pts.map(p=>p[1]));if(H-lo<3){pts=[[px0,H],[px1,H]]}
+ const out=[pts[0]];
+ for(let i=1;i<pts.length-1;i++){const[a,b,c]=[out[out.length-1],pts[i],pts[i+1]];
+  if(Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))>1)out.push(b)}
+ out.push(pts[pts.length-1]);
+ return{x0:px0,x1:px1,y0,H,pts:out.map(([x,h])=>[x-px0,h]),rect:out.every(p=>Math.abs(p[1]-H)<0.5)};
+}
+function regions(x0,x1,y0,y1,w){
+ const todo=[[x0,x1,y0,y1]],out=[];let guard=0;
+ while(todo.length&&guard++<400){
+  const r=todo.pop(),p=prof(...r,w);if(!p)continue;
+  const top=p.y0+p.H;let split=false;
+  for(const o of w.open){
+   const ox0=o.x,ox1=o.x+o.w,oy0=o.y,oy1=o.y+o.h;
+   if(ox1<=p.x0+.5||ox0>=p.x1-.5||oy1<=p.y0+.5||oy0>=top-.5)continue;
+   if(oy0<=p.y0+.5&&oy1>=top-.5){if(ox0>p.x0+.5)todo.push([p.x0,ox0,r[2],r[3]]);if(ox1<p.x1-.5)todo.push([ox1,p.x1,r[2],r[3]]);split=true;break}
+   if(ox0<=p.x0+.5&&ox1>=p.x1-.5){if(oy0>p.y0+.5)todo.push([p.x0,p.x1,p.y0,oy0]);if(oy1<top-.5)todo.push([p.x0,p.x1,oy1,r[3]]);split=true;break}
+  }
+  if(split)continue;
+  p.cuts=[];
+  for(const o of w.open){
+   const cx0=Math.max(o.x,p.x0),cx1=Math.min(o.x+o.w,p.x1),cy0=Math.max(o.y,p.y0),cy1=Math.min(o.y+o.h,top);
+   if(cx1-cx0>.5&&cy1-cy0>.5)p.cuts.push({n:o.n,x:cx0-p.x0,y:cy0-p.y0,w:cx1-cx0,h:cy1-cy0,notch:cx0<=p.x0+.5||cx1>=p.x1-.5||cy0<=p.y0+.5||cy1>=top-.5});
+  }
+  out.push(p);
+ }
+ return out.sort((a,b)=>a.x0-b.x0||a.y0-b.y0);
+}
+function letter(i){let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
+function framing(w){
+ const txt=String(S.frame||'').trim();if(!txt)return null;
+ const ns=txt.split(/[,\s]+/).map(parseFloat).filter(isFinite);if(!ns.length)return null;
+ const lim=S.fdir==='v'?w.W:wMax(w);let pos=[];
+ if(ns.length===1&&ns[0]>0){for(let p=0;p<=lim+.5;p+=ns[0])pos.push(p)}else pos=ns.slice();
+ pos.push(0,lim);if(S.fdir==='h')pos.push(S.clear);
+ return[...new Set(pos.map(R))].sort((a,b)=>a-b);
+}
+const metal=()=>S.mat==='metal';
+function dims(){
+ const m=metal(),mLen=num(S.mLen);
+ return{m,orient:m?S.mOrient:S.orient,Ls:m?(mLen>0?mLen:1e7):num(S.L)||2400,Hs:m?num(S.cover)||762:num(S.B)||1200,
+  gu:m?(mLen>0?-num(S.lap):0):num(S.gap),gv:m?0:num(S.gap),frac:m?0:{stack:0,half:.5,third:1/3,quarter:.25}[S.pat]||0,cut:m&&!(mLen>0)};
+}
+
+/* ---------- lay sheets on one wall ---------- */
+function layoutWall(w,wi,su=w.su,sv=w.sv){
+ const D=dims(),h=D.orient==='h',Y0=S.clear,Ym=wMax(w);
+ const U=h?[0,w.W]:[Y0,Ym],V=h?[Y0,Ym]:[0,w.W];
+ let step=D.frac*D.Ls;const fp=framing(w);
+ const endDir=h?'v':'h';
+ if(step>0&&fp&&S.fdir===endDir){const txt=String(S.frame).trim().split(/[,\s]+/);const sp=txt.length===1?num(txt[0]):0;if(sp>0)step=Math.max(1,Math.round(step/sp))*sp}
+ const pu=D.Ls+D.gu,pv=D.Hs+D.gv,pieces=[],joints=[];let ci=0;
+ if(!(w.W>0&&Ym>Y0&&pu>10&&pv>10))return{w,wi,pieces,joints,bad:[],fp};
+ for(let c=0;c<500;c++){
+  const v0=V[0]-num(sv)+c*pv;if(v0>=V[1]-.5)break;const v1=v0+D.Hs;
+  const cv0=Math.max(v0,V[0]),cv1=Math.min(v1,V[1]);if(cv1-cv0<.5)continue;
+  const off=mod(num(su)+c*step,pu);let seq=0,any=false;
+  for(let u0=U[0]-off,k=0;u0<U[1]-.5&&k<500;u0+=pu,k++){
+   const u1=u0+D.Ls,cu0=Math.max(u0,U[0]),cu1=Math.min(u1,U[1]);if(cu1-cu0<.5)continue;
+   const rg=h?regions(cu0,cu1,cv0,cv1,w):regions(cv0,cv1,cu0,cu1,w);
+   rg.sort((a,b)=>h?(a.x0-b.x0||a.y0-b.y0):(a.y0-b.y0||a.x0-b.x0));
+   for(const p of rg){any=true;p.course=ci;p.seq=++seq;pieces.push(p)}
+   if(u1<U[1]-.5)joints.push({vert:h,pos:u1+D.gu/2,a:cv0,b:cv1});
+  }
+  if(any){pieces.filter(p=>p.course===ci).forEach(p=>{p.label=(S.walls.length>1?(wi+1)+'-':'')+letter(ci)+p.seq});ci++}
+  if(v1<V[1]-.5)joints.push({vert:!h,pos:v1+D.gv/2,a:U[0],b:U[1]});
+ }
+ pieces.forEach(p=>{p.w=p.x1-p.x0;p.wall=wi;p.a=h?p.w:p.H;p.b=h?p.H:p.w;
+  p.area=p.pts.reduce((s,pt,i,arr)=>i?s+(pt[0]-arr[i-1][0])*(pt[1]+arr[i-1][1])/2:0,0)-p.cuts.reduce((s,c)=>s+c.w*c.h,0)});
+ // joints that miss framing
+ const bad=[];const t=topFn(w);
+ if(fp&&!D.m){const fv=S.fdir==='v';
+  for(const j of joints){if(j.vert!==fv)continue;
+   let a=j.a,b=j.b;
+   if(j.vert){b=Math.min(b,t(j.pos));if(j.pos<=.5||j.pos>=w.W-.5)continue}
+   else{const xs=[];for(let x=a;x<=b;x+=Math.max(10,(b-a)/60))if(t(x)>j.pos+1)xs.push(x);if(!xs.length)continue;a=xs[0];b=xs[xs.length-1]}
+   if(b-a<5)continue;
+   const inOpen=w.open.some(o=>j.vert?(j.pos>=o.x&&j.pos<=o.x+o.w&&a>=o.y-1&&b<=o.y+o.h+1):(j.pos>=o.y&&j.pos<=o.y+o.h&&a>=o.x-1&&b<=o.x+o.w+1));
+   if(inOpen)continue;
+   const miss=Math.min(...fp.map(f=>Math.abs(f-j.pos)));
+   if(miss>20)bad.push({...j,a,b,miss});
+  }}
+ return{w,wi,pieces,joints,bad,fp};
+}
+
+/* ---------- pack pieces onto stock sheets (guillotine) ---------- */
+function pack(items,L,B,kerf,rot){
+ const bins=[];
+ const list=[...items].sort((p,q)=>(q.b-p.b)||(q.a-p.a));
+ for(const it of list){
+  let best=null;
+  bins.forEach((bin,bi)=>bin.free.forEach((f,fi)=>{for(const r of rot?[false,true]:[false]){
+   const a=r?it.b:it.a,b=r?it.a:it.b;
+   if(a<=f.w+.01&&b<=f.h+.01){const sc=Math.min(f.w-a,f.h-b);if(!best||sc<best.sc)best={bi,fi,a,b,r,sc}}}}));
+  if(!best){const r=!(it.a<=L+.01&&it.b<=B+.01);bins.push({free:[{x:0,y:0,w:L,h:B}],parts:[]});best={bi:bins.length-1,fi:0,a:r?it.b:it.a,b:r?it.a:it.b,r}}
+  const bin=bins[best.bi],f=bin.free.splice(best.fi,1)[0];
+  bin.parts.push({p:it,x:f.x,y:f.y,a:best.a,b:best.b,r:best.r});it.bin=best.bi;
+  const rw=f.w-best.a-kerf,th=f.h-best.b-kerf;
+  if(rw>th){if(rw>1)bin.free.push({x:f.x+best.a+kerf,y:f.y,w:rw,h:f.h});if(th>1)bin.free.push({x:f.x,y:f.y+best.b+kerf,w:best.a,h:th})}
+  else{if(th>1)bin.free.push({x:f.x,y:f.y+best.b+kerf,w:f.w,h:th});if(rw>1)bin.free.push({x:f.x+best.a+kerf,y:f.y,w:rw,h:best.b})}
+ }
+ bins.forEach(b=>b.parts.sort((p,q)=>q.a*q.b-p.a*p.b));
+ return bins;
+}
+
+function compute(){
+ const D=dims();
+ const walls=S.walls.map((w,i)=>layoutWall(w,i));
+ const all=walls.flatMap(x=>x.pieces);
+ let bins=[],order=[];
+ if(D.cut){
+  const g={};all.forEach(p=>{const L=Math.ceil(p.a),rip=p.b<D.Hs-1?Math.round(p.b):0,k=L+'|'+rip;(g[k]=g[k]||{L,rip,ids:[]}).ids.push(p.label);p.bin=null});
+  order=Object.values(g).sort((a,b)=>b.L-a.L||a.rip-b.rip);
+ }else bins=pack(all,D.Ls,D.Hs,num(S.kerf),!D.m&&!!S.rot);
+ bins.forEach((b,i)=>b.parts.forEach(pt=>pt.p.sheet=i+1));
+ const net=S.walls.reduce((s,w)=>s+Math.max(0,wArea(w)),0);
+ const used=all.reduce((s,p)=>s+p.area,0);
+ return{D,walls,all,bins,order,net,used};
+}
+
+/* ---------- drawing helpers ---------- */
+const piecePoly=p=>[[0,0],...p.pts,[p.w,0]];
+const fmt=v=>R(v).toLocaleString('en-AU');
+function marks(p,sep=' · '){
+ if(p.rect)return'Square cut';
+ return'Angled top — heights from left: '+p.pts.map(([x,h])=>R(x)+': '+R(h)).join(sep);
+}
+function cutsTxt(p){return p.cuts.map(c=>`${c.notch?'Notch':'Hole'} for ${c.n}: ${R(c.w)} × ${R(c.h)}, ${R(c.x)} from left, ${R(c.y)} up`)}
+function matCol(){return MATS[S.mat].col}
+
+function drawWall(WRx,str){
+ const id=str?'p'+WRx.wi:'m',w=WRx.w,Ym=wMax(w),big=Math.max(w.W,Ym),fs=big/26,pad=fs*2.6,sw=big/700;
+ const Y=y=>Ym-y;const P=pts=>pts.map(([x,y])=>`${(+x).toFixed(1)},${Y(y).toFixed(1)}`).join(' ');
+ const vb=`${-pad*1.6} ${-pad} ${w.W+pad*2.6} ${Ym+pad*2.4}`;
+ const D=dims(),rib=D.orient==='v'?'':' patternTransform="rotate(90)"';
+ let s=`<defs><pattern id="corr${id}" width="76" height="76" patternUnits="userSpaceOnUse"${rib}><rect width="76" height="76" fill="${MATS.metal.col}"/><rect width="34" height="76" fill="#bfc5bf"/></pattern>
+ <clipPath id="wc${id}"><polygon points="${P(wPoly(w))}"/></clipPath></defs>`;
+ s+=`<polygon points="${P(wPoly(w))}" fill="var(--surface2)" stroke="var(--text)" stroke-width="${sw*2}"/>`;
+ const fill=D.m?`url(#corr${id})`:matCol();
+ for(const p of WRx.pieces){
+  const pts=piecePoly(p).map(([x,y])=>[p.x0+x,p.y0+y]);
+  const on=sel===p.label;
+  s+=`<g class="pc" data-id="${esc(p.label)}"><polygon points="${P(pts)}" fill="${fill}" stroke="${on?'var(--accent2)':'#3b3a33'}" stroke-width="${on?sw*6:sw*1.6}"/>`;
+  for(const c of p.cuts)s+=`<rect x="${p.x0+c.x}" y="${Y(p.y0+c.y+c.h)}" width="${c.w}" height="${c.h}" fill="var(--surface2)"/>`;
+  const cx=p.x0+p.w/2,cy=p.y0+Math.min(p.H,Math.max(...p.pts.map(q=>q[1])))*0.42,f=Math.min(fs,p.w/2.6,p.H/1.4);
+  if(f>fs*.3)s+=`<text x="${cx}" y="${Y(cy)}" font-size="${f}" text-anchor="middle" dominant-baseline="middle" font-family="Syne,sans-serif" font-weight="700" fill="#1b211d">${esc(p.label)}</text>`;
+  s+='</g>';
+ }
+ if(WRx.fp)s+=`<g clip-path="url(#wc${id})" stroke="var(--muted)" stroke-width="${sw*2}" stroke-dasharray="${fs/3} ${fs/4}">`+WRx.fp.map(f=>S.fdir==='v'?`<line x1="${f}" x2="${f}" y1="${Y(0)}" y2="${Y(Ym)}"/>`:`<line x1="0" x2="${w.W}" y1="${Y(f)}" y2="${Y(f)}"/>`).join('')+'</g>';
+ s+=WRx.bad.map(j=>j.vert?`<line x1="${j.pos}" x2="${j.pos}" y1="${Y(j.a)}" y2="${Y(j.b)}" stroke="var(--accent2)" stroke-width="${sw*7}"/>`:`<line x1="${j.a}" x2="${j.b}" y1="${Y(j.pos)}" y2="${Y(j.pos)}" stroke="var(--accent2)" stroke-width="${sw*7}"/>`).join('');
+ for(const o of w.open)s+=`<rect x="${o.x}" y="${Y(o.y+o.h)}" width="${o.w}" height="${o.h}" fill="none" stroke="var(--text)" stroke-width="${sw*2}" stroke-dasharray="${fs/2} ${fs/3}"/><text x="${o.x+o.w/2}" y="${Y(o.y+o.h/2)}" font-size="${Math.min(fs*.8,o.w/5)}" text-anchor="middle" dominant-baseline="middle" fill="var(--muted)">${esc(o.n)}</text>`;
+ // dimensions
+ const tx=(x,y,t,rot)=>`<text x="${x}" y="${y}" font-size="${fs*.85}" text-anchor="middle" dominant-baseline="middle" fill="var(--muted)"${rot?` transform="rotate(-90 ${x} ${y})"`:''}>${t}</text>`;
+ s+=tx(w.W/2,Y(0)+pad*.9,fmt(w.W));
+ s+=tx(-pad*.8,Y(w.H/2),fmt(w.H),1);
+ if(w.shape==='gable')s+=tx(peakX(w),Y(w.Pk)-pad*.55,fmt(w.Pk)+' peak');
+ if(w.shape==='skillion')s+=tx(w.W+pad*.8,Y(w.H2/2),fmt(w.H2),1);
+ if(str)return`<svg viewBox="${vb}">${s}</svg>`;
+ const svg=$('#wallsvg');svg.setAttribute('viewBox',vb);svg.innerHTML=s;
+}
+function drawSheet(bin,L,B){
+ const D=dims(),sw=L/500;
+ let s=`<svg viewBox="${-sw*2} ${-sw*2} ${L+sw*4} ${B+sw*4}"><rect width="${L}" height="${B}" fill="var(--surface2)" stroke="var(--text)" stroke-width="${sw*2}"/>`;
+ for(const pt of bin.parts){const p=pt.p;
+  const map=([px,py])=>{const[ru,cv]=D.orient==='h'?[px,py]:[py,px];return pt.r?[pt.x+cv,pt.y+ru]:[pt.x+ru,pt.y+cv]};
+  const poly=piecePoly(p).map(map).map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ');
+  const on=sel===p.label;
+  s+=`<g class="pc" data-id="${esc(p.label)}" style="cursor:pointer"><rect x="${pt.x}" y="${pt.y}" width="${pt.a}" height="${pt.b}" fill="none" stroke="var(--line)" stroke-width="${sw}"/><polygon points="${poly}" fill="${D.m?MATS.metal.col:matCol()}" stroke="${on?'var(--accent2)':'#3b3a33'}" stroke-width="${on?sw*5:sw*1.5}"/>`;
+  for(const c of p.cuts){const q=[[c.x,c.y],[c.x+c.w,c.y],[c.x+c.w,c.y+c.h],[c.x,c.y+c.h]].map(map);s+=`<polygon points="${q.map(v=>v.join(',')).join(' ')}" fill="var(--surface2)"/>`}
+  const f=Math.min(B/6,pt.a/3,pt.b/1.6);
+  if(f>B/30)s+=`<text x="${pt.x+pt.a/2}" y="${pt.y+pt.b/2}" font-size="${f}" text-anchor="middle" dominant-baseline="middle" font-family="Syne,sans-serif" font-weight="700" fill="#1b211d">${esc(p.label)}</text>`;
+  s+='</g>';
+ }
+ return s+'</svg>';
+}
+function mini(p){
+ const s=Math.min(60/p.w,36/p.H),pts=piecePoly(p).map(([x,y])=>`${(2+x*s).toFixed(1)},${(38-y*s).toFixed(1)}`).join(' ');
+ return`<svg class="mini" viewBox="0 0 64 40"><polygon points="${pts}" fill="${metal()?MATS.metal.col:matCol()}" stroke="#3b3a33" stroke-width="1"/>${p.cuts.map(c=>`<rect x="${2+c.x*s}" y="${38-(c.y+c.h)*s}" width="${c.w*s}" height="${c.h*s}" fill="var(--surface)"/>`).join('')}</svg>`;
+}
+
+/* ---------- render ---------- */
+let RES=null;
+function render(){
+ RES=compute();const D=RES.D,cur=RES.walls[S.cur];
+ document.body.dataset.m=S.mat;
+ $('#tabs').innerHTML=S.walls.map((w,i)=>`<button type="button" class="${i===S.cur?'on':''}" data-wall="${i}">${esc(w.name||'Wall '+(i+1))}</button>`).join('')+'<button type="button" id="addwall">+ add wall</button>';
+ drawWall(cur);
+ // warnings
+ const warn=[];
+ if(cur.bad.length)warn.push(`${cur.bad.length} joint${cur.bad.length>1?'s':''} on this wall miss${cur.bad.length>1?'':'es'} the framing. Try Auto-arrange, change the trim, or add noggins where they're marked red.`);
+ const sl=cur.pieces.filter(p=>Math.min(p.w,p.H)<100&&!(p.pts[0][1]<1||p.pts[p.pts.length-1][1]<1));
+ if(sl.length)warn.push(`Thin strips under 100 mm: ${sl.map(p=>p.label).join(', ')}. Shifting the start usually gets rid of them.`);
+ if(!cur.pieces.length)warn.push('Nothing to sheet — check the wall sizes.');
+ if(S.frame&&!warn.length&&!D.m)warn.push('<span>Every joint on this wall lands on framing.</span>');
+ $('#warn').innerHTML=warn.map(t=>`<div class="${t.startsWith('<span')?'ok':''}">${t}</div>`).join('');$('#allwalls').innerHTML=RES.walls.map(x=>`<h3>${esc(x.w.name||'Wall')}</h3>`+drawWall(x,true)).join('');
+ // header figures + buy
+ const spare=D.cut?0:Math.ceil(RES.bins.length*num(S.spare)/100);
+ const n=D.cut?RES.all.length:RES.bins.length;
+ const stockA=D.cut?RES.all.reduce((s,p)=>s+Math.ceil(p.a)*D.Hs,0):n*D.Ls*D.Hs;
+ const waste=stockA?Math.max(0,1-RES.used/stockA):0;
+ const lm=D.cut?RES.all.reduce((s,p)=>s+Math.ceil(p.a),0)/1000:0;
+ $('#figs').innerHTML=[['sheets to buy',n+spare,'',spare?`${n} + ${spare} spare`:''],['pieces',RES.all.length,'',''],['to cover',(RES.net/1e6).toFixed(1),'m²',''],['offcut',R(waste*100),'%','']].map(([l,v,u,sub],i)=>`<div class="tile${i?' alt':''}"><div class="label">${l}</div><div class="v">${v}${u?`<small>${u}</small>`:''}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`).join('');
+ const desc=D.m?`${MATS.metal.n}, ${fmt(D.Hs)} cover, ${S.mOrient==='v'?'vertical':'horizontal'}`:`${MATS[S.mat].n} ${fmt(D.Ls)} × ${fmt(D.Hs)}, ${S.orient==='h'?'laid flat':'standing up'}, ${$(`[data-seg=pat][data-v=${S.pat}]`).textContent.trim()}`;
+ if(D.cut){
+  $('#buy').innerHTML=`<div><b class="big">${n}</b> sheets cut to length</div><div>${esc(desc)} · ${lm.toFixed(1)} lineal m</div>
+  <div class="scroll" style="width:100%"><table class="out"><thead><tr><th>Qty</th><th>Length</th><th>Width</th><th>Pieces</th></tr></thead><tbody>${RES.order.map(o=>`<tr><td><b>${o.ids.length}</b></td><td>${fmt(o.L)} mm</td><td>${o.rip?'rip to '+fmt(o.rip):'full'}</td><td>${esc(o.ids.join(', '))}</td></tr>`).join('')}</tbody></table></div>`;
+ }else $('#buy').innerHTML=`<div>${esc(desc)}<br>${n} needed${spare?` + ${spare} spare (${num(S.spare)}%)`:''} · offcut ${R(waste*100)}%</div>`;
+ // sheets
+ $('#planh').textContent=D.cut?'Sheet order':'Sheet cutting plan';
+ $('#plansub').textContent=D.cut?'Every sheet is ordered to its own length; rake cuts and notches are marked in the cut list.':'Each sheet shows which pieces to cut from it. Cut the biggest piece first.';
+ $('#sheets').innerHTML=D.cut?'':RES.bins.map((b,i)=>`<div class="sh"><h4>Sheet ${i+1}<span>${b.parts.length} piece${b.parts.length>1?'s':''}</span></h4>${drawSheet(b,D.Ls,D.Hs)}<ul>${b.parts.map(pt=>`<li><b>${esc(pt.p.label)}</b> ${fmt(pt.p.w)} × ${fmt(pt.p.H)}${pt.p.rect?'':' angled'}${pt.p.cuts.length?' + cut-out':''}</li>`).join('')}</ul></div>`).join('');
+ // cut list
+ $('#cuts').innerHTML=RES.walls.map(WR=>`<h4 class="wallh">${esc(WR.w.name||'Wall')}</h4>${WR.pieces.length?`<table class="out stk"><thead><tr><th>Done</th><th>Piece</th><th>Shape</th><th>Size (w × h)</th><th>Cutting notes</th><th>Goes at</th><th>${D.cut?'Order':'From'}</th></tr></thead><tbody>${WR.pieces.map(p=>`<tr data-id="${esc(p.label)}" class="${sel===p.label?'sel':''}"><td><input class="tick" type="checkbox" aria-label="Cut ${esc(p.label)}"></td><td class="id">${esc(p.label)}</td><td>${mini(p)}</td><td>${fmt(p.w)} × ${fmt(p.H)}</td><td>${[marks(p),...cutsTxt(p)].map(esc).join('<br>')}</td><td>${fmt(p.x0)} from left, ${fmt(p.y0)} up</td><td>${D.cut?fmt(Math.ceil(p.a))+' long':'Sheet '+p.sheet}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No pieces.</p>'}`).join('');
+ // labels
+ const h=D.orient==='h';
+ $('#sulab').textContent=D.cut?'Trim (not used)':h?'Trim first sheet in row by (mm)':'Trim bottom sheet by (mm)';
+ $('#svlab').textContent=h?'Trim bottom row by (mm)':'Trim first column by (mm)';
+}
+function fillForm(){
+ const w=W();document.body.dataset.shape=w.shape;
+ $$('[data-s]').forEach(el=>{const v=S[el.dataset.s];if(el.type==='checkbox')el.checked=!!v;else if(document.activeElement!==el)el.value=v??''});
+ $$('[data-w]').forEach(el=>{if(document.activeElement!==el)el.value=w[el.dataset.w]??''});
+ $$('[data-seg]').forEach(b=>b.classList.toggle('on',S[b.dataset.seg]===b.dataset.v));
+ $$('[data-segw]').forEach(b=>b.classList.toggle('on',w[b.dataset.segw]===b.dataset.v));
+ $('#hlab').textContent=w.shape==='rect'?'Wall height (mm)':w.shape==='gable'?'Eave height (mm)':'Left height (mm)';
+ const m=MATS[S.mat];
+ if(m.sizes)$('#preset').innerHTML=m.sizes.map(([a,b])=>`<option value="${a}x${b}" ${a==S.L&&b==S.B?'selected':''}>${fmt(a)} × ${fmt(b)}</option>`).join('')+`<option value="" ${m.sizes.some(([a,b])=>a==S.L&&b==S.B)?'':'selected'}>Custom size</option>`;
+ renderOps();
+}
+function renderOps(){
+ $('#ops').innerHTML=W().open.map((o,i)=>`<div class="op"><div class="nm"><label>Name<input type="text" data-o="n" data-i="${i}" value="${esc(o.n)}"></label><button type="button" class="x" data-delop="${i}" aria-label="Remove ${esc(o.n)}">✕</button></div>
+ <label>Width<input type="number" inputmode="numeric" data-o="w" data-i="${i}" value="${o.w}"></label><label>Height<input type="number" inputmode="numeric" data-o="h" data-i="${i}" value="${o.h}"></label>
+ <label>From left<input type="number" inputmode="numeric" data-o="x" data-i="${i}" value="${o.x}"></label><label>From floor<input type="number" inputmode="numeric" data-o="y" data-i="${i}" value="${o.y}"></label></div>`).join('')||'<p class="empty" style="padding:0">None on this wall.</p>';
+}
+const all=()=>{fillForm();render()};
+
+/* ---------- events ---------- */
+document.addEventListener('input',e=>{
+ const el=e.target,w=W();
+ if(el.dataset.s){S[el.dataset.s]=el.type==='checkbox'?el.checked:el.type==='number'?(el.value===''&&el.dataset.s==='mLen'?'':num(el.value)):el.value;if(el.id==='s_kerf'||el.id==='s_kerf2')fillForm()}
+ else if(el.dataset.w){const k=el.dataset.w;w[k]=(k==='name'||k==='P')?el.value:Math.max(0,num(el.value))}
+ else if(el.dataset.o){const o=w.open[+el.dataset.i];o[el.dataset.o]=el.dataset.o==='n'?el.value:Math.max(0,num(el.value))}
+ else if(el.id==='preset'){if(el.value){const[a,b]=el.value.split('x').map(Number);S.L=a;S.B=b;fillForm()}}
+ else return;
+ render();later();
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,.pc,tr[data-id]');if(!b)return;const w=W();
+ if(b.dataset.seg){S[b.dataset.seg]=b.dataset.v;if(b.dataset.seg==='mat'&&MATS[S.mat].sizes&&!MATS[S.mat].sizes.some(([a,c])=>a==S.L&&c==S.B)){[S.L,S.B]=MATS[S.mat].sizes[0]}all();commit()}
+ else if(b.dataset.segw){w[b.dataset.segw]=b.dataset.v;if(w.shape==='gable'&&!(w.Pk>w.H))w.Pk=w.H+600;all();commit()}
+ else if(b.dataset.wall){S.cur=+b.dataset.wall;all();save()}
+ else if(b.id==='addwall'){S.walls.push({name:'Wall '+(S.walls.length+1),shape:'rect',W:3000,H:2400,H2:2400,Pk:3000,P:'',su:0,sv:0,open:[]});S.cur=S.walls.length-1;all();commit()}
+ else if(b.id==='dupwall'){const c=JSON.parse(JSON.stringify(w));c.name+=' copy';S.walls.splice(S.cur+1,0,c);S.cur++;all();commit()}
+ else if(b.id==='delwall'){if(S.walls.length>1){S.walls.splice(S.cur,1);S.cur=Math.max(0,S.cur-1);all();commit()}}
+ else if(b.dataset.addop){const t=OPS[b.dataset.addop],n=w.open.filter(o=>o.n.startsWith(t.n)).length;w.open.push({n:t.n+(n?' '+(n+1):''),w:t.w,h:t.h,y:t.y,x:R(Math.max(0,(w.W-t.w)/2))});all();commit()}
+ else if(b.dataset.delop){w.open.splice(+b.dataset.delop,1);all();commit()}
+ else if(b.id==='undo'){if(hist.length){S=JSON.parse(hist.pop());prev=JSON.stringify(S);save();all()}}
+ else if(b.id==='auto'||b.id==='autoall'){autoArrange(b.id==='autoall')}
+ else if(b.id==='copy'){copyText()}
+ else if(b.id==='pdf'){makePDF()}
+ else if(b.id==='print'){window.print()}
+ else if(b.dataset.id&&!e.target.closest('input')){sel=sel===b.dataset.id?null:b.dataset.id;
+  const p=RES.all.find(q=>q.label===sel);if(p&&p.wall!==S.cur){S.cur=p.wall;fillForm()}
+  render();if(sel&&!b.matches('tr')){const tr=document.querySelector(`#cuts tr[data-id="${CSS.escape(sel)}"]`);tr&&tr.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+});
+
+function score(L){const D=dims();const n=D.cut?L.pieces.length:pack(L.pieces.map(p=>({...p})),D.Ls,D.Hs,num(S.kerf),!D.m&&!!S.rot).length;
+ const thin=L.pieces.filter(p=>!(p.pts[0][1]<1||p.pts[p.pts.length-1][1]<1)).reduce((m,p)=>Math.min(m,p.w,p.H),1e9);
+ return[n+(thin<200?1:0),L.bad.length,-Math.min(thin,600),L.pieces.length]}
+const better=(a,b)=>{for(let i=0;i<a.length;i++){if(a[i]<b[i]-1e-9)return true;if(a[i]>b[i]+1e-9)return false}return false};
+function autoArrange(every){
+ $('#autonote').textContent='Arranging…';
+ setTimeout(()=>{
+  const D=dims(),pu=D.Ls+D.gu,pv=D.Hs+D.gv;
+  const us=D.cut?[0]:Array.from({length:Math.ceil(pu/50)},(_,i)=>i*50);
+  const vs=Array.from({length:Math.ceil(pv/50)},(_,i)=>i*50);
+  const idx=every?S.walls.map((_,i)=>i):[S.cur];let msg=[];
+  for(const i of idx){const w=S.walls[i];let best=null,bu=0,bv=0;
+   for(const u of us)for(const v of vs){const sc=score(layoutWall(w,i,u,v));if(!best||better(sc,best)){best=sc;bu=u;bv=v}}
+   w.su=bu;w.sv=bv;msg.push(`${w.name}: ${best[0]} sheet${best[0]>1?'s':''}${S.frame&&!D.m?`, ${best[1]} joint${best[1]===1?'':'s'} off framing`:''}`)}
+  $('#autonote').textContent='Best start found — '+msg.join('; ')+'.';
+  all();commit();
+ },30);
+}
+
+/* ---------- exports ---------- */
+function textList(){
+ const D=RES.D,L=[];
+ L.push('WALL SHEETING CUT LIST');
+ L.push(D.m?`${MATS.metal.n}, ${D.Hs} mm cover`:`${MATS[S.mat].n} ${D.Ls} x ${D.Hs}, ${S.orient==='h'?'laid flat':'standing up'}, pattern ${S.pat}, gap ${S.gap}, kerf ${S.kerf}`);
+ if(D.cut){L.push(`Order ${RES.all.length} sheets:`);RES.order.forEach(o=>L.push(`  ${o.ids.length} x ${o.L} mm${o.rip?' (rip to '+o.rip+')':''}  [${o.ids.join(', ')}]`))}
+ else{const sp=Math.ceil(RES.bins.length*num(S.spare)/100);L.push(`Buy ${RES.bins.length+sp} sheets (${RES.bins.length} + ${sp} spare)`,'','CUTTING PLAN');RES.bins.forEach((b,i)=>L.push(`Sheet ${i+1}: `+b.parts.map(pt=>`${pt.p.label} ${R(pt.p.w)}x${R(pt.p.H)}`).join('; ')))}
+ RES.walls.forEach(WR=>{L.push('',`${(WR.w.name||'WALL').toUpperCase()}  (${WR.w.W} wide)`);
+  WR.pieces.forEach(p=>{L.push(`[ ] ${p.label}  ${R(p.w)} x ${R(p.H)}  at ${R(p.x0)} from left, ${R(p.y0)} up${D.cut?'':'  (sheet '+p.sheet+')'}`);
+   if(!p.rect)L.push('      '+marks(p,', '));cutsTxt(p).forEach(c=>L.push('      '+c))})});
+ return L.join('\n');
+}
+function copyText(){TK.copy(textList(),'Cut list copied')}
+
+const loadPDF=()=>window.jspdf?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+async function makePDF(){
+ try{await loadPDF()}catch(e){TK.toast('Could not load the PDF maker. Try Print instead.');return}
+ const D=RES.D,{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),M=12,PW=210,PH=297,CW=PW-2*M;let y=M;
+ const col=hex=>{const n=parseInt(hex.slice(1),16);return[n>>16,n>>8&255,n&255]};
+ const T=s=>String(s).replace(/—/g,'-').replace(/[^\n\x20-\x7e×·½⅓¼]/g,'').replace('½','1/2').replace('⅓','1/3').replace('¼','1/4');
+ const need=h=>{if(y+h>PH-M){doc.addPage();y=M}};
+ const poly=(pts,style)=>{const rel=pts.slice(1).map((p,i)=>[p[0]-pts[i][0],p[1]-pts[i][1]]);doc.lines(rel,pts[0][0],pts[0][1],[1,1],style,true)};
+ const fc=col(D.m?MATS.metal.col:matCol());
+ doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('Wall sheeting cut list',M,y+7);y+=12;
+ doc.setFont('helvetica','normal');doc.setFontSize(10);
+ const d=new Date();
+ doc.text(T(D.m?`${MATS.metal.n}, ${D.Hs} mm cover, ${S.mOrient==='v'?'vertical':'horizontal'}`:`${MATS[S.mat].n} ${D.Ls} × ${D.Hs} · ${S.orient==='h'?'laid flat':'standing up'} · ${$(`[data-seg=pat][data-v=${S.pat}]`).textContent.trim()} · gap ${S.gap} · kerf ${S.kerf}`),M,y);y+=5;
+ doc.text(`${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} · ${(RES.net/1e6).toFixed(1)} m² to cover · ${RES.all.length} pieces`.replace('²','2'),M,y);y+=8;
+ doc.setFont('helvetica','bold');doc.setFontSize(14);
+ if(D.cut){doc.text(`Order ${RES.all.length} sheets cut to length`,M,y);y+=6;doc.setFontSize(10);doc.setFont('helvetica','normal');RES.order.forEach(o=>{need(5);doc.text(T(`${o.ids.length} × ${o.L} mm${o.rip?' (rip to '+o.rip+')':''}   ${o.ids.join(', ')}`),M+2,y);y+=5})}
+ else{const sp=Math.ceil(RES.bins.length*num(S.spare)/100);doc.text(`Buy ${RES.bins.length+sp} sheets (${RES.bins.length} needed + ${sp} spare)`,M,y);y+=6}
+ y+=4;
+ // walls
+ for(const WR of RES.walls){const w=WR.w,Ym=wMax(w),s=Math.min(CW/w.W,80/Ym),h=Ym*s;
+  need(h+14);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(T(`${w.name||'Wall'} — ${w.W} wide`),M,y+4);y+=7;
+  const X=x=>M+x*s,Yb=y+h,Yy=v=>Yb-v*s;
+  doc.setDrawColor(40);doc.setLineWidth(.3);
+  doc.setFillColor(...fc);
+  for(const p of WR.pieces){doc.setFillColor(...fc);poly(piecePoly(p).map(([px,py])=>[X(p.x0+px),Yy(p.y0+py)]),'FD');
+   doc.setFillColor(255,255,255);p.cuts.forEach(c=>doc.rect(X(p.x0+c.x),Yy(p.y0+c.y+c.h),c.w*s,c.h*s,'F'));doc.setFillColor(...fc);
+   const fsz=Math.min(9,p.w*s*1.2,p.H*s*2);if(fsz>3.5){doc.setFontSize(fsz);doc.setFont('helvetica','bold');doc.text(p.label,X(p.x0+p.w/2),Yy(p.y0+Math.max(...p.pts.map(q=>q[1]))*.42),{align:'center',baseline:'middle'})}}
+  doc.setLineDashPattern([1,1],0);w.open.forEach(o=>{doc.rect(X(o.x),Yy(o.y+o.h),o.w*s,o.h*s,'S');doc.setFontSize(7);doc.setFont('helvetica','normal');doc.text(T(o.n),X(o.x+o.w/2),Yy(o.y+o.h/2),{align:'center',baseline:'middle'})});doc.setLineDashPattern([],0);
+  if(WR.bad.length){doc.setDrawColor(212,63,42);doc.setLineWidth(.9);WR.bad.forEach(j=>j.vert?doc.line(X(j.pos),Yy(j.a),X(j.pos),Yy(j.b)):doc.line(X(j.a),Yy(j.pos),X(j.b),Yy(j.pos)));doc.setDrawColor(40);doc.setLineWidth(.3)}
+  y=Yb+7;
+ }
+ // sheets
+ if(!D.cut&&RES.bins.length){
+  doc.addPage();y=M;doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('Sheet cutting plan',M,y+6);y+=12;
+  const cw=(CW-8)/2,s=cw/D.Ls,sh=D.Hs*s;
+  RES.bins.forEach((b,i)=>{const cx=M+(i%2)*(cw+8);if(i%2===0)need(sh+10+b.parts.length*0);
+   const lines=b.parts.map(pt=>T(`${pt.p.label}  ${R(pt.p.w)} × ${R(pt.p.H)}${pt.p.rect?'':' angled'}${pt.p.cuts.length?' + cut-out':''}`));
+   const blockH=sh+10+Math.ceil(lines.length)*4;if(i%2===0)need(blockH+(b.parts.length>0?0:0));
+   const by=y;doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(`Sheet ${i+1}`,cx,by+4);
+   const oy=by+6;doc.setFillColor(250,250,248);doc.rect(cx,oy,D.Ls*s,sh,'FD');doc.setFillColor(...fc);
+   b.parts.forEach(pt=>{const p=pt.p,map=([px,py])=>{const[ru,cv]=D.orient==='h'?[px,py]:[py,px];const[sx,sy]=pt.r?[pt.x+cv,pt.y+ru]:[pt.x+ru,pt.y+cv];return[cx+sx*s,oy+sy*s]};
+    doc.setFillColor(...fc);poly(piecePoly(p).map(map),'FD');doc.setFontSize(Math.min(9,pt.a*s,pt.b*s*1.6));doc.text(p.label,cx+(pt.x+pt.a/2)*s,oy+(pt.y+pt.b/2)*s,{align:'center',baseline:'middle'})});
+   doc.setFont('helvetica','normal');doc.setFontSize(9);lines.forEach((l,k)=>doc.text(l,cx,oy+sh+5+k*4));
+   if(i%2===1||i===RES.bins.length-1){const mx=Math.max(...[i,i-1].filter(k=>k>=0&&Math.floor(k/2)===Math.floor(i/2)).map(k=>RES.bins[k].parts.length));y=oy+sh+5+mx*4+4}
+  });
+ }
+ // table
+ doc.addPage();y=M;doc.setFont('helvetica','bold');doc.setFontSize(16);doc.text('Cut list',M,y+6);y+=10;
+ doc.setFont('helvetica','normal');doc.setFontSize(8.5);doc.text('Sizes as installed (width × height). Angled tops: height at each mark along the bottom edge from the left; join marks with a straight line.'.replace('×','x'),M,y);y+=6;
+ const cols=[[0,'Done'],[10,'Piece'],[26,'Size w × h'],[56,'Cutting notes'],[142,'Goes at'],[170,D.cut?'Order':'From']];
+ const head=()=>{doc.setFont('helvetica','bold');doc.setFontSize(9);cols.forEach(([x,t])=>doc.text(t,M+x,y));y+=2;doc.line(M,y,M+CW,y);y+=4};
+ for(const WR of RES.walls){need(16);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(T(WR.w.name||'Wall'),M,y+2);y+=7;head();
+  for(const p of WR.pieces){const notes=doc.splitTextToSize(T([marks(p,', '),...cutsTxt(p)].join('\n')),84),at=doc.splitTextToSize(`${R(p.x0)} from left, ${R(p.y0)} up`,26);
+   const rh=Math.max(notes.length,at.length)*3.8+3;if(y+rh>PH-M){doc.addPage();y=M;head()}
+   doc.rect(M+1,y-3,4,4);doc.setFont('helvetica','bold');doc.setFontSize(11);doc.text(p.label,M+10,y);
+   doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(T(`${R(p.w)} × ${R(p.H)}`),M+26,y);doc.text(notes,M+56,y);doc.text(at,M+142,y);doc.text(D.cut?`${Math.ceil(p.a)} long`:`Sheet ${p.sheet}`,M+170,y);
+   y+=rh-3.8+1;doc.setDrawColor(200);doc.line(M,y,M+CW,y);doc.setDrawColor(40);y+=4.5}
+  y+=3}
+ doc.save('wall-sheeting-cut-list.pdf');TK.toast('PDF saved')
+}
+
+all();
+}
+</script>
+</body>
+</html>
