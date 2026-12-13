@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','GTM-W5SZSFFV');</script>
+  <!-- End Google Tag Manager -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Golf Sim Build Budget &amp; Shopping List | yeahlolnice</title>
+  <meta name="description" content="Track everything your golf simulator shed needs: estimates, quotes, what you have paid and what is left to buy. Set a budget, see spending by category and copy or print a shopping list." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/content/style.css" />
+  <link rel="stylesheet" href="/tools/shared/tools.css?v=1" />
+  <link rel="stylesheet" href="/tools/shared/theme.css?v=2" />
+  <script src="/tools/shared/theme.js?v=2"></script>
+  <style>
+    .sample { font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.6; }
+    .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; cursor: pointer; }
+    .linkbtn:hover { color: var(--accent2); }
+    .bfield { max-width: 340px; margin-bottom: 16px; }
+    .tile.over .v { color: var(--accent2); }
+    .tiles { margin-bottom: 14px; }
+
+    /* progress bar */
+    .prog { position: relative; height: 14px; display: flex; background: var(--surface2); border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+    .prog i { display: block; height: 100%; }
+    .prog i.sp, .track i.sp, .key i.sp { background: var(--accent); }
+    .prog i.tb, .track i.tb, .key i.tb { background: var(--gold); opacity: .55; }
+    .prog .mk { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent2); }
+    .progtxt { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+    .key i { display: inline-block; width: 12px; height: 8px; margin-right: 6px; vertical-align: middle; }
+
+    /* breakdowns */
+    .breaks { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px 28px; }
+    .breaks h4 { font-size: 10px; font-weight: 400; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .bars { display: grid; gap: 2px; }
+    .brow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; align-items: baseline; width: 100%; background: none; border: 1px solid transparent; border-radius: 2px; color: var(--text); font: inherit; font-size: 12px; text-align: left; padding: 6px 6px; cursor: pointer; }
+    .brow:hover { border-color: var(--border); }
+    .brow.on { border-color: var(--accent); }
+    .brow .nm { overflow-wrap: anywhere; }
+    .brow .amt { white-space: nowrap; }
+    .brow .amt small { color: var(--muted); font-size: 10px; margin-right: 6px; }
+    .track { grid-column: 1 / -1; height: 7px; display: flex; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+    .track i { display: block; height: 100%; }
+    .track i.st { background: var(--cyan); opacity: .7; }
+    details.cats { margin-top: 16px; font-size: 12px; }
+    details.cats summary { cursor: pointer; color: var(--accent); font-size: 12px; }
+    .catlist { display: grid; gap: 6px; margin-top: 10px; max-width: 460px; }
+    .catrow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+    .catrow small { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+    /* toolbar + filters */
+    .bar-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .filters { display: grid; grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); gap: 8px 10px; margin: 14px 0 12px; }
+    .filters label { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+    .filters input, .filters select { font-size: 13px; padding: 7px 9px; }
+    .shown { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 11px; color: var(--muted); margin-top: 12px; }
+
+    /* the list: a table on desktop, cards on phones */
+    #list { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; }
+    #list th { text-align: left; font-weight: 400; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); padding: 6px 3px; border-bottom: 1px solid var(--border); vertical-align: bottom; }
+    #list td { padding: 6px 3px; border-bottom: 1px solid var(--border); vertical-align: top; min-width: 0; }
+    #list input[type=text], #list select { font-size: 13px; padding: 6px 7px; width: 100%; min-width: 0; }
+    #list input.nmi { color: var(--text); }
+    #list input.note { margin-top: 4px; font-size: 12px; color: var(--muted); }
+    #list input.bad { border-color: var(--accent2); }
+    #list .lt { font-size: 10px; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #list .lnk { display: inline-block; font-size: 11px; color: var(--accent); margin-top: 4px; }
+    #list .lnk[hidden], #list[hidden] { display: none !important; }
+    #list select.stsel[data-s=quoted] { color: var(--gold); }
+    #list select.stsel[data-s=ordered] { color: var(--cyan); }
+    #list select.stsel[data-s=bought] { color: var(--accent); }
+    #list tr.st-bought input.nmi { color: var(--muted); }
+    #list .act { display: flex; flex-wrap: wrap; gap: 4px; }
+    #list .act .btn { padding: 5px 8px; }
+    #list .act .lbl { display: none; }
+    #list tr.grp th { font-size: 10px; color: var(--text); padding: 16px 3px 6px; border-bottom: 1px solid var(--border); }
+    #list tr.grp th span { float: right; color: var(--muted); letter-spacing: .08em; }
+    #list tr.grp:first-child th { padding-top: 6px; }
+    #list th.c-name { width: 23%; } #list th.c-where { width: 12%; } #list th.c-cat { width: 13%; }
+    #list th.c-st { width: 10%; } #list th.c-pri { width: 11%; } #list th.c-qty { width: 6%; }
+    #list th.c-est { width: 9%; } #list th.c-paid { width: 9%; } #list th.c-act { width: 7%; }
+    .emptylist { padding: 18px 0; font-size: 12px; color: var(--muted); line-height: 1.8; }
+
+    #tiles .tile .v { font-size: 26px; }
+    #printlist { display: none; }
+
+    /* clear view: bigger, plainer small text */
+    html[data-theme="clear"] .filters label, html[data-theme="clear"] .breaks h4, html[data-theme="clear"] #list th { font-size: 13px; font-weight: 600; color: var(--muted); }
+    html[data-theme="clear"] #list tr.grp th { font-size: 14px; color: var(--text); }
+    html[data-theme="clear"] #list td::before { font-size: 12px; font-weight: 600; }
+    html[data-theme="clear"] .sample, html[data-theme="clear"] .progtxt, html[data-theme="clear"] .shown, html[data-theme="clear"] .emptylist { font-size: 13.5px; }
+    html[data-theme="clear"] .brow { font-size: 14px; }
+    html[data-theme="clear"] .brow .amt small { font-size: 12px; }
+    html[data-theme="clear"] details.cats summary { font-size: 14px; }
+    html[data-theme="clear"] #list .lt, html[data-theme="clear"] #list .lnk { font-size: 12.5px; }
+    @media (max-width: 600px) { #tiles .tile .v { font-size: 22px; } }
+
+    @media (max-width: 899px) {
+      .filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .filters .fq { grid-column: 1 / -1; }
+      #list, #list tbody { display: block; }
+      #list thead { display: none; }
+      #list tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 10px; padding: 14px 12px; margin-bottom: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); }
+      #list tr.st-bought { border-left: 3px solid var(--accent); }
+      #list td { display: block; padding: 0; border: 0; }
+      #list td::before { content: attr(data-l); display: block; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+      #list td.c-name, #list td.c-where, #list td.c-act { grid-column: 1 / -1; }
+      #list td.c-name::before, #list td.c-act::before { display: none; }
+      #list td.c-where { order: 8; }
+      #list td.c-act { order: 9; }
+      #list input[type=text], #list select { font-size: 16px; padding: 8px 9px; }
+      #list input.note { font-size: 14px; }
+      #list .act { gap: 8px; }
+      #list .act .btn { padding: 8px 12px; }
+      #list .act .lbl { display: inline; }
+      #list tr.grp { display: block; background: none; border: 0; padding: 14px 2px 2px; margin: 0; }
+      #list tr.grp th { display: block; border: 0; padding: 0; font-size: 11px; }
+    }
+    @media (max-width: 700px) {
+      .breaks { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media print {
+      :root, html[data-theme="clear"] { --bg: #fff; --surface: #fff; --surface2: #fff; --text: #000; --muted: #444; --border: #bbb; --accent: #000; --accent2: #c0392b; }
+      body { background: #fff !important; color: #000; }
+      body::before, .topbar, .tool-head .desc, footer, .stage > :not(#printlist) { display: none !important; }
+      .stage { margin: 0; padding: 0; }
+      .tool-head { padding: 0 0 8px; }
+      .tool-head h1 { font-size: 26px !important; }
+      #printlist { display: block; font-size: 12px; color: #000; }
+      #printlist h2 { font-size: 15px; margin: 0 0 2px; }
+      #printlist .sub { color: #444; margin-bottom: 8px; }
+      #printlist h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; margin: 14px 0 4px; }
+      #printlist table { width: 100%; border-collapse: collapse; }
+      #printlist td { padding: 5px 4px; border-bottom: 1px solid #bbb; vertical-align: top; }
+      #printlist tr { break-inside: avoid; }
+      #printlist td.bx { width: 18px; font-size: 14px; }
+      #printlist td.q { width: 48px; white-space: nowrap; }
+      #printlist td.w { width: 24%; color: #444; }
+      #printlist td.r { width: 80px; text-align: right; white-space: nowrap; }
+      #printlist .n { color: #444; font-size: 10px; overflow-wrap: anywhere; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W5SZSFFV"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
+
+  <nav class="topbar">
+    <a class="back" href="/tools/">← toolbox</a>
+    <span class="crumb">golf sim shed</span>
+  </nav>
+
+  <section class="tool-head">
+    <h1>build <span>budget</span></h1>
+    <p class="desc">Keep track of everything the <strong>golf sim shed</strong> needs: what it should cost, what you have paid and what is still to buy. Set a budget, mark things off as they arrive and copy a shopping list for the next trip to the shops.</p>
+  </section>
+
+  <main class="stage">
+    <div class="stack">
+      <section class="panel" id="sumpanel">
+        <h3>budget</h3>
+        <div class="field bfield">
+          <label for="budget">Overall budget</label>
+          <div class="combo"><input type="text" inputmode="decimal" autocomplete="off" id="budget" placeholder="e.g. 25,000"><span class="suffix">AUD incl. GST</span></div>
+        </div>
+        <div class="tiles" id="tiles" aria-live="polite"></div>
+        <div class="prog" id="prog" role="img" aria-label="Budget progress"></div>
+        <div class="progtxt" id="progtxt"></div>
+        <p class="sample" id="samplenote">The list loaded first is an example for a 6 × 9 m shed, and every price is a rough placeholder. Change them to your own, or <button type="button" class="linkbtn" data-act="clearall">start with an empty list</button>.</p>
+      </section>
+
+      <section class="panel">
+        <div class="breaks">
+          <div><h4>by category · tap to filter</h4><div class="bars" id="bycat"></div></div>
+          <div><h4>by status</h4><div class="bars" id="byst"></div></div>
+        </div>
+        <details class="cats" id="catedit">
+          <summary>edit categories</summary>
+          <div class="catlist" id="catlist"></div>
+        </details>
+      </section>
+
+      <section class="panel" id="itemspanel">
+        <h3>shopping list<span class="spacer"></span><button type="button" class="btn small" data-act="undo" id="undo" disabled>undo</button></h3>
+        <div class="bar-row">
+          <button type="button" class="btn accent" data-act="add">+ add item</button>
+          <button type="button" class="btn" data-act="copylist">copy shopping list</button>
+          <button type="button" class="btn" data-act="csv">copy CSV</button>
+          <button type="button" class="btn" data-act="print">print list</button>
+        </div>
+        <div class="filters">
+          <label class="fq">search<input type="search" id="q" placeholder="name, supplier or note" autocomplete="off"></label>
+          <label>category<select id="fcat"></select></label>
+          <label>status<select id="fst"></select></label>
+          <label>priority<select id="fpri"></select></label>
+          <label>sort by<select id="sort">
+            <option value="cat">category</option>
+            <option value="status">status</option>
+            <option value="price">price, high to low</option>
+            <option value="pri">priority</option>
+            <option value="added">order added</option>
+          </select></label>
+        </div>
+        <table id="list">
+          <thead><tr>
+            <th class="c-name">item · link or note</th><th class="c-where">supplier / where</th><th class="c-cat">category</th><th class="c-st">status</th>
+            <th class="c-pri">priority</th><th class="c-qty">qty</th><th class="c-est">est. each</th><th class="c-paid">actual total</th><th class="c-act" aria-label="actions"></th>
+          </tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div id="emptylist"></div>
+        <div class="shown" id="shown"></div>
+      </section>
+
+      <section class="panel">
+        <h3>save &amp; share</h3>
+        <div class="bar-row">
+          <button type="button" class="btn" data-act="share" title="Copy a link that opens this list on another device">share link</button>
+          <button type="button" class="btn" data-act="export" title="Download a backup file of your list">export file</button>
+          <button type="button" class="btn" data-act="import" title="Load a list from a backup file">import file</button>
+          <span class="spacer"></span>
+          <button type="button" class="btn small" data-act="clearall">clear list</button>
+        </div>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+        <div class="notes">
+          <p>Your list is saved in this browser only. Export a file now and then as a backup, and use the share link to open the same list on your phone or computer.</p>
+          <p>Prices are Australian dollars including GST. Spent counts things you have bought or ordered. Committed adds quotes you have in hand. Where an item has no actual price yet, the estimate × qty is used. For a quote, put the quoted total in the actual column.</p>
+          <p>Still working out the numbers? The <a href="/tools/golf-bay/">bay fit planner</a> sizes the screen, and the <a href="/tools/golf-power/">power</a>, <a href="/tools/golf-lighting/">lighting</a> and <a href="/tools/golf-projector/">projector</a> tools help with those lines.</p>
+        </div>
+      </section>
+    </div>
+
+    <div id="printlist"></div>
+  </main>
+
+  <footer>made with too much coffee · yeahlolnice.com</footer>
+
+  <script src="/tools/shared/tools.js?v=2"></script>
+  <script>
+{
+const $ = s => document.querySelector(s);
+const { esc, fmt, ok, num } = TK;
+const KEY = 'tk.golf-budget';
+const UIKEY = 'tk.golf-budget.ui';
+const CATS = ['electrical', 'lining & insulation', 'lighting', 'flooring & mat', 'screen & enclosure', 'launch monitor', 'PC & software', 'projector', 'audio', 'furniture', 'climate', 'other'];
+const STATUS = [['idea', 'idea'], ['planned', 'planned'], ['quoted', 'quoted'], ['ordered', 'ordered'], ['bought', 'bought']];
+const PRI = [['must', 'must have'], ['nice', 'nice to have'], ['later', 'later']];
+const ST = STATUS.map(s => s[0]), PR = PRI.map(p => p[0]);
+const DONE = new Set(['ordered', 'bought']);
+const nameOf = (list, k) => (list.find(x => x[0] === k) || [k, k])[1];
+const r2 = n => Math.round(n * 100) / 100;
+/** dollars: whole dollars unless there are cents */
+const cash = n => ok(n) ? (n < 0 ? '−$' : '$') + fmt(Math.abs(r2(n)), 2, Math.abs(r2(n)) % 1 ? 2 : 0) : '–';
+const plural = (n, w) => `${fmt(n, 0)} ${w}${n === 1 ? '' : 's'}`;
+const newId = () => 'i' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+
+/* ---------- example list (placeholders to change) ---------- */
+// [name, category, status, qty, estimate each, actual total, supplier, note, priority]
+const EX = [
+  ['Electrician: sub-board, circuits and fit-off', 'electrical', 'quoted', 1, 2800, '', 'Local electrician', 'Get two or three quotes. Ask about a separate circuit for the air con.', 'must'],
+  ['Double power points (GPOs)', 'electrical', 'planned', 6, 25, '', '', 'Check if these are in the electrician\'s quote.', 'must'],
+  ['Cable, conduit and clips', 'electrical', 'planned', 1, 400, '', '', 'Often part of the electrician\'s quote.', 'must'],
+  ['Wall insulation', 'lining & insulation', 'planned', 6, 120, '', 'Hardware store', 'Measure the wall area first.', 'must'],
+  ['Roof insulation blanket', 'lining & insulation', 'idea', 1, 900, '', '', 'Helps a lot with summer heat under a steel roof.', 'nice'],
+  ['Wall lining sheets', 'lining & insulation', 'planned', 24, 45, '', 'Hardware store', 'Count them with the wall sheeting tool.', 'must'],
+  ['Battens, screws and fixings', 'lining & insulation', 'planned', 1, 350, '', '', '', 'must'],
+  ['Paint, dark and flat', 'lining & insulation', 'idea', 2, 120, '', '', 'A dark screen end makes the picture pop.', 'nice'],
+  ['LED lights', 'lighting', 'idea', 6, 60, '', '', 'See the lighting tool for how many and where.', 'must'],
+  ['Hitting mat', 'flooring & mat', 'idea', 1, 1200, '', '', '', 'must'],
+  ['Artificial turf (per m²)', 'flooring & mat', 'idea', 30, 35, '', '', '', 'nice'],
+  ['Foam or rubber underlay (per m²)', 'flooring & mat', 'idea', 30, 15, '', '', '', 'later'],
+  ['Impact screen', 'screen & enclosure', 'idea', 1, 900, '', '', 'Size it with the bay fit planner.', 'must'],
+  ['Enclosure frame', 'screen & enclosure', 'idea', 1, 800, '', '', 'Kit or steel tube and fittings.', 'must'],
+  ['Side netting', 'screen & enclosure', 'idea', 2, 150, '', '', '', 'must'],
+  ['Padding for portal posts', 'screen & enclosure', 'idea', 4, 60, '', '', 'Cover any post near the swing.', 'must'],
+  ['Launch monitor', 'launch monitor', 'idea', 1, 4000, '', '', '', 'must'],
+  ['Gaming PC', 'PC & software', 'idea', 1, 2000, '', '', 'Check the sim software\'s recommended specs.', 'must'],
+  ['Sim software, first year', 'PC & software', 'idea', 1, 400, '', '', '', 'must'],
+  ['Wireless keyboard and mouse', 'PC & software', 'idea', 1, 60, '', '', '', 'nice'],
+  ['Short throw projector', 'projector', 'idea', 1, 1500, '', '', 'See the projector tool for throw distance.', 'must'],
+  ['Projector ceiling mount', 'projector', 'idea', 1, 120, '', '', '', 'must'],
+  ['Long HDMI cable', 'projector', 'idea', 1, 80, '', '', 'Measure the run from PC to projector, plus some slack.', 'must'],
+  ['Speakers or soundbar', 'audio', 'idea', 1, 250, '', '', '', 'nice'],
+  ['Split system air con, installed', 'climate', 'idea', 1, 2500, '', '', '', 'nice'],
+  ['Bar stools', 'furniture', 'idea', 2, 90, '', '', '', 'nice'],
+  ['Small bar table', 'furniture', 'idea', 1, 200, '', '', '', 'later'],
+  ['Golf balls (dozen)', 'other', 'idea', 2, 50, '', '', 'Clean, new balls read best.', 'must'],
+  ['Rubber tees, a few heights', 'other', 'bought', 1, 30, 28, 'Golf shop', '', 'must'],
+];
+const example = () => ({
+  budget: 25000,
+  cats: CATS.slice(),
+  items: EX.map(([name, cat, status, qty, est, paid, where, note, pri]) => ({ id: newId(), name, cat, status, qty, est, paid, where, note, pri })),
+});
+
+/* ---------- checking data that comes in (saved, shared, imported) ---------- */
+const str = (v, max) => (typeof v === 'string' ? v : typeof v === 'number' && isFinite(v) ? String(v) : '').slice(0, max);
+const amt = v => { const n = num(v); return ok(n) && n >= 0 ? r2(n) : ''; };
+function norm(d) {
+  if (d && typeof d === 'object' && !Array.isArray(d.items) && d.data && typeof d.data === 'object') d = d.data;
+  if (!d || typeof d !== 'object' || !Array.isArray(d.items)) return null;
+  let cats = Array.isArray(d.cats) ? d.cats.map(c => str(c, 40).trim()).filter(Boolean) : [];
+  cats = cats.filter((c, i) => cats.findIndex(x => x.toLowerCase() === c.toLowerCase()) === i);
+  if (!cats.length) cats = CATS.slice();
+  const seen = new Set();
+  const items = d.items.slice(0, 2000).filter(it => it && typeof it === 'object').map(it => {
+    let id = str(it.id, 40).replace(/[^\w-]/g, '');
+    if (!id || seen.has(id)) id = newId();
+    seen.add(id);
+    let cat = str(it.cat, 40).trim() || 'other';
+    const known = cats.find(c => c.toLowerCase() === cat.toLowerCase());
+    if (known) cat = known; else cats.push(cat);
+    return {
+      id, cat,
+      name: str(it.name, 200),
+      status: ST.includes(it.status) ? it.status : 'idea',
+      qty: amt(it.qty),
+      est: amt(it.est),
+      paid: amt(it.paid),
+      where: str(it.where, 200),
+      note: str(it.note, 1000),
+      pri: PR.includes(it.pri) ? it.pri : 'must',
+    };
+  });
+  return { budget: amt(d.budget), cats, items };
+}
+
+/* ---------- state ---------- */
+const savedRaw = TK.load(KEY, null);
+let S = norm(savedRaw);
+const hadSaved = !!S;
+if (!S) S = example();
+if (hadSaved) $('#samplenote').hidden = true;
+const UI = Object.assign({ q: '', cat: '', st: '', pri: '', sort: 'cat' }, TK.load(UIKEY, {}));
+if (!['cat', 'status', 'price', 'pri', 'added'].includes(UI.sort)) UI.sort = 'cat';
+let hist = [];
+
+const save = () => TK.save(KEY, S);
+const saveUI = () => TK.save(UIKEY, UI);
+function snapshot(what) {
+  hist.push({ s: JSON.stringify(S), what });
+  if (hist.length > 40) hist.shift();
+}
+function undo() {
+  const h = hist.pop();
+  if (!h) return;
+  S = norm(JSON.parse(h.s)) || S;
+  save(); renderAll();
+  TK.toast('Undone: ' + h.what);
+}
+
+/* ---------- maths ---------- */
+const qtyOf = it => ok(it.qty) ? it.qty : 1;
+const estTot = it => ok(it.est) ? r2(qtyOf(it) * it.est) : 0;
+const cost = it => ok(it.paid) ? it.paid : estTot(it);
+function totals(items, budget) {
+  const t = { spent: 0, quoted: 0, toBuy: 0, mustToBuy: 0, laterToBuy: 0, open: 0, noPrice: 0 };
+  for (const it of items) {
+    const c = cost(it);
+    if (!ok(it.paid) && !ok(it.est)) t.noPrice++;
+    if (DONE.has(it.status)) { t.spent += c; continue; }
+    t.open++;
+    t.toBuy += c;
+    if (it.status === 'quoted') t.quoted += c;
+    if (it.pri === 'must') t.mustToBuy += c;
+    if (it.pri === 'later') t.laterToBuy += c;
+  }
+  t.committed = t.spent + t.quoted;
+  t.projected = t.spent + t.toBuy;
+  t.budget = ok(budget) && budget > 0 ? budget : NaN;
+  t.remaining = t.budget - t.projected;
+  return t;
+}
+
+/* ---------- filter + sort ---------- */
+const catIdx = c => { const i = S.cats.indexOf(c); return i < 0 ? 999 : i; };
+function visible() {
+  const terms = UI.q.toLowerCase().split(/\s+/).filter(Boolean);
+  let list = S.items.map((it, i) => ({ it, i })).filter(({ it }) => {
+    if (UI.cat && it.cat !== UI.cat) return false;
+    if (UI.st === 'open' && DONE.has(it.status)) return false;
+    if (UI.st && UI.st !== 'open' && it.status !== UI.st) return false;
+    if (UI.pri && it.pri !== UI.pri) return false;
+    if (terms.length) {
+      const hay = [it.name, it.where, it.note, it.cat].join(' ').toLowerCase();
+      if (!terms.every(t => hay.includes(t))) return false;
+    }
+    return true;
+  });
+  const by = {
+    cat: (a, b) => catIdx(a.it.cat) - catIdx(b.it.cat) || PR.indexOf(a.it.pri) - PR.indexOf(b.it.pri) || a.i - b.i,
+    status: (a, b) => ST.indexOf(a.it.status) - ST.indexOf(b.it.status) || catIdx(a.it.cat) - catIdx(b.it.cat) || a.i - b.i,
+    price: (a, b) => cost(b.it) - cost(a.it) || a.i - b.i,
+    pri: (a, b) => PR.indexOf(a.it.pri) - PR.indexOf(b.it.pri) || catIdx(a.it.cat) - catIdx(b.it.cat) || a.i - b.i,
+    added: (a, b) => a.i - b.i,
+  }[UI.sort] || ((a, b) => a.i - b.i);
+  return list.sort(by).map(x => x.it);
+}
+const groupOf = it => UI.sort === 'cat' ? it.cat : UI.sort === 'status' ? nameOf(STATUS, it.status) : UI.sort === 'pri' ? nameOf(PRI, it.pri) : null;
+const filtered = () => !!(UI.q || UI.cat || UI.st || UI.pri);
+
+/* ---------- drawing ---------- */
+function renderSummary() {
+  const t = totals(S.items, S.budget);
+  const hasB = ok(t.budget);
+  const tiles = [
+    { label: 'budget', value: hasB ? cash(t.budget) : '–', sub: hasB ? 'incl. GST' : 'put in a budget above', alt: true },
+    { label: 'spent', value: cash(t.spent), sub: 'bought and ordered' },
+    { label: 'committed', value: cash(t.committed), sub: 'spent plus quotes in hand', alt: true },
+    { label: 'still to buy', value: cash(t.toBuy), sub: `${plural(t.open, 'item')} · must haves ${cash(t.mustToBuy)}`, alt: true },
+    hasB
+      ? { label: t.remaining < 0 ? 'over budget' : 'remaining', value: cash(Math.abs(t.remaining)), sub: t.remaining < 0 ? (t.laterToBuy > 0 && t.remaining + t.laterToBuy >= 0 ? `fits if the "later" items wait (${cash(t.laterToBuy)})` : 'once everything on the list is bought') : 'after everything on the list', over: t.remaining < 0 }
+      : { label: 'remaining', value: '–', sub: 'needs a budget', alt: true },
+  ];
+  $('#tiles').innerHTML = tiles.map(x => `<div class="tile${x.alt ? ' alt' : ''}${x.over ? ' over' : ''}"><div class="label">${esc(x.label)}</div><div class="v">${esc(x.value)}</div><div class="s">${esc(x.sub)}</div></div>`).join('');
+
+  const scale = Math.max(hasB ? t.budget : 0, t.projected) || 1;
+  const pc = n => (100 * n / scale).toFixed(2) + '%';
+  $('#prog').innerHTML = `<i class="sp" style="width:${pc(t.spent)}"></i><i class="tb" style="width:${pc(t.toBuy)}"></i>` + (hasB && t.projected > t.budget ? `<span class="mk" style="left:calc(${pc(t.budget)} - 1px)"></span>` : '');
+  const pctB = n => fmt(100 * n / t.budget, 0) + '%';
+  $('#prog').setAttribute('aria-label', hasB ? `Spent ${pctB(t.spent)} of the budget. The whole list comes to ${pctB(t.projected)} of the budget.` : 'Budget progress');
+  $('#progtxt').innerHTML = `<span><i class="key"><i class="sp"></i></i>spent ${hasB ? pctB(t.spent) + ' of budget' : cash(t.spent)}</span>`
+    + `<span><i class="key"><i class="tb"></i></i>still to buy ${cash(t.toBuy)}</span>`
+    + (hasB ? `<span>whole list: ${cash(t.projected)}, ${pctB(t.projected)} of budget${t.projected > t.budget ? ' (red line is the budget)' : ''}</span>` : `<span>whole list: ${cash(t.projected)}</span>`)
+    + (t.noPrice ? `<span>${plural(t.noPrice, 'item')} without a price yet</span>` : '');
+
+  // by category
+  const cats = S.cats.slice();
+  S.items.forEach(it => { if (!cats.includes(it.cat)) cats.push(it.cat); });
+  const rows = cats.map(c => {
+    const its = S.items.filter(it => it.cat === c);
+    let sp = 0, tb = 0;
+    its.forEach(it => DONE.has(it.status) ? sp += cost(it) : tb += cost(it));
+    return { c, n: its.length, sp, tb, tot: sp + tb };
+  }).filter(r => r.n);
+  const maxC = Math.max(1, ...rows.map(r => r.tot));
+  $('#bycat').innerHTML = rows.length ? rows.map(r => `<button type="button" class="brow${UI.cat === r.c ? ' on' : ''}" data-fcat="${esc(r.c)}" aria-pressed="${UI.cat === r.c}" title="${esc(`${r.c}: spent ${cash(r.sp)}, still to buy ${cash(r.tb)}`)}"><span class="nm">${esc(r.c)}</span><span class="amt"><small>${plural(r.n, 'item')}</small>${cash(r.tot)}</span><span class="track"><i class="sp" style="width:${(100 * r.sp / maxC).toFixed(2)}%"></i><i class="tb" style="width:${(100 * r.tb / maxC).toFixed(2)}%"></i></span></button>`).join('') : '<p class="empty">Nothing on the list yet.</p>';
+
+  // by status
+  const proj = Math.max(1, t.projected);
+  $('#byst').innerHTML = STATUS.map(([k, l]) => {
+    const its = S.items.filter(it => it.status === k);
+    const tot = its.reduce((s, it) => s + cost(it), 0);
+    return `<button type="button" class="brow${UI.st === k ? ' on' : ''}" data-fst="${k}" aria-pressed="${UI.st === k}"><span class="nm">${l}</span><span class="amt"><small>${fmt(its.length, 0)}</small>${cash(tot)}</span><span class="track"><i class="${DONE.has(k) ? 'sp' : k === 'quoted' ? 'st' : 'tb'}" style="width:${(100 * tot / proj).toFixed(2)}%"></i></span></button>`;
+  }).join('');
+}
+
+function opts(list, cur) {
+  return list.map(([v, l]) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
+}
+const numVal = n => ok(n) ? fmt(n, 2) : '';
+function rowHtml(it) {
+  const cats = S.cats.map(c => [c, c]);
+  if (!S.cats.includes(it.cat)) cats.push([it.cat, it.cat]);
+  const nm = it.name || 'this item';
+  return `<tr data-id="${esc(it.id)}" class="st-${it.status}">
+    <td class="c-name" data-l="item"><input type="text" class="nmi" data-k="name" value="${esc(it.name)}" placeholder="what is it?" aria-label="Item name" autocomplete="off"><input type="text" class="note" data-k="note" value="${esc(it.note)}" placeholder="link or note" aria-label="Link or note" autocomplete="off"><a class="lnk" target="_blank" rel="noopener noreferrer" hidden>open link ↗</a></td>
+    <td class="c-where" data-l="supplier / where"><input type="text" data-k="where" value="${esc(it.where)}" placeholder="where from" aria-label="Supplier or where from" autocomplete="off"></td>
+    <td class="c-cat" data-l="category"><select data-k="cat" aria-label="Category">${opts(cats, it.cat)}<option value="__new">+ new category…</option></select></td>
+    <td class="c-st" data-l="status"><select data-k="status" class="stsel" data-s="${it.status}" aria-label="Status">${opts(STATUS, it.status)}</select></td>
+    <td class="c-pri" data-l="priority"><select data-k="pri" aria-label="Priority">${opts(PRI, it.pri)}</select></td>
+    <td class="c-qty" data-l="qty"><input type="text" inputmode="decimal" data-k="qty" value="${numVal(it.qty)}" placeholder="1" aria-label="Quantity" autocomplete="off"></td>
+    <td class="c-est" data-l="estimate each $"><input type="text" inputmode="decimal" data-k="est" value="${numVal(it.est)}" placeholder="$" aria-label="Estimated price each" autocomplete="off"><div class="lt"></div></td>
+    <td class="c-paid" data-l="actual total $"><input type="text" inputmode="decimal" data-k="paid" value="${numVal(it.paid)}" aria-label="Actual price paid or quoted, total" autocomplete="off"></td>
+    <td class="c-act"><div class="act">${it.status === 'bought' ? '' : `<button type="button" class="btn small" data-act="buy" title="Mark bought" aria-label="Mark ${esc(nm)} bought">✓<span class="lbl"> mark bought</span></button>`}<button type="button" class="btn small" data-act="del" title="Delete" aria-label="Delete ${esc(nm)}">✕<span class="lbl"> delete</span></button></div></td>
+  </tr>`;
+}
+function rowExtras(tr, it) {
+  const q = qtyOf(it);
+  tr.querySelector('.lt').textContent = ok(it.est) && q !== 1 ? `= ${cash(estTot(it))}` : '';
+  tr.querySelector('[data-k=paid]').placeholder = ok(it.est) ? `≈ ${cash(estTot(it))}` : '$';
+  const a = tr.querySelector('.lnk');
+  const m = it.note.match(/https?:\/\/[^\s<>"']+/i);
+  if (m) { a.href = m[0]; a.hidden = false; } else { a.removeAttribute('href'); a.hidden = true; }
+}
+
+function renderFilters() {
+  if (UI.cat && !S.cats.includes(UI.cat) && !S.items.some(it => it.cat === UI.cat)) UI.cat = '';
+  $('#q').value = UI.q;
+  $('#fcat').innerHTML = opts([['', 'all'], ...S.cats.map(c => [c, c])], UI.cat);
+  $('#fst').innerHTML = opts([['', 'all'], ['open', 'not bought yet'], ...STATUS], UI.st);
+  $('#fpri').innerHTML = opts([['', 'all'], ...PRI], UI.pri);
+  $('#sort').value = UI.sort;
+}
+
+function renderList() {
+  const a = document.activeElement;
+  const keep = a && a.closest && a.closest('#rows tr[data-id]') && a.dataset.k ? { id: a.closest('tr').dataset.id, k: a.dataset.k } : null;
+  const list = visible();
+  let h = '', last = null;
+  for (const it of list) {
+    const g = groupOf(it);
+    if (g !== null && g !== last) {
+      const its = list.filter(x => groupOf(x) === g);
+      h += `<tr class="grp"><th colspan="9">${esc(g)}<span>${plural(its.length, 'item')} · ${cash(its.reduce((s, x) => s + cost(x), 0))}</span></th></tr>`;
+      last = g;
+    }
+    h += rowHtml(it);
+  }
+  $('#rows').innerHTML = h;
+  $('#list').hidden = !list.length;
+  $('#rows').querySelectorAll('tr[data-id]').forEach(tr => rowExtras(tr, byId(tr.dataset.id)));
+  $('#emptylist').innerHTML = list.length ? '' : S.items.length
+    ? '<p class="emptylist">Nothing matches those filters. <button type="button" class="linkbtn" data-act="clearfilters">Show everything</button></p>'
+    : '<p class="emptylist">The list is empty. Add your first item, or <button type="button" class="linkbtn" data-act="examples">load the example list</button>.</p>';
+  const shownTot = list.reduce((s, it) => s + cost(it), 0);
+  $('#shown').innerHTML = S.items.length ? (filtered()
+    ? `<span>Showing ${fmt(list.length, 0)} of ${plural(S.items.length, 'item')} · ${cash(shownTot)}</span><button type="button" class="btn small" data-act="clearfilters">clear filters</button>`
+    : `<span>${plural(S.items.length, 'item')} · ${cash(shownTot)} all up</span>`) : '';
+  if (keep) {
+    const el = document.querySelector(`#rows tr[data-id="${CSS.escape(keep.id)}"] [data-k="${keep.k}"]`);
+    if (el) el.focus({ preventScroll: true });
+  }
+}
+
+function renderCats() {
+  $('#catlist').innerHTML = S.cats.map((c, i) => {
+    const n = S.items.filter(it => it.cat === c).length;
+    return `<div class="catrow"><input type="text" data-ci="${i}" value="${esc(c)}" aria-label="Category name" autocomplete="off"><small>${plural(n, 'item')}</small><button type="button" class="btn small" data-act="delcat" data-ci="${i}"${n ? ' disabled title="Move its items to another category first"' : ''} aria-label="Remove category ${esc(c)}">remove</button></div>`;
+  }).join('') + `<div class="catrow"><input type="text" id="newcat" placeholder="new category" aria-label="New category name" autocomplete="off"><span></span><button type="button" class="btn small" data-act="addcat">add</button></div>`;
+}
+
+function renderUndo() {
+  const b = $('#undo');
+  b.disabled = !hist.length;
+  b.title = hist.length ? 'Undo ' + hist[hist.length - 1].what : 'Nothing to undo';
+}
+
+function renderAll() {
+  renderFilters(); renderSummary(); renderList(); renderCats(); renderUndo();
+  $('#budget').value = numVal(S.budget);
+}
+const byId = id => S.items.find(it => it.id === id);
+function commit() { save(); renderAll(); }
+
+/* ---------- text out ---------- */
+const today = () => new Date().toLocaleDateString('en-AU');
+function openGroups() {
+  const open = S.items.filter(it => !DONE.has(it.status));
+  const cats = S.cats.slice();
+  open.forEach(it => { if (!cats.includes(it.cat)) cats.push(it.cat); });
+  const groups = cats.map(c => [c, open.filter(it => it.cat === c).sort((a, b) => PR.indexOf(a.pri) - PR.indexOf(b.pri))]).filter(g => g[1].length);
+  return { open, groups, total: open.reduce((s, it) => s + cost(it), 0) };
+}
+function listText() {
+  const { open, groups, total } = openGroups();
+  if (!open.length) return '';
+  const lines = [`Golf sim shopping list (${today()})`, `${plural(open.length, 'item')}, about ${cash(total)}`, ''];
+  for (const [c, its] of groups) {
+    lines.push(c.toUpperCase());
+    for (const it of its) {
+      const bits = [`${fmt(qtyOf(it), 2)} × ${it.name || 'unnamed item'}`];
+      const c2 = cost(it);
+      if (c2) bits.push(ok(it.paid) ? `${cash(c2)} quoted` : qtyOf(it) !== 1 ? `about ${cash(it.est)} each, ${cash(c2)}` : `about ${cash(c2)}`);
+      if (it.where) bits.push(it.where);
+      if (it.pri !== 'must') bits.push(nameOf(PRI, it.pri));
+      if (it.note) bits.push(it.note);
+      lines.push('- ' + bits.join(' · '));
+    }
+    lines.push('');
+  }
+  return lines.join('\n').trim();
+}
+const csvCell = v => { const s = String(v ?? ''); return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function csvText() {
+  const head = ['Item', 'Category', 'Status', 'Priority', 'Qty', 'Estimate each', 'Estimate total', 'Actual total', 'Counted', 'Supplier', 'Link or note'];
+  const items = S.items.map((it, i) => ({ it, i })).sort((a, b) => catIdx(a.it.cat) - catIdx(b.it.cat) || a.i - b.i).map(x => x.it);
+  const rows = items.map(it => [it.name, it.cat, it.status, nameOf(PRI, it.pri), qtyOf(it), ok(it.est) ? it.est : '', ok(it.est) ? estTot(it) : '', ok(it.paid) ? it.paid : '', cost(it), it.where, it.note]);
+  return [head, ...rows].map(r => r.map(csvCell).join(',')).join('\r\n');
+}
+function printHtml() {
+  const { open, groups, total } = openGroups();
+  let h = `<h2>Shopping list</h2><div class="sub">${esc(today())} · ${plural(open.length, 'item')} · about ${esc(cash(total))}</div>`;
+  if (!open.length) return h + '<p>Nothing left to buy.</p>';
+  for (const [c, its] of groups) {
+    h += `<h3>${esc(c)}</h3><table>` + its.map(it => `<tr><td class="bx">☐</td><td class="q">${esc(fmt(qtyOf(it), 2))} ×</td><td>${esc(it.name || 'unnamed item')}${it.pri !== 'must' ? ` <span class="n">(${esc(nameOf(PRI, it.pri))})</span>` : ''}${it.note ? `<div class="n">${esc(it.note)}</div>` : ''}</td><td class="w">${esc(it.where)}</td><td class="r">${cost(it) ? esc(cash(cost(it))) : ''}</td></tr>`).join('') + '</table>';
+  }
+  return h;
+}
+
+/* ---------- files ---------- */
+function exportFile() {
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const body = JSON.stringify({ app: 'yeahlolnice golf-budget', version: 1, saved: d.toISOString(), ...S }, null, 1);
+  const url = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = `golf-sim-budget-${stamp}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  TK.toast('Backup file saved');
+}
+function adopt(n, what) {
+  snapshot(what);
+  S = n;
+  if (UI.cat && !S.cats.includes(UI.cat)) UI.cat = '';
+  save(); saveUI(); $('#samplenote').hidden = true; renderAll();
+}
+$('#file').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  if (f.size > 5e6) { alert('That file is too big to be a budget backup.'); return; }
+  const rd = new FileReader();
+  rd.onload = () => {
+    let n = null;
+    try { n = norm(JSON.parse(rd.result)); } catch { n = null; }
+    if (!n) { alert('That file does not look like a backup from this page. Nothing was changed.'); return; }
+    if (S.items.length && !confirm(`Replace your list (${plural(S.items.length, 'item')}) with the ${plural(n.items.length, 'item')} in "${f.name}"?\n\nYou can undo straight after.`)) return;
+    adopt(n, 'the import');
+    TK.toast(`Loaded ${plural(n.items.length, 'item')}`);
+  };
+  rd.onerror = () => alert('Could not read that file.');
+  rd.readAsText(f);
+});
+
+/* ---------- actions ---------- */
+function addItem() {
+  const it = { id: newId(), name: '', cat: UI.cat || 'other', status: UI.st && UI.st !== 'open' ? UI.st : 'idea', qty: 1, est: '', paid: '', where: '', note: '', pri: UI.pri || 'must' };
+  if (!S.cats.includes(it.cat)) S.cats.push(it.cat);
+  S.items.push(it);
+  UI.q = ''; saveUI();
+  commit();
+  const el = document.querySelector(`#rows tr[data-id="${it.id}"] [data-k=name]`);
+  if (el) { el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.focus({ preventScroll: true }); }
+}
+function markBought(it) {
+  const def = ok(it.paid) ? it.paid : estTot(it);
+  const ans = prompt(`What did "${it.name || 'this item'}" cost all up? (AUD incl. GST)`, def ? String(def) : '');
+  if (ans === null) return;
+  const n = num(ans);
+  if (ans.trim() !== '' && !(ok(n) && n >= 0)) { TK.toast('That price did not look like a number'); return; }
+  snapshot(`marking "${it.name || 'item'}" bought`);
+  it.status = 'bought';
+  it.paid = ans.trim() === '' ? '' : r2(n);
+  commit();
+  TK.toast(`Bought${ok(it.paid) ? ' for ' + cash(it.paid) : ''}. Nice.`);
+}
+function delItem(it) {
+  snapshot(`deleting "${it.name || 'item'}"`);
+  S.items = S.items.filter(x => x !== it);
+  commit();
+  TK.toast(`Deleted "${it.name || 'item'}". Undo brings it back.`);
+}
+function newCategory(name) {
+  name = String(name || '').trim().slice(0, 40);
+  if (!name) return null;
+  const known = S.cats.find(c => c.toLowerCase() === name.toLowerCase());
+  if (known) return known;
+  S.cats.push(name);
+  return name;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.fcat !== undefined) { UI.cat = UI.cat === b.dataset.fcat ? '' : b.dataset.fcat; saveUI(); renderAll(); return; }
+  if (b.dataset.fst !== undefined) { UI.st = UI.st === b.dataset.fst ? '' : b.dataset.fst; saveUI(); renderAll(); return; }
+  const act = b.dataset.act;
+  if (!act) return;
+  const tr = b.closest('tr[data-id]'), it = tr && byId(tr.dataset.id);
+  switch (act) {
+    case 'add': addItem(); break;
+    case 'buy': if (it) markBought(it); break;
+    case 'del': if (it) delItem(it); break;
+    case 'undo': undo(); break;
+    case 'copylist': { const t = listText(); t ? TK.copy(t, 'Shopping list copied') : TK.toast('Nothing left to buy. Nice.'); break; }
+    case 'csv': S.items.length ? TK.copy(csvText(), 'CSV copied. Paste it into a spreadsheet') : TK.toast('The list is empty'); break;
+    case 'print': $('#printlist').innerHTML = printHtml(); window.print(); break;
+    case 'share': TK.share(KEY, S); break;
+    case 'export': exportFile(); break;
+    case 'import': $('#file').click(); break;
+    case 'clearall':
+      if (!S.items.length) break;
+      if (!confirm(`Clear all ${plural(S.items.length, 'item')} from the list?\n\nYou can undo straight after.`)) break;
+      snapshot('clearing the list'); S.items = []; commit(); $('#samplenote').hidden = true;
+      break;
+    case 'examples': snapshot('loading the examples'); S = example(); commit(); break;
+    case 'clearfilters': Object.assign(UI, { q: '', cat: '', st: '', pri: '' }); saveUI(); renderAll(); break;
+    case 'addcat': {
+      const inp = $('#newcat'), v = inp.value.trim();
+      if (!v) { inp.focus(); break; }
+      if (S.cats.some(c => c.toLowerCase() === v.toLowerCase())) { TK.toast('That category is already there'); break; }
+      newCategory(v); commit(); TK.toast('Category added');
+      break;
+    }
+    case 'delcat': {
+      const i = +b.dataset.ci, c = S.cats[i];
+      if (c === undefined || S.items.some(x => x.cat === c)) break;
+      snapshot(`removing the "${c}" category`); S.cats.splice(i, 1); commit();
+      break;
+    }
+  }
+});
+
+// typing in the list: update the numbers, keep the rows where they are
+$('#rows').addEventListener('input', e => {
+  const el = e.target, k = el.dataset.k, tr = el.closest('tr[data-id]');
+  if (!k || !tr || el.tagName === 'SELECT') return;
+  const it = byId(tr.dataset.id);
+  if (!it) return;
+  if (k === 'qty' || k === 'est' || k === 'paid') {
+    const raw = el.value.trim(), v = amt(raw);
+    el.classList.toggle('bad', raw !== '' && v === '');
+    it[k] = v;
+    rowExtras(tr, it);
+    renderSummary();
+  } else {
+    it[k] = el.value.slice(0, k === 'note' ? 1000 : 200);
+    if (k === 'note') rowExtras(tr, it);
+  }
+  save();
+});
+$('#rows').addEventListener('change', e => {
+  const el = e.target, k = el.dataset.k, tr = el.closest('tr[data-id]');
+  if (el.tagName !== 'SELECT' || !k || !tr) return;
+  const it = byId(tr.dataset.id);
+  if (!it) return;
+  if (k === 'cat' && el.value === '__new') {
+    const c = newCategory(prompt('Name for the new category'));
+    if (!c) { el.value = it.cat; return; }
+    it.cat = c;
+  } else it[k] = el.value;
+  commit();
+  if (visible().indexOf(it) < 0) TK.toast('Moved out of view by the filters');
+});
+
+// categories: rename
+$('#catlist').addEventListener('change', e => {
+  const el = e.target;
+  if (!el.dataset.ci) return;
+  const i = +el.dataset.ci, old = S.cats[i], v = el.value.trim().slice(0, 40);
+  if (old === undefined || v === old) return;
+  if (!v || S.cats.some((c, j) => j !== i && c.toLowerCase() === v.toLowerCase())) { el.value = old; TK.toast(v ? 'That name is already used' : 'A category needs a name'); return; }
+  snapshot(`renaming "${old}"`);
+  S.cats[i] = v;
+  S.items.forEach(it => { if (it.cat === old) it.cat = v; });
+  if (UI.cat === old) { UI.cat = v; saveUI(); }
+  commit();
+});
+$('#catlist').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.id === 'newcat') { e.preventDefault(); document.querySelector('[data-act=addcat]').click(); }
+});
+
+$('#budget').addEventListener('input', e => {
+  const raw = e.target.value.trim();
+  S.budget = amt(raw);
+  e.target.classList.toggle('bad', raw !== '' && S.budget === '');
+  save(); renderSummary();
+});
+$('#budget').addEventListener('change', e => { e.target.value = numVal(S.budget); });
+
+$('#q').addEventListener('input', e => { UI.q = e.target.value; saveUI(); renderList(); });
+[['#fcat', 'cat'], ['#fst', 'st'], ['#fpri', 'pri'], ['#sort', 'sort']].forEach(([sel, k]) => {
+  $(sel).addEventListener('change', e => { UI[k] = e.target.value; saveUI(); renderAll(); });
+});
+
+addEventListener('beforeprint', () => { $('#printlist').innerHTML = printHtml(); });
+
+renderAll();
+
+TK.takeShare(KEY).then(d => {
+  const n = norm(d);
+  if (!n) { if (d) TK.toast('That share link did not hold a list'); return; }
+  if (localStorage.getItem(KEY) && S.items.length && JSON.stringify(n) !== JSON.stringify(S)
+      && !confirm(`This link holds a list of ${plural(n.items.length, 'item')}. Replace your saved list (${plural(S.items.length, 'item')}) with it?\n\nYou can undo straight after.`)) {
+    TK.toast('Kept your list');
+    return;
+  }
+  adopt(n, 'loading the shared list');
+  TK.toast('Loaded the shared list');
+});
+}
+  </script>
+</body>
+</html>
