@@ -1,0 +1,8 @@
+{
+  "outDir": "~/site-reports",
+  "sites": {
+    "yeahlolnice.com": { "logFile": "/var/log/nginx/yeahlolnice.access.log" },
+    "burpengarybark.com": { "logFile": "/var/log/nginx/burpengarybark.access.log" },
+    "thecentraltavern.com": { "logFile": "/var/log/nginx/thecentraltavern.access.log" }
+  }
+}

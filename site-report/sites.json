@@ -1,0 +1,10 @@
+{
+  "sites": [
+    { "name": "yeahlolnice.com", "url": "https://yeahlolnice.com/" },
+    { "name": "burpengarybark.com", "url": "https://burpengarybark.com/" },
+    { "name": "thecentraltavern.com", "url": "https://thecentraltavern.com/" }
+  ],
+  "maxPages": 150,
+  "timeoutMs": 15000,
+  "historyDays": 90
+}
