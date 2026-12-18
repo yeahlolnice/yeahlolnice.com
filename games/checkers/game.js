@@ -7,7 +7,14 @@
    ───────────────────────────────────────────── */
 (() => {
   const $ = id => document.getElementById(id);
-  const BOT_NAMES = ['Kingme', 'Hopscotch', 'Double Jump', 'Crowned Clive', 'Diag', 'Beep Boop', 'Sir Jumpsalot', 'Nahbot'];
+  const BOT_NAMES = [
+    'Kingme', 'Hopscotch', 'Double Jump', 'Crowned Clive', 'Diag', 'Beep Boop', 'Sir Jumpsalot', 'Nahbot',
+    'Triple Hop', 'Corner Carl', 'Back Row Bev', 'Leapy Lou', 'Jumpin Jack', 'Captain Crown', 'Diagonal Dave',
+    'King Kev', 'Slide Sally', 'Checkmate Chad', 'Red Rover', 'Chip Chomper', 'The Hopper', 'Lil Leap',
+    'Bounce Bot', 'Gary Gambit', 'No Mercy Merv', 'Hop Gun', 'Pieceful Pete', 'Square Sam', 'Zig Zag',
+    'Jumpy McJump', 'Crownie', 'Big Leap Barry', 'Flip Flop', 'Toaster', 'Draughty', 'Sneaky Steve',
+    'Robo Rita', 'Clanky', 'Hop Dog', 'Dame Diagonal', 'Kingsley', 'Sir Hops', 'Captain Clank', 'Wobbles',
+  ];
   const LEVELS = { easy: 'easy', medium: 'medium', hard: 'hard' };
   const ALL_DIRS = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
   // forward for each seat: 0 bottom (heads up), 1 left (heads right), 2 top (heads down), 3 right (heads left)
