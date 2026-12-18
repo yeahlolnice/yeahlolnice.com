@@ -19,6 +19,7 @@ const YLN = (() => {
     'quick-draw': 'Quick Draw',
     'number-flash': 'Number Flash',
     'four-row': 'Four in a Row',
+    checkers: 'Checkers',
   };
 
   // ── storage (never trust it to exist) ──
@@ -168,8 +169,9 @@ const YLN = (() => {
   /**
    * End-of-game screen. results = [{ player, score, display }] (higher score = better
    * unless lowerWins). Records the winner(s) in the hall of fame.
+ * opts.title replaces the heading (trusted HTML, escape names yourself).
    */
-  function podium(game, results, { lowerWins = false, onAgain, note = '' } = {}) {
+  function podium(game, results, { lowerWins = false, onAgain, note = '', title = '' } = {}) {
     const sorted = [...results].sort((a, b) => lowerWins ? a.score - b.score : b.score - a.score);
     const best = sorted[0].score;
     const winners = sorted.filter(r => r.score === best);
@@ -182,7 +184,7 @@ const YLN = (() => {
     const cls = r => 's' + (top.indexOf(r) + 1);
     const o = overlay(`
       <p class="eyebrow" style="opacity:1;animation:none;text-align:center">// ${esc(GAME_NAMES[game] || game)} · game over</p>
-      <h2 style="text-align:center">${winners.length > 1 ? 'it\'s a <span>tie</span>' : `<span style="color:${winners[0].player.color}">${esc(winners[0].player.name)}</span> wins`}</h2>
+      <h2 style="text-align:center">${title ? title : winners.length > 1 ? 'it\'s a <span>tie</span>' : `<span style="color:${winners[0].player.color}">${esc(winners[0].player.name)}</span> wins`}</h2>
       ${note ? `<p class="rest" style="margin:0">${note}</p>` : ''}
       <div class="podium">${order.map(r => `
         <div class="step ${cls(r)}" style="--pc:${r.player.color}">

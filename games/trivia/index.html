@@ -75,11 +75,11 @@
   <footer>made with too much coffee · yeahlolnice.com</footer>
 
   <script src="/games/shared/games.js"></script>
-  <script src="questions.js"></script>
+  <script src="questions.js?v=2"></script>
   <script>
   (() => {
     const $ = id => document.getElementById(id);
-    const SEEN_KEY = 'yln.trivia.seen';
+    const SEEN_KEY = 'yln.trivia.seen.v2'; // v2: fresh question bank, old ids no longer line up
     let players = [], scores = [], deck = [], round = 0, rounds = 10, turn = 0, timeLimit = 15;
     let category = 'all';
     let current = null, answered = true, tStart = 0, tick = null;
