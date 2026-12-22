@@ -262,9 +262,20 @@
     nextTurn();
   }
 
+  // analytics: one dataLayer event per finished game against the hard bot,
+  // from the bot's side: four_row_hard_bot_win / _loss / _tie (picked up by GTM → GA4)
+  function trackBotResult(winner) {
+    const bot = players.findIndex(p => p.bot);
+    if (bot < 0 || players[bot].level !== 'hard') return;
+    const result = winner < 0 ? 'tie' : winner === bot ? 'win' : 'loss';
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ event: `four_row_hard_bot_${result}`, bot_level: 'hard', bot_result: result });
+  }
+
   function endGame(winner, line) {
     over = true;
     busy = false;
+    trackBotResult(winner);
     drawGhost();
     if (winner < 0) {
       setStatus('board full · <b>draw</b>');
